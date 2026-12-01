@@ -43,7 +43,7 @@ export default function JsonToExcelPage() {
               <li><strong>Paste your JSON</strong> — Input should be an array of objects</li>
               <li><strong>Configure options</strong> — Set sheet name and flattening preferences</li>
               <li><strong>Preview the result</strong> — Click Preview to see how your data will look</li>
-              <li><strong>Download</strong> — Click Download Excel to get your .xls file</li>
+              <li><strong>Download</strong> — Click Download Excel to get your .xlsx file</li>
             </ol>
 
             <h2>JSON to Excel vs JSON to CSV</h2>
@@ -223,10 +223,10 @@ df.to_excel("output.xlsx", index=False)`}</code></pre>
               To reorder, restructure your JSON or reorder columns in Excel after export.
             </p>
 
-            <h3>Why .xls instead of .xlsx?</h3>
+            <h3>Is the download a real .xlsx file?</h3>
             <p>
-              We use Excel XML format (.xls) for browser compatibility without external 
-              dependencies. This format opens in all modern spreadsheet applications 
+              Yes. The converter builds a standard Excel workbook (.xlsx) in your browser 
+              without uploading your data. This format opens in all modern spreadsheet applications 
               including Excel 2007+, Google Sheets, and LibreOffice.
             </p>
           </div>
