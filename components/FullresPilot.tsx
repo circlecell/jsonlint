@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 // Only public routing information belongs here. Unconfigured builds stay idle.
-const pilot = { endpoint: '', start: '', end: '' };
+const pilot = { endpoint: 'https://frjl019ffc03c7b3184cfed7.white-smoke-f9b0.workers.dev/collect', start: '1797461845', end: '1798066645' };
 const start = Number(pilot.start);
 const end = Number(pilot.end);
 
