@@ -5,7 +5,7 @@ description: Privacy policy for JSONLint.com
 
 # Privacy Policy
 
-Last updated: January 2024
+Last updated December 2026
 
 ## Overview
 
@@ -31,6 +31,12 @@ We use Google Analytics to collect anonymized usage data including:
 - Geographic region (country level)
 
 This helps us understand how the site is used and make improvements.
+
+### Fullres analytics pilot
+
+We use Fullres to measure site usage. During a seven-day pilot, Fullres Next runs alongside it. The pilot counts pageviews, 30-second intervals when the page is visible, scrolling, page performance and use of the homepage validator, formatting and copy controls. It records whether you are on the homepage or another page and whether you arrived directly, from JSONLint or from another site.
+
+The pilot uses random identifiers for individual events and pageviews. It sends these measurements to Cloudflare without including your JSON, clipboard contents, page address or referring address in the event. The pilot does not set a tracking cookie. Pilot event files are scheduled for deletion after ten days. The pilot skips collection when your browser signals Global Privacy Control or Do Not Track.
 
 ### Cookies
 

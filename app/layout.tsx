@@ -8,6 +8,7 @@ import { ThemeProvider } from '@/components/ThemeProvider';
 import { LayoutProvider } from '@/components/LayoutProvider';
 import { ValidationProvider } from '@/components/ValidationContext';
 import { MainContent } from '@/components/MainContent';
+import { FullresPilot } from '@/components/FullresPilot';
 import { OptimizeAds } from '@/components/OptimizeAds';
 import { DelayedAdLoader } from '@/components/DelayedAdLoader';
 
@@ -141,6 +142,8 @@ export default function RootLayout({
             </ValidationProvider>
           </LayoutProvider>
         </ThemeProvider>
+
+        <FullresPilot />
 
         {/* BuySellAds Optimize - handles ad refresh on SPA navigation */}
         <OptimizeAds />
