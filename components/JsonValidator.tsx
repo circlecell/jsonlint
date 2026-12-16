@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { LazyJsonEditor as JsonEditor } from './LazyJsonEditor';
+import { recordPilotAction } from './FullresPilot';
 import { useValidation } from './ValidationContext';
 import {
   parseJSON,
@@ -65,13 +66,18 @@ export function JsonValidator({ initialJson, initialUrl }: JsonValidatorProps) {
     }
   }, [initialJson, initialUrl]);
 
+  const handleManualValidate = () => {
+    handleValidate();
+    if (input.trim()) recordPilotAction('validate');
+  };
+
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Ctrl/Cmd + Enter to validate
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
-        handleValidate();
+        handleManualValidate();
       }
       // Ctrl/Cmd + Shift + F to format
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'f') {
@@ -147,6 +153,7 @@ export function JsonValidator({ initialJson, initialUrl }: JsonValidatorProps) {
         setInput(minified);
         setIsFormatted(false);
         setStats(getJSONStats(minified));
+        recordPilotAction('format');
       } else {
         // Format with selected indent option
         const result = parseJSON(input);
@@ -156,6 +163,7 @@ export function JsonValidator({ initialJson, initialUrl }: JsonValidatorProps) {
           setInput(formatted);
           setIsFormatted(true);
           setStats(getJSONStats(formatted));
+          recordPilotAction('format');
         }
       }
     } catch (e) {
@@ -202,6 +210,7 @@ export function JsonValidator({ initialJson, initialUrl }: JsonValidatorProps) {
     await navigator.clipboard.writeText(input);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+    recordPilotAction('copy');
   };
 
   const errors = diagnostics.filter((d) => d.severity === 'error');
@@ -226,7 +235,7 @@ export function JsonValidator({ initialJson, initialUrl }: JsonValidatorProps) {
 
       {/* Actions */}
       <div className="flex flex-wrap items-center gap-2">
-        <button className="btn btn-primary" onClick={() => handleValidate()} title="Ctrl/Cmd + Enter">
+        <button className="btn btn-primary" onClick={handleManualValidate} title="Ctrl/Cmd + Enter">
           <CheckIcon className="w-4 h-4" />
           Validate
         </button>
