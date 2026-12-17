@@ -124,6 +124,7 @@ const googleBotContent = noindex
     </script>
     <script is:inline>
       window.optimize = window.optimize || { queue: [] };
+      window.fullresNextConsent = true;
     </script>
     <script
       is:inline
@@ -322,9 +323,14 @@ const googleBotContent = noindex
           }
         }
 
-        // --- Deferred BSA Optimize / native ads ---
+        // --- Deferred Fullres (existing tag) + BSA Optimize / native ads ---
         function loadDeferredThirdParty() {
           function run() {
+            var fullres = document.createElement('script');
+            fullres.async = true;
+            fullres.src = 'https://t.fullres.net/jsonlint.js?' + (new Date() - (new Date() % 43200000));
+            document.head.appendChild(fullres);
+
             var bsaOpt = document.createElement('script');
             bsaOpt.async = true;
             bsaOpt.id = 'bsaOptimizeScript';

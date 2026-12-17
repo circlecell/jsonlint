@@ -8,6 +8,7 @@
 /icons/icon-hires.png /images/android-chrome-512x512.png 301
 
 # Legacy content slugs -> canonical routes
+/json-format /json-formatter 301
 /benefits-of-using-a-json-beautifier /json-formatter 301
 /common-mistakes-in-json-and-how-to-avoid-them /json-parse-error 301
 /json-syntax-error /json-parse-error 301
