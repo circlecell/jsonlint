@@ -5,7 +5,7 @@ description: Privacy policy for JSONLint.com explaining how all JSON validation,
 
 # Privacy Policy
 
-Last updated: January 2024
+Last updated: December 2026
 
 ## Overview
 
