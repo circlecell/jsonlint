@@ -1,0 +1,26 @@
+# Cloudflare Workers Static Assets redirects (0 Worker invocations)
+# All exact-match static rules first for O(1) lookup; wildcard splats last.
+
+# BuySellAds ads.txt
+/ads.txt https://cdn4.buysellads.net/pub/jsonlint.ads.txt 301
+
+# Legacy icon path -> existing high-res icon
+/icons/icon-hires.png /images/android-chrome-512x512.png 301
+
+# Legacy content slugs -> canonical routes
+/benefits-of-using-a-json-beautifier /json-formatter 301
+/common-mistakes-in-json-and-how-to-avoid-them /json-parse-error 301
+/json-syntax-error /json-parse-error 301
+
+# Verified 301 redirects (Ahrefs/GSC 404 & high-DR backlink recovery)
+/jison / 301
+/privacy-policy.html /privacy 301
+/documentation /learn 301
+/how-it-works /about 301
+/compare /json-diff 301
+/home / 301
+/JSONLint / 301
+/json / 301
+
+# Wildcard splats (evaluated after exact static rules)
+/jison/* / 301

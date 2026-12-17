@@ -1,0 +1,377 @@
+---
+import '@/styles/globals.css';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import JsonLd from '@/components/JsonLd.astro';
+import {
+  SITE_URL,
+  SITE_NAME,
+  DEFAULT_DESCRIPTION,
+  DEFAULT_KEYWORDS,
+  buildCanonicalUrl,
+  formatPageTitle,
+} from '@/lib/seo';
+import { getOgImageAlt, resolveOgImageForPath } from '@/lib/og-images';
+
+interface Props {
+  title?: string;
+  absoluteTitle?: boolean;
+  description?: string;
+  keywords?: string[];
+  canonicalPath?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  modifiedTime?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  absoluteTitle = false,
+  description = DEFAULT_DESCRIPTION,
+  keywords = DEFAULT_KEYWORDS,
+  canonicalPath,
+  ogTitle,
+  ogDescription,
+  ogImage,
+  ogType = 'website',
+  modifiedTime,
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const fullTitle = formatPageTitle(title, absoluteTitle);
+const canonicalUrl = buildCanonicalUrl(canonicalPath ?? Astro.url.pathname);
+const resolvedOgTitle = ogTitle ?? fullTitle;
+const resolvedOgDescription = ogDescription ?? description;
+const rawOgImage = ogImage?.trim() || resolveOgImageForPath(canonicalPath ?? Astro.url.pathname);
+const resolvedOgImage = /^https?:\/\//i.test(rawOgImage)
+  ? rawOgImage
+  : `${SITE_URL}${rawOgImage.startsWith('/') ? rawOgImage : `/${rawOgImage}`}`;
+const resolvedOgImageAlt = getOgImageAlt(resolvedOgTitle);
+const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const robotsContent = noindex ? 'noindex, follow' : 'index, follow';
+const googleBotContent = noindex
+  ? 'noindex, follow'
+  : 'index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
+    <meta name="author" content="JSONLint" />
+    <meta name="creator" content="JSONLint" />
+    <meta name="publisher" content="JSONLint" />
+    <meta name="robots" content={robotsContent} />
+    <meta name="googlebot" content={googleBotContent} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={resolvedOgTitle} />
+    <meta property="og:description" content={resolvedOgDescription} />
+    <meta property="og:image" content={resolvedOgImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={resolvedOgImageAlt} />
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={resolvedOgTitle} />
+    <meta name="twitter:description" content={resolvedOgDescription} />
+    <meta name="twitter:image" content={resolvedOgImage} />
+    <meta name="twitter:image:alt" content={resolvedOgImageAlt} />
+
+    <!-- Icons & PWA -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png" />
+    <link rel="manifest" href="/images/site.webmanifest" />
+    <meta name="theme-color" content="#0D0D0D" />
+
+    {schemas.map((schema) => <JsonLd data={schema} />)}
+
+    <!-- Pre-paint theme + layout width init (zero FOUC / CLS) -->
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('jsonlint-theme');
+          var dark =
+            stored === 'dark' ||
+            ((!stored || stored === 'system') &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.remove('light', 'dark');
+          document.documentElement.classList.add(dark ? 'dark' : 'light');
+
+          var width = localStorage.getItem('jsonlint-layout-width');
+          document.documentElement.dataset.layoutWidth = width === 'full' ? 'full' : 'fixed';
+        } catch (e) {}
+      })();
+    </script>
+    <script is:inline>
+      window.optimize = window.optimize || { queue: [] };
+    </script>
+    <script
+      is:inline
+      defer
+      data-fullres-mode="shadow"
+      src="https://next.fullres.io/t/d8ee7a40bcc8d547ee53f148142f252f.js"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <Header />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <div data-optimize="shadow-container"></div>
+
+    <!-- Zero-framework chrome interactivity: dropdowns, theme, width, stars, copy, ads, analytics -->
+    <script is:inline>
+      (function () {
+        var html = document.documentElement;
+        var media = window.matchMedia('(prefers-color-scheme: dark)');
+
+        // --- Dropdowns (Tools, Convert, Theme) ---
+        var dropdowns = Array.from(document.querySelectorAll('[data-dropdown]'));
+        function closeAllDropdowns(except) {
+          dropdowns.forEach(function (dd) {
+            if (dd === except) return;
+            var panel = dd.querySelector('[data-dropdown-panel]');
+            var trigger = dd.querySelector('[data-dropdown-trigger]');
+            var chevron = dd.querySelector('[data-dropdown-chevron]');
+            if (panel) panel.classList.add('hidden');
+            if (trigger) {
+              trigger.setAttribute('aria-expanded', 'false');
+              trigger.style.background = '';
+            }
+            if (chevron) chevron.classList.remove('rotate-180');
+          });
+        }
+
+        dropdowns.forEach(function (dd) {
+          var trigger = dd.querySelector('[data-dropdown-trigger]');
+          var panel = dd.querySelector('[data-dropdown-panel]');
+          var chevron = dd.querySelector('[data-dropdown-chevron]');
+          if (!trigger || !panel) return;
+          trigger.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var isOpen = !panel.classList.contains('hidden');
+            closeAllDropdowns();
+            if (!isOpen) {
+              panel.classList.remove('hidden');
+              trigger.setAttribute('aria-expanded', 'true');
+              trigger.style.background = 'var(--bg-pressed)';
+              if (chevron) chevron.classList.add('rotate-180');
+            }
+          });
+        });
+
+        document.addEventListener('mousedown', function (e) {
+          var inside = dropdowns.some(function (dd) { return dd.contains(e.target); });
+          if (!inside) closeAllDropdowns();
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') closeAllDropdowns();
+        });
+
+        // --- Mobile menu ---
+        var mobileToggle = document.querySelector('[data-mobile-menu-toggle]');
+        var mobileMenu = document.querySelector('[data-mobile-menu]');
+        var mobileOpenIcon = document.querySelector('[data-mobile-icon="open"]');
+        var mobileCloseIcon = document.querySelector('[data-mobile-icon="close"]');
+        if (mobileToggle && mobileMenu) {
+          mobileToggle.addEventListener('click', function () {
+            var nowHidden = mobileMenu.classList.toggle('hidden');
+            mobileToggle.setAttribute('aria-expanded', String(!nowHidden));
+            if (mobileOpenIcon) mobileOpenIcon.classList.toggle('hidden', !nowHidden);
+            if (mobileCloseIcon) mobileCloseIcon.classList.toggle('hidden', nowHidden);
+          });
+        }
+
+        // --- Theme state ---
+        function getStoredTheme() {
+          try {
+            var v = localStorage.getItem('jsonlint-theme');
+            return v === 'light' || v === 'dark' || v === 'system' ? v : 'system';
+          } catch (e) {
+            return 'system';
+          }
+        }
+
+        function syncThemeUI(pref) {
+          var resolved = pref === 'system' ? (media.matches ? 'dark' : 'light') : pref;
+          html.classList.remove('light', 'dark');
+          html.classList.add(resolved);
+          document.querySelectorAll('[data-theme-check]').forEach(function (el) {
+            el.classList.toggle('hidden', el.getAttribute('data-theme-check') !== pref);
+          });
+          document.querySelectorAll('[data-set-theme]').forEach(function (btn) {
+            btn.classList.toggle('bg-[var(--bg-menu-hover)]', btn.getAttribute('data-set-theme') === pref);
+          });
+          window.dispatchEvent(new CustomEvent('jsonlint:theme-change', {
+            detail: { theme: pref, resolvedTheme: resolved },
+          }));
+        }
+
+        syncThemeUI(getStoredTheme());
+
+        document.querySelectorAll('[data-set-theme]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var next = btn.getAttribute('data-set-theme') || 'system';
+            try { localStorage.setItem('jsonlint-theme', next); } catch (e) {}
+            syncThemeUI(next);
+            closeAllDropdowns();
+          });
+        });
+
+        media.addEventListener('change', function () {
+          if (getStoredTheme() === 'system') syncThemeUI('system');
+        });
+
+        // --- Width toggle ---
+        var widthBtn = document.querySelector('[data-width-toggle]');
+        function syncWidthButton() {
+          if (!widthBtn) return;
+          var isFull = html.dataset.layoutWidth === 'full';
+          var label = isFull ? 'Use fixed width' : 'Expand to full width';
+          widthBtn.setAttribute('aria-label', label);
+          widthBtn.setAttribute('title', label);
+        }
+        syncWidthButton();
+        if (widthBtn) {
+          widthBtn.addEventListener('click', function () {
+            var next = html.dataset.layoutWidth === 'full' ? 'fixed' : 'full';
+            html.dataset.layoutWidth = next;
+            try { localStorage.setItem('jsonlint-layout-width', next); } catch (e) {}
+            syncWidthButton();
+            window.dispatchEvent(new CustomEvent('jsonlint:layout-change', { detail: { width: next } }));
+          });
+        }
+
+        // --- Header logo validation status sync ---
+        window.addEventListener('jsonlint:validation-status', function (e) {
+          var status = e && e.detail && e.detail.status ? e.detail.status : 'idle';
+          html.dataset.validationStatus = status;
+        });
+
+        // --- Delegated copy buttons (InstallCommand, ShareButtons) ---
+        document.addEventListener('click', function (e) {
+          var btn = e.target && e.target.closest ? e.target.closest('[data-copy-text]') : null;
+          if (!btn) return;
+          var text = btn.getAttribute('data-copy-text');
+          if (!text || !navigator.clipboard) return;
+          navigator.clipboard.writeText(text).then(function () {
+            var copyIcon = btn.querySelector('[data-copy-icon="copy"]');
+            var checkIcon = btn.querySelector('[data-copy-icon="check"]');
+            if (copyIcon) copyIcon.classList.add('hidden');
+            if (checkIcon) checkIcon.classList.remove('hidden');
+            setTimeout(function () {
+              if (copyIcon) copyIcon.classList.remove('hidden');
+              if (checkIcon) checkIcon.classList.add('hidden');
+            }, 2000);
+          }).catch(function () {});
+        });
+
+        // --- GitHub Star count (6h localStorage cache, direct GitHub API) ---
+        var starBadge = document.querySelector('[data-github-stars]');
+        if (starBadge) {
+          var CACHE_KEY = 'jl_core_stars';
+          var TTL_MS = 6 * 60 * 60 * 1000;
+          function renderStars(n) {
+            starBadge.textContent = n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n);
+            starBadge.classList.remove('hidden');
+          }
+          var skipFetch = false;
+          try {
+            var raw = localStorage.getItem(CACHE_KEY);
+            if (raw) {
+              var parsed = JSON.parse(raw);
+              if (typeof parsed.v === 'number') renderStars(parsed.v);
+              if (typeof parsed.t === 'number' && Date.now() - parsed.t < TTL_MS) skipFetch = true;
+            }
+          } catch (e) {}
+          if (!skipFetch) {
+            fetch('https://api.github.com/repos/toddynho/jsonlint-core')
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (d) {
+                if (d && typeof d.stargazers_count === 'number') {
+                  renderStars(d.stargazers_count);
+                  try {
+                    localStorage.setItem(CACHE_KEY, JSON.stringify({ v: d.stargazers_count, t: Date.now() }));
+                  } catch (e) {}
+                }
+              })
+              .catch(function () {});
+          }
+        }
+
+        // --- Deferred BSA Optimize / native ads ---
+        function loadDeferredThirdParty() {
+          function run() {
+            var bsaOpt = document.createElement('script');
+            bsaOpt.async = true;
+            bsaOpt.id = 'bsaOptimizeScript';
+            bsaOpt.src = 'https://s.bidtune.net/jsonlint/p.js';
+            document.head.appendChild(bsaOpt);
+          }
+
+          if (typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(run, { timeout: 3000 });
+          } else {
+            setTimeout(run, 1500);
+          }
+
+          setTimeout(function () {
+            var nativeTarget = document.querySelector('.native-ad-container');
+            if (!nativeTarget) return;
+            var mon = document.createElement('script');
+            mon.async = true;
+            mon.id = 'bsaMonetization';
+            mon.src = 'https://m.servedby-buysellads.com/monetization.custom.js';
+            mon.onload = function () {
+              if (window._bsa) {
+                window._bsa.init('custom', 'CVADT27Y', 'placement:jsonlintcom', {
+                  target: '.native-ad-container',
+                  template:
+                    '<a href="##link##" class="native-ad" rel="noopener sponsored">' +
+                    '<div class="native-ad-sponsor"><span>Sponsored by ##company##</span></div>' +
+                    '<div class="native-ad-content">' +
+                    '<img class="native-ad-logo" src="##logo##" style="background-color: ##backgroundColor##" alt="##company##">' +
+                    '<div class="native-ad-text">' +
+                    '<div class="native-ad-tagline">##tagline##</div>' +
+                    '<div class="native-ad-description">##description##</div>' +
+                    '<div class="native-ad-cta">##callToAction##</div>' +
+                    '</div></div></a>',
+                });
+              }
+            };
+            document.head.appendChild(mon);
+          }, 6500);
+        }
+
+        if (document.readyState === 'complete') {
+          loadDeferredThirdParty();
+        } else {
+          window.addEventListener('load', loadDeferredThirdParty, { once: true });
+        }
+      })();
+    </script>
+  </body>
+</html>

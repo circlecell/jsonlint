@@ -1,0 +1,324 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import matter from 'gray-matter';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/Container.astro';
+import { DatasetsSection } from '@/components/react/DatasetsSection';
+import { CONTENT_DIR, getAllArticleSummaries, type ArticleSummary } from '@/lib/markdown';
+import { getAllDatasets, getDatasetSample } from '@/lib/dataset-utils';
+import { SITE_URL } from '@/lib/seo';
+
+type ArticleCategory = 'foundations' | 'errors' | 'languages' | 'comparisons';
+
+interface LearnArticle extends ArticleSummary {
+  resolvedCategory: ArticleCategory;
+  featured: boolean;
+}
+
+const categoryConfig: Array<{
+  id: ArticleCategory;
+  title: string;
+  color: string;
+}> = [
+  { id: 'foundations', title: 'JSON Foundations', color: 'var(--accent-green)' },
+  { id: 'errors', title: 'Errors & Debugging', color: 'var(--accent-amber)' },
+  { id: 'languages', title: 'Languages & APIs', color: 'var(--accent-purple)' },
+  { id: 'comparisons', title: 'Formats & Comparisons', color: 'var(--accent-blue)' },
+];
+
+function isArticleCategory(value: unknown): value is ArticleCategory {
+  return categoryConfig.some((category) => category.id === value);
+}
+
+function formatUpdatedDate(value: string): string {
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
+}
+
+function isFeaturedArticle(slug: string): boolean {
+  const filePath = path.join(CONTENT_DIR, `${slug}.md`);
+  if (!fs.existsSync(filePath)) return false;
+  const { data } = matter(fs.readFileSync(filePath, 'utf8'));
+  return data.featured === true;
+}
+
+const articles: LearnArticle[] = getAllArticleSummaries().map((article) => ({
+  ...article,
+  resolvedCategory: isArticleCategory(article.category) ? article.category : 'foundations',
+  featured: isFeaturedArticle(article.slug),
+}));
+
+const datasets = getAllDatasets();
+const samples: Record<string, string> = {};
+for (const dataset of datasets) {
+  const sample = await getDatasetSample(dataset.jsonPath, 1);
+  if (sample) {
+    samples[dataset.slug] = JSON.stringify(sample, null, 2);
+  }
+}
+
+const featured = articles.find((article) => article.featured) || articles[0];
+const articleSections = categoryConfig.map((category) => ({
+  ...category,
+  articles: articles.filter(
+    (article) => article.resolvedCategory === category.id && article.slug !== featured?.slug
+  ),
+}));
+
+const pageUrl = `${SITE_URL}/learn`;
+const pageDescription =
+  'Master JSON with practical guides, syntax tutorials, error-fixing playbooks, LLM schema patterns, and 52 free open-source JSON datasets for developers.';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: 'Learn JSON - Guides, Tutorials & Datasets',
+      description: pageDescription,
+      url: pageUrl,
+      isPartOf: {
+        '@type': 'WebSite',
+        name: 'JSONLint',
+        url: `${SITE_URL}/`,
+      },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: articles.length,
+        itemListElement: articles.map((article, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: article.title,
+          url: `${SITE_URL}/${article.slug}`,
+        })),
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'JSONLint',
+          item: `${SITE_URL}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Learn',
+          item: pageUrl,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Learn JSON - Guides, Tutorials & Datasets"
+  description={pageDescription}
+  canonicalPath="/learn"
+  jsonLd={structuredData}
+>
+  <div style="background: var(--bg-primary);">
+    <Container class="py-6">
+      <!-- Header -->
+      <header class="text-center mb-12">
+        <h1
+          class="text-4xl sm:text-5xl font-bold mb-4"
+          style="color: var(--text-primary);"
+        >
+          Learn JSON
+        </h1>
+        <p
+          class="text-lg max-w-2xl mx-auto"
+          style="color: var(--text-secondary);"
+        >
+          Everything you need to master JSON. From basic syntax to advanced
+          validation techniques, plus free datasets for your projects.
+        </p>
+      </header>
+
+      <!-- Featured Article -->
+      {featured && (
+        <section class="mb-12">
+          <a
+            href={`/${featured.slug}`}
+            class="group block rounded-xl border overflow-hidden transition-colors hover:border-[var(--accent-blue)]"
+            style="background: var(--bg-secondary); border-color: var(--border-primary);"
+          >
+            <div class="p-8 sm:p-10">
+              <span
+                class="text-xs font-medium uppercase tracking-wider"
+                style="color: var(--accent-blue);"
+              >
+                Featured
+              </span>
+              <h2
+                class="text-2xl sm:text-3xl font-bold mt-2 mb-3 group-hover:text-[var(--accent-blue)] transition-colors"
+                style="color: var(--text-primary);"
+              >
+                {featured.title}
+              </h2>
+              <p
+                class="text-lg"
+                style="color: var(--text-secondary);"
+              >
+                {featured.description}
+              </p>
+              <span
+                class="inline-flex items-center gap-1 mt-4 text-sm font-medium"
+                style="color: var(--accent-blue);"
+              >
+                Read article
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </span>
+            </div>
+          </a>
+        </section>
+      )}
+
+      <!-- Article clusters -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+        {articleSections.map((section) => (
+          <section>
+            <div class="flex items-center gap-2 mb-4">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" style={`color: ${section.color};`} aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg>
+              <h2
+                class="text-xl font-semibold"
+                style="color: var(--text-primary);"
+              >
+                {section.title}
+              </h2>
+            </div>
+            <div class="space-y-3">
+              {section.articles.map((article) => (
+                <a
+                  href={`/${article.slug}`}
+                  class="group flex items-start gap-3 p-4 rounded-lg border transition-colors hover:border-[var(--accent-blue)]"
+                  style="background: var(--bg-secondary); border-color: var(--border-primary);"
+                >
+                  <div
+                    class="w-8 h-8 rounded-lg shrink-0 flex items-center justify-center mt-0.5"
+                    style="background: var(--bg-tertiary);"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" style="color: var(--text-muted);" aria-hidden="true">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="16" y1="13" x2="8" y2="13" />
+                      <line x1="16" y1="17" x2="8" y2="17" />
+                      <polyline points="10 9 9 9 8 9" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <h3
+                      class="font-medium mb-1 group-hover:text-[var(--accent-blue)] transition-colors line-clamp-1"
+                      style="color: var(--text-primary);"
+                    >
+                      {article.title}
+                    </h3>
+                    <p
+                      class="text-sm line-clamp-2"
+                      style="color: var(--text-muted);"
+                    >
+                      {article.description}
+                    </p>
+                    {article.updated && (
+                      <time
+                        class="mt-2 block text-xs"
+                        style="color: var(--text-muted);"
+                        datetime={article.updated}
+                      >
+                        Updated {formatUpdatedDate(article.updated)}
+                      </time>
+                    )}
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <!-- Datasets Section Preview -->
+      <section id="datasets" class="mb-12">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" style="color: var(--accent-amber);" aria-hidden="true">
+              <ellipse cx="12" cy="5" rx="9" ry="3" />
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+            </svg>
+            <h2
+              class="text-xl font-semibold"
+              style="color: var(--text-primary);"
+            >
+              Free JSON Datasets
+            </h2>
+          </div>
+          <a
+            href="/datasets"
+            class="text-sm font-medium flex items-center gap-1 hover:underline"
+            style="color: var(--accent-blue);"
+          >
+            View all datasets
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </a>
+        </div>
+        <DatasetsSection client:idle datasets={datasets} samples={samples} hideHeader />
+      </section>
+
+      <!-- Tools CTA -->
+      <section
+        class="mt-12 p-8 rounded-xl border text-center"
+        style="background: var(--bg-secondary); border-color: var(--border-primary);"
+      >
+        <h2
+          class="text-2xl font-bold mb-3"
+          style="color: var(--text-primary);"
+        >
+          Ready to work with JSON?
+        </h2>
+        <p class="mb-6" style="color: var(--text-secondary);">
+          Use our free online tools to validate, format, convert, and transform JSON data.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <a href="/" class="btn btn-primary">
+            JSON Validator
+          </a>
+          <a href="/json-to-csv" class="btn btn-secondary">
+            JSON to CSV
+          </a>
+          <a href="/json-to-yaml" class="btn btn-secondary">
+            JSON to YAML
+          </a>
+          <a href="/json-diff" class="btn btn-secondary">
+            JSON Diff
+          </a>
+          <a href="/json-minify" class="btn btn-secondary">
+            JSON Minify
+          </a>
+          <a href="/json-schema" class="btn btn-secondary">
+            Schema Validator
+          </a>
+        </div>
+      </section>
+    </Container>
+  </div>
+</BaseLayout>

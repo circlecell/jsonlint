@@ -1,0 +1,300 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonToZodConverter } from '@/components/tools/JsonToZodConverter';
+
+const faqs = [
+  {
+    question: 'What is the difference between a TypeScript interface and a Zod or Valibot schema?',
+    answer:
+      'TypeScript interfaces exist only at compile time and are completely erased from the JavaScript bundle, meaning malformed API responses or webhook payloads can silently crash your app at runtime. Zod and Valibot schemas validate untrusted JSON at runtime and automatically infer the matching TypeScript type via z.infer or v.InferOutput.',
+  },
+  {
+    question: 'Should I choose Zod or Valibot for my TypeScript project?',
+    answer:
+      'Choose Zod if you want the widest ecosystem support—including OpenAI zodResponseFormat, tRPC, React Hook Form, and Astro content collections. Choose Valibot if frontend bundle size is your top priority: its modular, tree-shakeable pipe API can shrink validation code by up to 90% in browser bundles.',
+  },
+  {
+    question: 'How does the generator detect optional fields and union types in arrays?',
+    answer:
+      'Instead of inspecting only the first element of an array, this converter scans every element and merges object shapes across the entire array. Keys present in only some items are automatically marked .optional(), fields that mix a value with null become .nullable(), and heterogeneous arrays emit z.union() or v.union() schemas.',
+  },
+  {
+    question: 'Does this JSON to Zod converter upload my JSON payloads to a server?',
+    answer:
+      'No. All JSON parsing, format inference, array merging, and Zod or Valibot code generation run 100% locally in your browser. Proprietary API payloads, customer records, and internal LLM prompts never leave your machine.',
+  },
+];
+
+const sampleInputJson = `{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "email": "elena.vance@acme.dev",
+  "createdAt": "2026-11-18T14:32:00Z",
+  "sessions": [
+    { "ip": "198.51.100.42", "device": "macOS Chrome", "revokedAt": null },
+    { "ip": "203.0.113.19", "revokedAt": "2026-12-16T00:00:00Z" }
+  ]
+}`;
+
+const generatedZodExample = `import { z } from 'zod';
+
+export const SessionSchema = z.object({
+  ip: z.string().ip(),
+  device: z.string().optional(),
+  revokedAt: z.string().datetime().nullable(),
+});
+
+export const UserSchema = z.object({
+  id: z.string().uuid(),
+  email: z.string().email(),
+  createdAt: z.string().datetime(),
+  sessions: z.array(SessionSchema),
+});
+
+export type User = z.infer<typeof UserSchema>;`;
+
+const generatedValibotExample = `import * as v from 'valibot';
+
+export const SessionSchema = v.object({
+  ip: v.pipe(v.string(), v.ip()),
+  device: v.optional(v.string()),
+  revokedAt: v.nullable(v.pipe(v.string(), v.isoTimestamp())),
+});
+
+export const UserSchema = v.object({
+  id: v.pipe(v.string(), v.uuid()),
+  email: v.pipe(v.string(), v.email()),
+  createdAt: v.pipe(v.string(), v.isoTimestamp()),
+  sessions: v.array(SessionSchema),
+});
+
+export type User = v.InferOutput<typeof UserSchema>;`;
+
+const runtimeFetchExample = `const response = await fetch('/api/v1/users/me');
+const raw: unknown = await response.json();
+
+// Validates shape, UUIDs, emails, and ISO timestamps at runtime
+const result = UserSchema.safeParse(raw);
+if (!result.success) {
+  console.error('Unexpected API contract:', result.error.flatten());
+  throw new Error('Invalid user payload');
+}
+
+// result.data is strongly typed as User
+console.log(result.data.email);`;
+
+const openaiStructuredExample = `import OpenAI from 'openai';
+import { zodResponseFormat } from 'openai/helpers/zod';
+import { TicketTriageSchema } from './ticket-triage.zod';
+
+const openai = new OpenAI();
+
+const completion = await openai.chat.completions.parse({
+  model: 'gpt-4o-2024-08-06',
+  messages: [
+    { role: 'system', content: 'Extract structured support triage metadata.' },
+    { role: 'user', content: customerMessage },
+  ],
+  response_format: zodResponseFormat(TicketTriageSchema, 'ticket_triage'),
+});
+
+const triage = completion.choices[0].message.parsed;`;
+---
+
+<ToolLayout
+  title="JSON to Zod Schema — TypeScript & Valibot"
+  description="Generate Zod and Valibot validation schemas from JSON instantly online. Infers nested objects, TypeScript types, unions, and email/UUID/ISO date formats."
+  canonicalPath="/json-to-zod"
+  heading="JSON to Zod Schema Generator"
+  subtitle="Paste JSON to generate type-safe Zod or Valibot runtime validation schemas with inferred TypeScript types:"
+  faqs={faqs}
+>
+  <JsonToZodConverter client:load slot="tool" />
+
+  <h2>Turn Any JSON Payload Into a Runtime-Safe Zod or Valibot Schema</h2>
+  <p>
+    Casting an external API response with <code>as User</code> tells the TypeScript compiler to
+    trust the shape of incoming data without checking a single byte at runtime. When an upstream
+    microservice renames a field, returns <code>null</code> where your UI expected a string, or
+    sends a malformed timestamp, TypeScript interfaces vanish after compilation and the failure
+    surfaces in production.
+  </p>
+  <p>
+    This <strong>JSON to Zod &amp; Valibot Schema Generator</strong> converts real JSON payloads
+    into production-ready runtime validators with inferred TypeScript types in one step. Unlike
+    basic converters that only inspect the first element of an array, it recursively merges every
+    item in arrays of objects so optional properties, nullable values, repeated enum literals, and
+    heterogeneous union types are inferred accurately.
+  </p>
+
+  <h2>Zod vs. Valibot vs. Plain TypeScript Interfaces</h2>
+  <p>
+    Choosing the right typing layer depends on whether your data crosses an untrusted boundary
+    (HTTP APIs, webhooks, form submissions, localStorage, environment variables, or LLM tool
+    calls) and how sensitive your application is to JavaScript bundle size:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>TypeScript Interfaces</th>
+        <th>Zod</th>
+        <th>Valibot</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Runtime validation</td>
+        <td>None (erased at build)</td>
+        <td>Full runtime parsing</td>
+        <td>Full runtime parsing</td>
+      </tr>
+      <tr>
+        <td>Static TS type inference</td>
+        <td>Native</td>
+        <td><code>z.infer&lt;typeof Schema&gt;</code></td>
+        <td><code>v.InferOutput&lt;typeof Schema&gt;</code></td>
+      </tr>
+      <tr>
+        <td>API style</td>
+        <td>Type declarations</td>
+        <td>Method chaining (<code>z.string().email()</code>)</td>
+        <td>Modular pipes (<code>v.pipe(v.string(), v.email())</code>)</td>
+      </tr>
+      <tr>
+        <td>Bundle footprint</td>
+        <td>0 KB</td>
+        <td>~14 KB min+gzip (core)</td>
+        <td>~1–2 KB min+gzip (tree-shaken)</td>
+      </tr>
+      <tr>
+        <td>Best fit</td>
+        <td>Internal domain types</td>
+        <td>Full-stack TS, tRPC, OpenAI SDK</td>
+        <td>Edge workers, lightweight SPAs</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    If you only need compile-time types for internal data structures, use our{' '}
+    <a href="/json-to-typescript">JSON to TypeScript Converter</a>. When you need both runtime
+    validation and compile-time safety from a single source of truth, generate a Zod or Valibot
+    schema here.
+  </p>
+
+  <h2>Smart Array Merging &amp; String Format Detection</h2>
+  <p>
+    Real-world JSON responses rarely have uniform arrays. Consider a user payload containing two
+    session objects where only one includes a <code>device</code> field and one has a{' '}
+    <code>null</code> timestamp:
+  </p>
+  <pre><code>{sampleInputJson}</code></pre>
+  <p>
+    With <strong>Detect string formats</strong> and <strong>Extract nested named schemas</strong>{' '}
+    enabled, the generator inspects every session entry and outputs clean, hoisted Zod schemas:
+  </p>
+  <pre><code>{generatedZodExample}</code></pre>
+  <p>
+    Toggle the library selector to <strong>Valibot</strong> to produce the equivalent tree-shakeable
+    Valibot v1 pipeline syntax:
+  </p>
+  <pre><code>{generatedValibotExample}</code></pre>
+  <ul>
+    <li>
+      <strong>Automatic format validators</strong> — Recognizes RFC 4122 UUIDs, email addresses,
+      HTTP/HTTPS URLs, ISO 8601 timestamps (<code>.datetime()</code> / <code>v.isoTimestamp()</code>),
+      ISO dates, and IPv4 addresses.
+    </li>
+    <li>
+      <strong>Integer vs. floating-point numbers</strong> — Emits <code>z.number().int()</code>{' '}
+      when all observed numbers are integers, and widens to <code>z.number()</code> as soon as a
+      decimal appears.
+    </li>
+    <li>
+      <strong>Strict object enforcement</strong> — Toggle <strong>Strict objects</strong> to append{' '}
+      <code>.strict()</code> in Zod or emit <code>v.strictObject()</code> in Valibot, rejecting
+      unknown keys at API boundaries.
+    </li>
+    <li>
+      <strong>Optional &amp; nullable handling</strong> — Enable <strong>Make optional fields</strong>{' '}
+      when working with partial PATCH payloads so fields become optional and <code>null</code>{' '}
+      placeholders expand cleanly to <code>.nullable().optional()</code>.
+    </li>
+  </ul>
+
+  <h2>Validating API Responses at Runtime</h2>
+  <p>
+    Once you copy or download the generated <code>.ts</code> file, validate external responses with{' '}
+    <code>.safeParse()</code> (Zod) or <code>v.safeParse()</code> (Valibot) right at your data
+    fetching boundary. Invalid payloads fail fast with structured field-level diagnostics instead of
+    causing downstream <code>Cannot read properties of undefined</code> crashes:
+  </p>
+  <pre><code>{runtimeFetchExample}</code></pre>
+
+  <h2>Using Generated Zod Schemas for LLM Structured Outputs</h2>
+  <p>
+    Modern LLM SDKs—including the OpenAI Node SDK&apos;s <code>zodResponseFormat</code>, the
+    Vercel AI SDK&apos;s <code>generateObject</code>, and LangChain structured outputs—accept Zod
+    schemas directly and compile them into constrained JSON Schema grammars under the hood. Start
+    from a representative JSON example of the extraction payload you want, paste it above (try the{' '}
+    <strong>LLM Structured Output</strong> preset), and pass the resulting schema directly to your
+    model call:
+  </p>
+  <pre><code>{openaiStructuredExample}</code></pre>
+  <p>
+    For a deeper walkthrough of OpenAI strict mode constraints (<code>additionalProperties: false</code>,
+    required nullable fields, and supported keywords across OpenAI, Claude, and Gemini), read our{' '}
+    <a href="/json-schema-llm-structured-outputs">JSON Schema for LLM Structured Outputs Guide</a>.
+  </p>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>What is the difference between a TypeScript interface and a Zod or Valibot schema?</h3>
+  <p>
+    TypeScript interfaces exist only at compile time and are erased from your compiled JavaScript,
+    so bad API payloads can still crash your code at runtime. Zod and Valibot schemas validate JSON
+    data at runtime and derive the static TypeScript type automatically using{' '}
+    <code>z.infer</code> or <code>v.InferOutput</code>.
+  </p>
+
+  <h3>Should I choose Zod or Valibot for my TypeScript project?</h3>
+  <p>
+    Choose <strong>Zod</strong> for the broadest ecosystem compatibility (OpenAI{' '}
+    <code>zodResponseFormat</code>, tRPC, React Hook Form, Astro). Choose <strong>Valibot</strong>{' '}
+    when client bundle size is critical, as its tree-shakeable <code>v.pipe()</code> architecture
+    ships only the validators you import.
+  </p>
+
+  <h3>How does the generator detect optional fields and union types in arrays?</h3>
+  <p>
+    The inference engine traverses every element in an array and merges object schemas recursively.
+    Properties missing from one or more items become <code>.optional()</code>, values that alternate
+    between a primitive and <code>null</code> become <code>.nullable()</code>, and mixed element
+    types produce <code>z.union()</code> or <code>v.union()</code> definitions.
+  </p>
+
+  <h3>Does this JSON to Zod converter upload my JSON payloads to a server?</h3>
+  <p>
+    No. All parsing, type inference, and schema generation happen 100% client-side in your browser.
+    Your JSON samples never leave your device.
+  </p>
+
+  <h2>Related Tools &amp; Guides</h2>
+  <ul>
+    <li>
+      <a href="/json-to-typescript">JSON to TypeScript Converter</a> — Generate lightweight
+      compile-time TypeScript interfaces from JSON
+    </li>
+    <li>
+      <a href="/json-schema-generator">JSON Schema Generator</a> — Infer Draft 2020-12 JSON Schema
+      documents from sample payloads
+    </li>
+    <li>
+      <a href="/json-schema">JSON Schema Validator</a> — Validate JSON payloads against Draft 7 or
+      2020-12 schemas online
+    </li>
+    <li>
+      <a href="/json-schema-llm-structured-outputs">JSON Schema for LLM Structured Outputs Guide</a>{' '}
+      — Design reliable constrained JSON schemas for OpenAI, Claude, and Gemini
+    </li>
+  </ul>
+</ToolLayout>

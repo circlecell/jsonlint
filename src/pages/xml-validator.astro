@@ -1,0 +1,237 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { XmlValidator } from '@/components/tools/XmlValidator';
+
+const faqs = [
+  {
+    question: 'Does the XML Validator upload my XML files to a server?',
+    answer:
+      'No. All well-formedness checks, pretty printing, minification, and XML-to-JSON conversions run 100% locally in your browser. Proprietary configuration files, SOAP payloads, and RSS feeds never leave your device.',
+  },
+  {
+    question: 'What is the difference between well-formed XML and schema-valid XML?',
+    answer:
+      'Well-formed XML follows all XML 1.0 syntax rules: matching case-sensitive opening and closing tags, proper nesting, quoted attribute values, escaped special entities, and a single root element. Schema-valid XML is well-formed XML that additionally conforms to a specific DTD or XML Schema (XSD) vocabulary.',
+  },
+  {
+    question: 'Does Pretty Print preserve CDATA sections, XML comments, and attributes?',
+    answer:
+      'Yes. Our formatter uses a quote-aware XML tokenizer that preserves XML declarations (<?xml ...?>), DOCTYPE definitions, comments, self-closing tags, attributes (even those containing > inside quotes), and raw CDATA sections without corrupting their contents.',
+  },
+  {
+    question: 'Why does an unescaped ampersand character break XML validation?',
+    answer:
+      'In XML, the ampersand (&) starts a character entity reference. A bare ampersand like "R&D" triggers a syntax error unless you escape it as an amp entity or wrap the text inside a CDATA block.',
+  },
+];
+
+const unclosedBad = `<catalog>
+  <book id="101">
+    <title>XML Essentials</Title>
+    <price currency=USD>29.99</price>
+</catalog>`;
+
+const unclosedGood = `<catalog>
+  <book id="101">
+    <title>XML Essentials</title>
+    <price currency="USD">29.99</price>
+  </book>
+</catalog>`;
+
+const entityBad = `<note>
+  <company>AT&T</company>
+  <rule>value < 100</rule>
+</note>`;
+
+const entityGood = `<note>
+  <company>AT&amp;T</company>
+  <rule>value &lt; 100</rule>
+  <raw><![CDATA[if (a < b && c > 0) return true;]]></raw>
+</note>`;
+---
+
+<ToolLayout
+  title="XML Validator & Formatter — Check XML Online"
+  description="Validate, format, and pretty print XML online with instant line and column error diagnostics. Check well-formed XML, minify, or convert XML to JSON privately."
+  canonicalPath="/xml-validator"
+  heading="XML Validator & Formatter"
+  subtitle="Check XML well-formedness, find unclosed tags with line/column errors, pretty print, or convert to JSON:"
+  faqs={faqs}
+>
+  <XmlValidator client:load slot="tool" />
+
+  <h2>Check XML Well-Formedness &amp; Pretty Print Online</h2>
+  <p>
+    XML remains foundational across RSS and Atom feeds, Java Maven <code>pom.xml</code> builds,
+    SOAP web services, SVG graphics, Android layouts, SAML assertions, and enterprise application
+    configs. Unlike HTML browsers that silently forgive missing tags, XML parsers are strictly
+    fail-fast: a single mismatched closing tag or unescaped ampersand stops processing immediately.
+  </p>
+  <p>
+    The <strong>JSONLint XML Validator &amp; Formatter</strong> checks XML well-formedness
+    instantly in your browser, reports exact error codes with line, column, and caret snippets,
+    formats compressed XML into clean indented markup (2 spaces, 4 spaces, or tabs), minifies XML
+    for compact transport, and converts well-formed XML to JSON in one click.
+  </p>
+
+  <h2>Core Rules of Well-Formed XML</h2>
+  <p>
+    Every XML 1.0 document must satisfy six strict structural rules to pass validation:
+  </p>
+  <ul>
+    <li>
+      <strong>Single root element</strong> — All content must be nested inside one top-level root
+      element (for example, <code>&lt;rss&gt;</code>, <code>&lt;project&gt;</code>, or{' '}
+      <code>&lt;configuration&gt;</code>).
+    </li>
+    <li>
+      <strong>Every opening tag must close</strong> — Every <code>&lt;item&gt;</code> requires a
+      matching <code>&lt;/item&gt;</code>, or must be written as a self-closing empty element like{' '}
+      <code>&lt;flag enabled="true" /&gt;</code>.
+    </li>
+    <li>
+      <strong>Tags are case-sensitive</strong> — <code>&lt;title&gt;</code> and{' '}
+      <code>&lt;/Title&gt;</code> do not match and trigger an <code>InvalidTag</code> error.
+    </li>
+    <li>
+      <strong>Proper nesting (no overlapping tags)</strong> — Child elements must close before their
+      parent closes (<code>&lt;a&gt;&lt;b&gt;&lt;/b&gt;&lt;/a&gt;</code>, never{' '}
+      <code>&lt;a&gt;&lt;b&gt;&lt;/a&gt;&lt;/b&gt;</code>).
+    </li>
+    <li>
+      <strong>Quoted attribute values</strong> — Every attribute value must be enclosed in double
+      quotes (<code>id="101"</code>) or single quotes (<code>id='101'</code>), and an element cannot
+      declare the same attribute name twice.
+    </li>
+    <li>
+      <strong>Escaped special characters</strong> — Literal <code>&lt;</code> and{' '}
+      <code>&amp;</code> characters in text nodes must be escaped as XML entities or wrapped in a{' '}
+      <code>&lt;![CDATA[...]]&gt;</code> section.
+    </li>
+  </ul>
+
+  <h2>Common XML Tag &amp; Entity Errors</h2>
+
+  <h3>1. Mismatched Case, Unclosed Tags &amp; Unquoted Attributes</h3>
+  <p>
+    Tag case mismatches and unquoted attribute values are among the most common issues when editing
+    XML manually or interpolating template strings:
+  </p>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">Malformed XML:</p>
+      <pre><code>{unclosedBad}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">Well-Formed XML:</p>
+      <pre><code>{unclosedGood}</code></pre>
+    </div>
+  </div>
+
+  <h3>2. Unescaped Special Entities (<code>&amp;</code> and <code>&lt;</code>)</h3>
+  <p>
+    Whenever XML element text contains URLs with query parameters (<code>?a=1&amp;b=2</code>),
+    company names, or code expressions, replace reserved characters with predefined entities or wrap
+    code blocks in CDATA:
+  </p>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">Broken Entities:</p>
+      <pre><code>{entityBad}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">Properly Escaped:</p>
+      <pre><code>{entityGood}</code></pre>
+    </div>
+  </div>
+
+  <h3>Predefined XML Character Entities</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Character</th>
+        <th>Entity Reference</th>
+        <th>When Escaping Is Required</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>&amp;</code></td>
+        <td><code>&amp;amp;</code></td>
+        <td>Always required in element text and attribute values</td>
+      </tr>
+      <tr>
+        <td><code>&lt;</code></td>
+        <td><code>&amp;lt;</code></td>
+        <td>Always required in element text and attribute values</td>
+      </tr>
+      <tr>
+        <td><code>&gt;</code></td>
+        <td><code>&amp;gt;</code></td>
+        <td>Required in <code>]]&gt;</code> sequences; recommended everywhere</td>
+      </tr>
+      <tr>
+        <td><code>"</code></td>
+        <td><code>&amp;quot;</code></td>
+        <td>Required inside double-quoted attribute values</td>
+      </tr>
+      <tr>
+        <td><code>'</code></td>
+        <td><code>&amp;apos;</code></td>
+        <td>Required inside single-quoted attribute values</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Pretty Printing vs. Minifying XML</h2>
+  <p>
+    APIs, SAML tokens, and sitemaps frequently transmit XML on a single line with no whitespace,
+    making nested elements almost impossible to inspect by eye. Clicking <strong>Pretty Print</strong>{' '}
+    re-indents nested tags cleanly using 2 spaces, 4 spaces, or tabs while keeping leaf elements
+    like <code>&lt;version&gt;2.4.0&lt;/version&gt;</code> compact on one line and leaving CDATA
+    and XML comments intact. When you are ready to reduce wire size for an HTTP payload or fixture,
+    click <strong>Minify</strong> to strip redundant indentation between tags. Need dedicated
+    formatting? Try <a href="/xml-formatter">XML Formatter &amp; Beautifier</a> for a format-first
+    XML beautifier with always-visible indentation controls.
+  </p>
+  <p>
+    Need to work with the XML payload inside JavaScript, Python, or a REST client? Click{' '}
+    <strong>Convert to JSON</strong> right in the toolbar to open a live JSON preview with
+    one-click copy and <code>.json</code> download.
+  </p>
+
+  <h2>Well-Formed XML vs. Schema-Valid XML (XSD &amp; DTD)</h2>
+  <p>
+    XML validation happens in two distinct layers. First, a document must be{' '}
+    <strong>well-formed</strong>, meaning it obeys XML 1.0 grammar rules (single root element,
+    balanced tags, quoted attributes, and valid character entities). Every XML parser—from browser
+    <code>DOMParser</code> to Java SAX/StAX and Python <code>xml.etree</code>—rejects malformed XML
+    immediately before inspecting your data.
+  </p>
+  <p>
+    Second, a well-formed document can be checked against an <strong>XML Schema (XSD)</strong> or{' '}
+    <strong>Document Type Definition (DTD)</strong> to confirm domain-specific rules such as
+    required child elements, numeric data types, or allowed enum attributes (for example, checking a
+    Maven <code>pom.xml</code> against Maven's 4.0.0 XSD). Checking well-formedness here first
+    eliminates syntax errors in seconds before running schema or CI checks.
+  </p>
+
+  <h2>Related XML &amp; JSON Tools</h2>
+  <ul>
+    <li><a href="/xml-formatter">XML Formatter &amp; Beautifier</a> — Dedicated format-first XML beautifier, pretty printer, and minifier</li>
+    <li><a href="/xml-to-json">XML to JSON Converter</a> — Dedicated side-by-side XML-to-JSON conversion tool</li>
+    <li><a href="/json-to-xml">JSON to XML Converter</a> — Convert JSON objects and arrays into well-formed XML</li>
+    <li><a href="/json-vs-xml">JSON vs XML Guide</a> — Detailed comparison of syntax, verbosity, schemas, and performance</li>
+    <li><a href="/">JSON Validator</a> — Validate and lint JSON with multi-error diagnostics</li>
+    <li><a href="/json-editor">JSON Editor Online</a> — Interactive split Code and Tree JSON editor</li>
+    <li><a href="/yaml-validator">YAML Validator &amp; Formatter</a> — Validate and format YAML 1.2 configs</li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
+</ToolLayout>

@@ -1,0 +1,371 @@
+---
+const toolsMenu = [
+  { href: '/', label: 'Validator', desc: 'Validate & lint JSON' },
+  { href: '/json-formatter', label: 'JSON Formatter', desc: 'Format & beautify JSON' },
+  { href: '/json-editor', label: 'JSON Editor', desc: 'Code & interactive tree editor' },
+  { href: '/json-tree', label: 'JSON Viewer', desc: 'Interactive tree visualizer' },
+  { href: '/jq-playground', label: 'jq Playground', desc: 'Filter & transform JSON with jq' },
+  { href: '/json-diff', label: 'JSON Compare', desc: 'Diff two JSON documents' },
+  { href: '/json-merge', label: 'JSON Merge', desc: 'Deep merge & RFC 7396 patch' },
+  { href: '/json-schema', label: 'Schema Validator', desc: 'Validate JSON Schema' },
+  { href: '/jsonl-validator', label: 'JSONL Validator', desc: 'Validate & convert NDJSON' },
+  { href: '/yaml-formatter', label: 'YAML Formatter', desc: 'Beautify & lint YAML 1.2' },
+  { href: '/sql-formatter', label: 'SQL Formatter', desc: 'Format & minify SQL queries' },
+  { href: '/xml-formatter', label: 'XML Formatter', desc: 'Format & validate XML' },
+  { href: '/tools', label: 'All Tools →', desc: 'View all 70+ tools' },
+];
+
+const convertersMenu = [
+  { href: '/json-to-csv', label: 'JSON → CSV', desc: 'Export to spreadsheet' },
+  { href: '/json-to-yaml', label: 'JSON → YAML', desc: 'Convert to YAML' },
+  { href: '/json-to-toon', label: 'JSON → TOON', desc: 'Cut LLM prompt tokens ~45%' },
+  { href: '/json-to-xml', label: 'JSON → XML', desc: 'Convert to XML' },
+  { href: '/yaml-to-xml', label: 'YAML ↔ XML', desc: 'Convert YAML and XML directly' },
+  { href: '/toml-to-json', label: 'TOML ↔ JSON', desc: 'Convert TOML 1.0 configs' },
+  { href: '/env-to-json', label: '.env ↔ JSON', desc: 'Convert env files & secrets' },
+  { href: '/json-to-zod', label: 'JSON → Zod', desc: 'Generate Zod & Valibot schemas' },
+  { href: '/json-schema-to-typescript', label: 'Schema → TypeScript', desc: 'Compile JSON Schema to TS' },
+  { href: '/json-to-python', label: 'JSON → Python', desc: 'Generate Pydantic v2 & classes' },
+  { href: '/tools#converters', label: 'All Converters →', desc: 'View all 25+ converters' },
+];
+
+const REPO = 'toddynho/jsonlint-core';
+---
+
+<header
+  class="sticky top-0 z-50 border-b"
+  style="background: var(--bg-secondary); border-color: var(--border-primary);"
+>
+  <div class="jl-container px-4 sm:px-6 lg:px-8">
+    <div class="flex h-14 items-center justify-between">
+      <!-- Logo -->
+      <a href="/" class="flex items-center gap-3 group">
+        <svg viewBox="0 0 64 64" fill="none" class="w-8 h-8" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#0A84FF" />
+          <text
+            x="32"
+            y="44"
+            text-anchor="middle"
+            fill="white"
+            font-family="'SF Mono', 'JetBrains Mono', monospace"
+            font-weight="600"
+            font-size="32"
+          >{'{}'}</text>
+          <g data-logo-badge-valid>
+            <circle cx="52" cy="12" r="10" fill="#32D74B" />
+            <path d="M47 12L50.5 15.5L57 9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+          <g data-logo-badge-invalid>
+            <circle cx="52" cy="12" r="10" fill="#FF453A" />
+            <path d="M48 8L56 16M56 8L48 16" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        </svg>
+        <span
+          class="font-bold tracking-tight"
+          style="font-size: 17px; color: var(--text-primary); font-family: 'Inter', -apple-system, sans-serif; letter-spacing: -0.02em;"
+        >
+          <span style="color: #0A84FF;">JSON</span>Lint
+        </span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1" aria-label="Primary">
+        <!-- Tools Dropdown -->
+        <div class="relative" data-dropdown="tools">
+          <button
+            type="button"
+            data-dropdown-trigger="tools"
+            aria-expanded="false"
+            class="nav-link flex items-center gap-1 cursor-pointer"
+          >
+            Tools
+            <svg data-dropdown-chevron class="w-4 h-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div
+            data-dropdown-panel="tools"
+            class="hidden absolute left-0 mt-1 w-[236px] rounded-[10px] border overflow-hidden animate-fade-in"
+            style="background: var(--bg-secondary); border-color: var(--border-primary); box-shadow: var(--menu-shadow);"
+          >
+            {toolsMenu.map((item, i) => {
+              const isLast = i === toolsMenu.length - 1;
+              return (
+                <a
+                  href={item.href}
+                  class="flex flex-col gap-px px-4 py-[9px] hover:bg-[var(--bg-menu-hover)] transition-colors"
+                  style={i > 0 ? 'border-top: 1px solid var(--border-hairline);' : undefined}
+                >
+                  <span
+                    class="text-[13px] font-medium"
+                    style={`color: ${isLast ? 'var(--accent-blue)' : 'var(--text-primary)'};`}
+                  >
+                    {item.label}
+                  </span>
+                  <span class="text-[11.5px]" style="color: var(--text-muted);">
+                    {item.desc}
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+
+        <!-- Converters Dropdown -->
+        <div class="relative" data-dropdown="converters">
+          <button
+            type="button"
+            data-dropdown-trigger="converters"
+            aria-expanded="false"
+            class="nav-link flex items-center gap-1 cursor-pointer"
+          >
+            Convert
+            <svg data-dropdown-chevron class="w-4 h-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div
+            data-dropdown-panel="converters"
+            class="hidden absolute left-0 mt-1 w-[236px] rounded-[10px] border overflow-hidden animate-fade-in"
+            style="background: var(--bg-secondary); border-color: var(--border-primary); box-shadow: var(--menu-shadow);"
+          >
+            {convertersMenu.map((item, i) => {
+              const isLast = i === convertersMenu.length - 1;
+              return (
+                <a
+                  href={item.href}
+                  class="flex flex-col gap-px px-4 py-[9px] hover:bg-[var(--bg-menu-hover)] transition-colors"
+                  style={i > 0 ? 'border-top: 1px solid var(--border-hairline);' : undefined}
+                >
+                  <span
+                    class="text-[13px] font-medium"
+                    style={`color: ${isLast ? 'var(--accent-blue)' : 'var(--text-primary)'};`}
+                  >
+                    {item.label}
+                  </span>
+                  <span class="text-[11.5px]" style="color: var(--text-muted);">
+                    {item.desc}
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+
+        <a href="/learn" class="nav-link">Learn</a>
+        <a href="/datasets" class="nav-link">Datasets</a>
+
+        <div class="w-px h-5 mx-2" style="background: var(--border-primary);"></div>
+
+        <a href="/json-formatter/chrome-extension" class="nav-link flex items-center gap-1.5 text-sm">
+          <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true">
+            <path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-3.952 6.848a12.014 12.014 0 0 0 9.229-9.575z" />
+          </svg>
+          Extension
+        </a>
+
+        <a href="/pro" class="nav-link flex items-center gap-1.5 text-sm">
+          <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true">
+            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
+          </svg>
+          Mac App
+        </a>
+      </nav>
+
+      <!-- Right side -->
+      <div class="flex items-center gap-2">
+        <!-- Star the open-source engine -->
+        <a
+          href={`https://github.com/${REPO}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden sm:inline-flex items-center justify-center min-w-[5.25rem] gap-1.5 pl-2 pr-2.5 py-1.5 rounded-md text-sm transition-colors hover:bg-[var(--bg-tertiary)]"
+          style="color: var(--text-secondary); border: 1px solid var(--border-primary);"
+          title="Star @jsonlint/core on GitHub"
+          aria-label="Star @jsonlint/core on GitHub"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true">
+            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.014 2.898-.014 3.293 0 .322.216.694.825.576C20.565 22.092 24 17.598 24 12.297c0-6.627-5.373-12-12-12" />
+          </svg>
+          <span>Star</span>
+          <span
+            data-github-stars
+            class="hidden font-mono text-xs px-1.5 py-0.5 rounded tabular-nums"
+            style="background: var(--bg-tertiary); color: var(--text-primary);"
+          ></span>
+        </a>
+
+        <!-- Width Toggle -->
+        <button
+          type="button"
+          data-width-toggle
+          class="hidden sm:flex p-2 rounded-md hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+          style="color: var(--text-secondary);"
+          aria-label="Expand to full width"
+          title="Expand to full width"
+        >
+          <svg data-width-icon="expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true">
+            <polyline points="15 3 21 3 21 9" />
+            <polyline points="9 21 3 21 3 15" />
+            <line x1="21" y1="3" x2="14" y2="10" />
+            <line x1="3" y1="21" x2="10" y2="14" />
+          </svg>
+          <svg data-width-icon="contract" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true">
+            <polyline points="4 14 10 14 10 20" />
+            <polyline points="20 10 14 10 14 4" />
+            <line x1="14" y1="10" x2="21" y2="3" />
+            <line x1="3" y1="21" x2="10" y2="14" />
+          </svg>
+        </button>
+
+        <!-- Theme Toggle -->
+        <div class="relative" data-dropdown="theme">
+          <button
+            type="button"
+            data-dropdown-trigger="theme"
+            aria-expanded="false"
+            class="p-2 rounded-md hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+            style="color: var(--text-secondary);"
+            aria-label="Toggle theme"
+          >
+            <svg data-theme-icon="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg data-theme-icon="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          </button>
+
+          <div
+            data-dropdown-panel="theme"
+            class="hidden absolute right-0 mt-1 w-[150px] rounded-[10px] border overflow-hidden animate-fade-in"
+            style="background: var(--bg-secondary); border-color: var(--border-primary); box-shadow: var(--menu-shadow);"
+          >
+            <button
+              type="button"
+              data-set-theme="light"
+              class="w-full flex items-center gap-2 px-3 py-2 text-sm transition-colors hover:bg-[var(--bg-menu-hover)] cursor-pointer"
+              style="color: var(--text-primary);"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              Light
+              <svg data-theme-check="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 ml-auto hidden" style="color: var(--accent-green);" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              data-set-theme="dark"
+              class="w-full flex items-center gap-2 px-3 py-2 text-sm transition-colors hover:bg-[var(--bg-menu-hover)] cursor-pointer"
+              style="color: var(--text-primary);"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+              Dark
+              <svg data-theme-check="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 ml-auto hidden" style="color: var(--accent-green);" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              data-set-theme="system"
+              class="w-full flex items-center gap-2 px-3 py-2 text-sm transition-colors hover:bg-[var(--bg-menu-hover)] cursor-pointer"
+              style="color: var(--text-primary);"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+              System
+              <svg data-theme-check="system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 ml-auto hidden" style="color: var(--accent-green);" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile menu button -->
+        <button
+          type="button"
+          data-mobile-menu-toggle
+          aria-expanded="false"
+          aria-label="Open menu"
+          class="md:hidden p-2 rounded-md hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+          style="color: var(--text-secondary);"
+        >
+          <svg data-mobile-icon="open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true">
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+          <svg data-mobile-icon="close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 hidden" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <div
+      data-mobile-menu
+      class="hidden md:hidden py-4 border-t animate-fade-in"
+      style="border-color: var(--border-primary);"
+    >
+      <div class="space-y-1">
+        <div class="px-2 py-1 text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">
+          Tools
+        </div>
+        {toolsMenu.map((item) => (
+          <a
+            href={item.href}
+            class="block px-2 py-2 text-sm rounded-md hover:bg-[var(--bg-tertiary)]"
+            style="color: var(--text-primary);"
+          >
+            {item.label}
+          </a>
+        ))}
+
+        <div class="px-2 py-1 mt-3 text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">
+          Converters
+        </div>
+        {convertersMenu.map((item) => (
+          <a
+            href={item.href}
+            class="block px-2 py-2 text-sm rounded-md hover:bg-[var(--bg-tertiary)]"
+            style="color: var(--text-primary);"
+          >
+            {item.label}
+          </a>
+        ))}
+
+        <div class="pt-3 mt-3 border-t" style="border-color: var(--border-primary);">
+          <a href="/learn" class="block px-2 py-2 text-sm rounded-md hover:bg-[var(--bg-tertiary)]" style="color: var(--text-primary);">
+            Learn JSON
+          </a>
+          <a href="/datasets" class="block px-2 py-2 text-sm rounded-md hover:bg-[var(--bg-tertiary)]" style="color: var(--text-primary);">
+            Datasets
+          </a>
+          <a href="/json-formatter/chrome-extension" class="flex items-center gap-2 px-2 py-2 text-sm rounded-md hover:bg-[var(--bg-tertiary)]" style="color: var(--text-primary);">
+            <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true">
+              <path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-3.952 6.848a12.014 12.014 0 0 0 9.229-9.575z" />
+            </svg>
+            Chrome Extension
+          </a>
+          <a href="/pro" class="flex items-center gap-2 px-2 py-2 text-sm rounded-md hover:bg-[var(--bg-tertiary)]" style="color: var(--text-primary);">
+            <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true">
+              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
+            </svg>
+            Mac App
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

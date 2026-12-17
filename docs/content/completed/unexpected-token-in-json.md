@@ -1,14 +1,14 @@
 ---
-title: "Unexpected Token in JSON: Fix `<`, `u`, BOM, and Other Errors"
+title: 'Fix "Unexpected Token in JSON" Errors'
 description: "Diagnose unexpected-token JSON errors by the reported character, including HTML responses, undefined values, smart quotes, BOMs, and invalid syntax."
 category: errors
 priority: 20
-updated: "2026-08-14"
+updated: "2026-12-16"
 ---
 
 An “unexpected token” error means a parser found a character or word that cannot appear at that location in JSON. The reported token is the best diagnostic clue: `<` usually means HTML, `u` often means `undefined`, and a quote or letter later in the document usually points to invalid syntax.
 
-Paste the exact input into the [JSON Validator](/) to get a line, column, and error explanation.
+> **Fix it in 1 click:** Paste the raw payload into the [JSON Validator](/) for exact line and column feedback, inspect it with [JSON Parser](/json-parser), or auto-fix malformed syntax in [JSON Repair](/json-repair). Seeing `"[object Object]"`? Jump to our [Fix "[object Object]" Error guide](/object-object-not-valid-json). Debugging Python? See the [Python JSONDecodeError Guide](/python-jsondecodeerror-expecting-value).
 
 ## Unexpected Token `<` in JSON
 
@@ -75,7 +75,7 @@ const data = { active: true };
 JSON.parse(data); // data is already an object
 ```
 
-`JSON.parse()` accepts JSON text. If the value is already an object, use it directly. Use `JSON.stringify()` when converting an object *to* JSON text.
+`JSON.parse()` accepts JSON text. If the value is already an object, use it directly. Use `JSON.stringify()` when converting an object *to* JSON text. For full `localStorage`, Axios, Express, and React fixes, see [Fix "[object Object]" Is Not Valid JSON](/object-object-not-valid-json).
 
 ## Unexpected Token at Position 0
 
@@ -214,8 +214,13 @@ The parser’s input is not valid JSON, but the root cause may be outside the do
 
 See [Unexpected End of JSON Input](/fix-unexpected-end-of-json-input), which covers empty and truncated data.
 
-## Related Guides
+## Related Tools and Guides
 
+- [JSON Repair](/json-repair) — Automatically fix broken quotes, commas, and malformed JSON
+- [JSON Parser](/json-parser) — Parse and inspect raw JSON payloads interactively
+- [JSON Validator](/) — Validate syntax with exact line and column diagnostics
+- [Fix "[object Object]" Error](/object-object-not-valid-json) — Solve object-to-string coercion errors in JS, React, and Node.js
+- [Python JSONDecodeError Guide](/python-jsondecodeerror-expecting-value) — Fix `Expecting value: line 1 column 1 (char 0)` in Python
 - [JSON Parse Errors](/json-parse-error)
 - [Unexpected End of JSON Input](/fix-unexpected-end-of-json-input)
 - [Comments in JSON](/json-comments)

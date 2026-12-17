@@ -1,0 +1,63 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolNav from '@/components/ToolNav.astro';
+import Container from '@/components/Container.astro';
+
+const notFoundJson = `{
+  "status": 404,
+  "error": "Not Found",
+  "message": "The requested page does not exist on jsonlint.com"
+}`;
+---
+
+<BaseLayout
+  title="Page Not Found"
+  description="The page you're looking for doesn't exist or has been moved. Use JSONLint's free online JSON validator, formatter, and developer tools."
+  canonicalPath="/404"
+  noindex={true}
+>
+  <ToolNav />
+
+  <Container class="py-16">
+    <div class="max-w-xl mx-auto text-center">
+      <div
+        class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium mb-6"
+        style="background: rgba(239, 68, 68, 0.1); color: var(--accent-red);"
+      >
+        <span>HTTP 404</span>
+      </div>
+
+      <h1
+        class="text-3xl sm:text-4xl font-bold mb-4"
+        style="color: var(--text-primary);"
+      >
+        Page Not Found
+      </h1>
+
+      <p class="text-base mb-8" style="color: var(--text-secondary);">
+        The page you&apos;re looking for doesn&apos;t exist or may have moved.
+        Jump back into JSONLint using one of the links below.
+      </p>
+
+      <pre
+        class="text-left text-sm font-mono p-4 rounded-lg border mb-8 overflow-x-auto"
+        style="background: var(--bg-secondary); border-color: var(--border-primary); color: var(--text-secondary);"
+      >{notFoundJson}</pre>
+
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="/" class="btn btn-primary">
+          JSON Validator
+        </a>
+        <a href="/tools" class="btn btn-secondary">
+          All Tools
+        </a>
+        <a href="/learn" class="btn btn-secondary">
+          Learn JSON
+        </a>
+        <a href="/datasets" class="btn btn-secondary">
+          Datasets
+        </a>
+      </div>
+    </div>
+  </Container>
+</BaseLayout>

@@ -1,6 +1,6 @@
 ---
 title: Privacy Policy - JSONLint
-description: Privacy policy for JSONLint.com
+description: Privacy policy for JSONLint.com explaining how all JSON validation, formatting, and conversions run locally in your browser with zero server uploads.
 ---
 
 # Privacy Policy

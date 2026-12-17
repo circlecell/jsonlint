@@ -1,0 +1,177 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolNav from '@/components/ToolNav.astro';
+import Container from '@/components/Container.astro';
+import FormatterSeoContent from '@/components/FormatterSeoContent.astro';
+import ToolsSidebar from '@/components/ToolsSidebar.astro';
+import { JsonValidator } from '@/components/react/JsonValidator';
+import { SITE_URL } from '@/lib/seo';
+
+const title = 'JSON Formatter & Beautifier Online';
+const description =
+  'Free online JSON formatter and beautifier. Instantly format, indent (2/4 spaces or tabs), validate, and beautify JSON in your browser—fast and private.';
+const pageUrl = `${SITE_URL}/json-formatter`;
+
+const faqs = [
+  {
+    question: 'Does formatting JSON upload my data to a server?',
+    answer:
+      'No. The JSONLint formatter runs entirely in your browser, so the JSON you paste is never uploaded for server-side formatting.',
+  },
+  {
+    question: 'Does formatting or beautifying JSON change any values?',
+    answer:
+      'No. Beautifying JSON changes only whitespace, line breaks, and indentation—not strings, numbers, booleans, arrays, objects, or null values. Object keys are reordered only if you explicitly click Sort Keys.',
+  },
+  {
+    question: 'What happens if my JSON is invalid when I format it?',
+    answer:
+      'A formatter must parse the document before rewriting it. If parsing fails, JSONLint highlights the line and column with diagnostic error codes, and you can click Try Fix or open the JSON Repair tool to fix syntax errors.',
+  },
+  {
+    question: 'What is the difference between JSON Formatter and JSON Pretty Print?',
+    answer:
+      'JSON Formatter lets you validate, format with 2 spaces, 4 spaces, or tabs, minify, and sort keys in one unified editor, while JSON Pretty Print displays input and formatted output side by side.',
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      '@id': `${pageUrl}#webapp`,
+      name: 'JSON Formatter & Beautifier',
+      url: pageUrl,
+      description,
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires JavaScript',
+      isAccessibleForFree: true,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'JSONLint',
+        url: `${SITE_URL}/`,
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'JSONLint',
+          item: `${SITE_URL}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Tools',
+          item: `${SITE_URL}/tools`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: 'JSON Formatter & Beautifier',
+          item: pageUrl,
+        },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/json-formatter"
+  jsonLd={jsonLd}
+>
+  <ToolNav />
+
+  <Container class="py-4">
+    <!-- Top ad zone -->
+    <div class="mb-4 flex justify-center">
+      <div id="bsa-zone_1570746984891-3_123456"></div>
+    </div>
+
+    <h1 class="text-2xl font-bold mb-1" style="color: var(--text-primary);">
+      JSON Formatter &amp; Beautifier
+    </h1>
+    <p class="text-sm mb-3" style="color: var(--text-muted);">
+      Format, beautify, and validate JSON online. Paste your JSON below, choose{' '}
+      <strong style="color: var(--text-secondary);">2 spaces</strong>,{' '}
+      <strong style="color: var(--text-secondary);">4 spaces</strong>, or{' '}
+      <strong style="color: var(--text-secondary);">Tab</strong> indentation, and click{' '}
+      <strong style="color: var(--text-secondary);">Format JSON</strong>{' '}
+      (or press ⌘/Ctrl&nbsp;+&nbsp;Enter).
+    </p>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6">
+      <!-- Main editor area -->
+      <div class="min-w-0">
+        <JsonValidator mode="format" client:load />
+
+        <!-- Cross-links to related tools (descriptive anchors) -->
+        <nav
+          class="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm"
+          style="color: var(--text-secondary);"
+          aria-label="Related JSON tools"
+        >
+          <a href="/" class="text-[var(--accent-blue)] hover:underline">
+            JSON Validator
+          </a>
+          <a href="/json-pretty-print" class="text-[var(--accent-blue)] hover:underline">
+            Pretty print JSON
+          </a>
+          <a href="/json-tree" class="text-[var(--accent-blue)] hover:underline">
+            JSON Viewer
+          </a>
+          <a href="/json-editor" class="text-[var(--accent-blue)] hover:underline">
+            JSON Editor Online
+          </a>
+          <a href="/json-minify" class="text-[var(--accent-blue)] hover:underline">
+            Minify JSON
+          </a>
+          <a href="/json-formatter/chrome-extension" class="text-[var(--accent-blue)] hover:underline">
+            JSON Formatter for Chrome
+          </a>
+        </nav>
+
+        <!-- Native ad -->
+        <div class="native-ad-container mt-6"></div>
+
+        <!-- Formatter-specific content keeps this page distinct from the validator. -->
+        <FormatterSeoContent />
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="hidden lg:block">
+        <div class="sticky top-20">
+          <!-- Sidebar ad zone -->
+          <div class="mb-4">
+            <div id="bsa-zone_1605730077127-6_123456"></div>
+          </div>
+
+          <ToolsSidebar />
+        </div>
+      </aside>
+    </div>
+  </Container>
+</BaseLayout>

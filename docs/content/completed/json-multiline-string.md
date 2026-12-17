@@ -1,5 +1,5 @@
 ---
-title: "JSON Multiline Strings: Newlines, Escaping, and Alternatives"
+title: "JSON Multiline Strings: Escaping & Workarounds"
 description: "Learn why raw multiline strings are invalid JSON, how to encode line breaks with escaped newlines, and when to use arrays or external files."
 category: foundations
 priority: 50

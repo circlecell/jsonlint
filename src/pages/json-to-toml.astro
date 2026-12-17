@@ -1,0 +1,275 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonToTomlConverter } from '@/components/tools/JsonToTomlConverter';
+
+const faqs = [
+  {
+    question: 'Why does TOML have no null value, and how does this converter handle JSON nulls?',
+    answer:
+      'TOML 1.0 intentionally omits a null keyword because configuration files represent absent settings by omitting or commenting out the key. By default, our "Omit null values" option strips null properties and null array entries automatically while reporting exactly how many null values were removed; unchecking it flags every null path instead.',
+  },
+  {
+    question: 'What happens if my JSON input starts with a top-level array instead of an object?',
+    answer:
+      'Every TOML document must begin with a root table (equivalent to a JSON object). When you paste a top-level JSON array, this converter wraps it automatically under an "items" key—producing clean [[items]] array-of-tables blocks for arrays of objects—and displays a note explaining the wrapper.',
+  },
+  {
+    question: 'Does this JSON to TOML converter validate my JSON before converting?',
+    answer:
+      'Yes. Your input is checked in real time by @jsonlint/core before serialization, catching trailing commas, unquoted keys, broken strings, and duplicate-key warnings with exact line and column coordinates—all 100% locally in your browser.',
+  },
+  {
+    question: 'How are nested JSON objects and arrays of objects formatted in TOML?',
+    answer:
+      'Top-level primitives appear first at the root of the document, nested JSON objects become dotted [section.subsection] table headers, and homogeneous arrays of objects become clean [[array_name]] array-of-tables sections for maximum readability.',
+  },
+];
+
+const jsonInputExample = `{
+  "service": "billing-api",
+  "port": 8080,
+  "proxy": null,
+  "database": {
+    "host": "db.internal",
+    "pool_size": 16,
+    "tls": true
+  },
+  "routes": [
+    { "path": "/v1/charges", "rate_limit": 120 },
+    { "path": "/v1/refunds", "rate_limit": 30 }
+  ]
+}`;
+
+const tomlOutputExample = `service = "billing-api"
+port = 8080
+
+[database]
+host = "db.internal"
+pool_size = 16
+tls = true
+
+[[routes]]
+path = "/v1/charges"
+rate_limit = 120
+
+[[routes]]
+path = "/v1/refunds"
+rate_limit = 30`;
+
+const rootArrayJson = `[
+  { "name": "us-east", "weight": 60 },
+  { "name": "eu-west", "weight": 40 }
+]`;
+
+const rootArrayToml = `[[items]]
+name = "us-east"
+weight = 60
+
+[[items]]
+name = "eu-west"
+weight = 40`;
+
+const jsSnippet = `import { stringify } from 'smol-toml';
+
+const config = {
+  package: { name: 'my-tool', version: '1.0.0' },
+  features: ['fast', 'typed'],
+};
+
+const toml = stringify(config);
+console.log(toml);`;
+
+const pySnippet = `import tomli_w
+
+config = {
+    "package": {"name": "my-tool", "version": "1.0.0"},
+    "features": ["fast", "typed"],
+}
+
+toml_text = tomli_w.dumps(config)
+print(toml_text)`;
+---
+
+<ToolLayout
+  title="JSON to TOML Converter — Free Online Tool"
+  description="Convert JSON objects to clean TOML 1.0 config files online. Automatically handles nested tables, arrays, and null values—fast and private in your browser."
+  canonicalPath="/json-to-toml"
+  heading="JSON to TOML Converter"
+  subtitle="Convert JSON objects into readable TOML 1.0 config files with automatic table formatting:"
+  faqs={faqs}
+>
+  <JsonToTomlConverter client:load slot="tool" />
+
+  <h2>Convert JSON Objects to Clean TOML 1.0 Configuration Files</h2>
+  <p>
+    Migrating settings from a JSON payload, <code>package.json</code> metadata, or an API export
+    into a human-friendly <strong>TOML 1.0</strong> configuration file saves teams from hand-writing
+    <code>[table]</code> headers and escaping strings by hand. Whether you are scaffolding a Rust{' '}
+    <code>Cargo.toml</code>, converting Python tool settings into <code>pyproject.toml</code>, or
+    turning a JSON configuration template into <code>wrangler.toml</code> or <code>hugo.toml</code>,
+    TOML gives you clean sections, comments, and readable git diffs.
+  </p>
+  <p>
+    Our <strong>JSON to TOML Converter</strong> validates your JSON first using{' '}
+    <code>@jsonlint/core</code>—catching syntax errors and duplicate keys with exact line and column
+    feedback—and then serializes the validated data into canonical TOML 1.0 completely inside your
+    browser. Nothing is ever sent to a backend server.
+  </p>
+
+  <h2>How JSON Structures Map to TOML Tables</h2>
+  <p>
+    TOML organizes keys into explicit sections rather than nested curly braces. To keep generated
+    files idiomatic and immediately readable, this converter transforms JSON structures according to
+    TOML 1.0 conventions:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>JSON Construct</th>
+        <th>TOML 1.0 Output</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Root Object Keys</strong></td>
+        <td>Top-level <code>key = value</code> pairs</td>
+        <td>Always placed above the first <code>[table]</code> header</td>
+      </tr>
+      <tr>
+        <td><strong>Nested Objects</strong></td>
+        <td><code>[parent]</code> and <code>[parent.child]</code> tables</td>
+        <td>Keys with special characters are automatically quoted</td>
+      </tr>
+      <tr>
+        <td><strong>Arrays of Primitives</strong></td>
+        <td><code>tags = [ "a", "b" ]</code></td>
+        <td>Preserves order, numbers, booleans, and strings</td>
+      </tr>
+      <tr>
+        <td><strong>Arrays of Objects</strong></td>
+        <td>Repeated <code>[[section]]</code> blocks</td>
+        <td>Standard TOML array-of-tables syntax</td>
+      </tr>
+      <tr>
+        <td><strong>Null Values</strong></td>
+        <td>Omitted (default) or flagged</td>
+        <td>TOML 1.0 has no <code>null</code> keyword</td>
+      </tr>
+      <tr>
+        <td><strong>Root Array</strong></td>
+        <td>Wrapped under <code>items</code> / <code>[[items]]</code></td>
+        <td>TOML requires a table at the document root</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Example: JSON Object to TOML 1.0</h2>
+  <p>
+    Notice how root scalars appear first, nested objects become <code>[database]</code>, the{' '}
+    <code>routes</code> array of objects becomes clean <code>[[routes]]</code> headers, and the{' '}
+    <code>"proxy": null</code> field is omitted cleanly when <strong>Omit null values</strong> is
+    checked:
+  </p>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">JSON Input:</p>
+      <pre><code>{jsonInputExample}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">TOML 1.0 Output:</p>
+      <pre><code>{tomlOutputExample}</code></pre>
+    </div>
+  </div>
+
+  <h2>Why TOML Has No <code>null</code> Value (and How We Handle It)</h2>
+  <p>
+    Unlike JSON and YAML, the TOML 1.0 specification deliberately excludes a <code>null</code> (or{' '}
+    <code>nil</code>) keyword. The philosophy behind TOML is that an absent or disabled setting in a
+    config file should simply be left out—or commented out with <code>#</code>—rather than set to a
+    sentinel empty value.
+  </p>
+  <p>
+    In real-world JSON exported from APIs, databases, or TypeScript interfaces, optional fields very
+    often show up as <code>null</code> (such as <code>"homepage": null</code> or{' '}
+    <code>"read_replica": null</code>). With <strong>Omit null values</strong> enabled (the
+    default), our converter walks nested objects and arrays, strips every <code>null</code> safely,
+    and shows you the exact paths that were removed so nothing disappears silently. If you prefer
+    strict conversion where every <code>null</code> must be explicitly replaced with an empty string
+    or default value first, uncheck the toggle to list every offending path.
+  </p>
+
+  <h2>Handling Top-Level JSON Arrays</h2>
+  <p>
+    JSON allows a document to be a bare array like <code>{'[{"name": "us-east"}]'}</code>, whereas
+    every TOML document must represent a root key-value table. Rather than failing with an obscure
+    type error, this tool wraps root arrays automatically under <code>items</code> so you immediately
+    get valid, copy-ready TOML:
+  </p>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">Top-Level JSON Array:</p>
+      <pre><code>{rootArrayJson}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">Wrapped TOML Array of Tables:</p>
+      <pre><code>{rootArrayToml}</code></pre>
+    </div>
+  </div>
+
+  <h2>Key Quoting, Nested Tables &amp; Migration Tips</h2>
+  <ul>
+    <li>
+      <strong>Automatic Key Quoting</strong> — Bare TOML keys may only contain ASCII letters,
+      digits, underscores, and hyphens (<code>A-Za-z0-9_-</code>). Whenever your JSON object
+      contains scoped package names, URLs, dots, or spaces (such as <code>"@scope/pkg"</code> or{' '}
+      <code>"content.type"</code>), our serializer automatically quotes the key so the generated
+      TOML parses cleanly without collisions.
+    </li>
+    <li>
+      <strong>Root Keys Always Preceding Tables</strong> — In TOML, any key placed after a{' '}
+      <code>[table]</code> header belongs to that section. Our output always emits top-level scalar
+      keys and primitive arrays first before opening nested <code>[table]</code> and{' '}
+      <code>[[array_of_tables]]</code> blocks.
+    </li>
+    <li>
+      <strong>Mixed Arrays vs. Arrays of Tables</strong> — Homogeneous arrays of JSON objects become
+      clean <code>[[section]]</code> blocks, while heterogeneous arrays mixing objects and scalars
+      are serialized using compact inline tables inside standard brackets so every element remains
+      100% compliant with TOML 1.0.
+    </li>
+    <li>
+      <strong>Adding Comments After Conversion</strong> — Because JSON cannot hold comments, add{' '}
+      <code>#</code> annotations after downloading your <code>.toml</code> file to document default
+      values and environment overrides for teammates.
+    </li>
+  </ul>
+
+  <h2>Converting JSON to TOML Programmatically</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">JavaScript / TypeScript:</p>
+      <pre><code>{jsSnippet}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">Python (tomli-w):</p>
+      <pre><code>{pySnippet}</code></pre>
+    </div>
+  </div>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li><a href="/toml-to-json">TOML to JSON Converter</a> — Convert TOML 1.0 files back into formatted or minified JSON</li>
+    <li><a href="/toml-validator">TOML Validator &amp; Linter</a> — Validate and canonicalize Cargo.toml, pyproject.toml, and wrangler.toml</li>
+    <li><a href="/json-to-yaml">JSON to YAML Converter</a> — Convert JSON payloads into Kubernetes and Docker Compose YAML</li>
+    <li><a href="/">JSON Validator</a> — Check and format JSON with full <code>@jsonlint/core</code> error reporting</li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
+</ToolLayout>

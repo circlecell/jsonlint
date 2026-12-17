@@ -3,8 +3,9 @@
 The JSON Validator, Formatter, and Toolkit for Developers
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Next.js](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue)](https://www.typescriptlang.org/)
+[![Astro](https://img.shields.io/badge/Astro-7-FF5D01)](https://astro.build/)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20Static%20Assets-F38020)](https://developers.cloudflare.com/workers/static-assets/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)](https://www.typescriptlang.org/)
 [![npm: @jsonlint/core](https://img.shields.io/npm/v/@jsonlint/core?label=%40jsonlint%2Fcore)](https://www.npmjs.com/package/@jsonlint/core)
 
 ## Overview
@@ -124,10 +125,11 @@ To improve the validator, JSONLint records a document-free 10% sample containing
 
 ## Tech Stack
 
-- **Framework**: Next.js 15 (App Router)
+- **Framework**: Astro 7 (100% static output, zero-JS content pages, React islands for interactive tools)
+- **Hosting**: Cloudflare Workers Static Assets (0 Worker invocations on pages, assets, redirects, and 404s — see [`docs/CLOUDFLARE_MIGRATION.md`](docs/CLOUDFLARE_MIGRATION.md))
 - **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **Editor**: Monaco Editor with Shiki syntax highlighting
+- **Styling**: Tailwind CSS v4 (`@tailwindcss/vite`) with self-hosted `@fontsource/inter` and `@fontsource/jetbrains-mono`
+- **Editor**: Monaco Editor with tree-shaken Shiki (`shiki/core` JS regex engine) syntax highlighting
 - **JSON syntax validation**: [@jsonlint/core](https://www.npmjs.com/package/@jsonlint/core)
 - **JSON Schema validation**: Ajv 8 with draft-specific 7, 2019-09, and 2020-12 builds
 - **Utilities**: jsonpath-plus, fast-xml-parser, diff, and jsonrepair
@@ -139,72 +141,48 @@ To improve the validator, JSONLint records a document-free 10% sample containing
 git clone https://github.com/circlecell/jsonlint.git
 cd jsonlint
 
-# Install dependencies
+# Install dependencies (Node >= 22.23.4)
 npm install
 
-# Start development server
+# Start Astro dev server
 npm run dev
 
-# Build for production
+# Build static output + run SEO, zero-island, and Cloudflare cost/limit checks
 npm run build
 
-# Start production server
-npm start
+# Preview locally with Cloudflare Workers Static Assets runtime
+npm run cf:dev
+
+# Deploy to Cloudflare Workers Static Assets
+npm run deploy
 ```
 
-Visit `http://localhost:3000` to see the app.
-
-### Environment Variables
-
-Create a `.env.local` file:
-
-```env
-NEXT_PUBLIC_BASE_URL=https://jsonlint.com
-```
+Visit `http://localhost:4321` (Astro dev) or `http://localhost:8787` (`npm run cf:dev`).
 
 ## Project Structure
 
 ```
 jsonlint/
-├── app/                    # Next.js App Router pages
-│   ├── page.tsx           # Home (JSON Validator)
-│   ├── tools/             # Tools directory page
-│   ├── datasets/          # Datasets directory page
-│   ├── learn/             # Learning resources
-│   ├── errors/            # Diagnostic index and 34 error-code pages
-│   ├── json-to-csv/       # Converter tools
-│   ├── json-to-typescript/ # Code generators
-│   ├── json-schema/       # Schema tools
-│   ├── json-formatter/    # Formatter and Chrome-extension landing page
-│   ├── jwt-decoder/       # JWT decoder tool
-│   ├── json-base64/       # Base64 encode/decode
-│   ├── about/             # About page
-│   ├── sitemap.ts         # Dynamic sitemap generator
-│   └── [...slug]/         # Dynamic content pages
-├── components/            # React components
-│   ├── Header.tsx         # Site header with navigation
-│   ├── Footer.tsx         # Site footer
-│   ├── JsonEditor.tsx     # Monaco editor wrapper
-│   ├── JsonValidator.tsx  # Main validator
-│   ├── ToolNav.tsx        # Tool navigation bar
-│   ├── DatasetCard.tsx    # Dataset preview card
-│   └── ArticleLayout.tsx  # Learn article layout
-├── docs/                  # Documentation & content
-│   ├── content/           # Article markdown files
-│   └── datasets/          # Dataset documentation (47 datasets)
-├── lib/                   # Utility functions
-│   ├── jsonlint-core-integration.ts # Main validator adapter
-│   ├── error-codes.ts     # Diagnostic reference catalog
-│   ├── shadow-telemetry.ts # Document-free sampled metrics
-│   ├── json-utils.ts      # Secondary parsing/formatting operations
-│   ├── dataset-utils.ts   # Dataset loading utilities
-│   └── themes/            # Custom Shiki themes
-├── public/               # Static assets
-│   ├── datasets/         # JSON dataset files (47 datasets)
-│   └── images/           # Logos, favicons, screenshots
-├── workers/shadow/       # Cloudflare telemetry collector and query helpers
-└── styles/
-    └── globals.css       # Global styles & theme variables
+├── astro.config.mjs        # Astro 7 static build configuration
+├── wrangler.jsonc          # Pure Cloudflare Workers Static Assets config (0 Worker invocations)
+├── scripts/
+│   └── verify-dist.mjs     # Post-build SEO, zero-island, and Cloudflare billing/limit audit
+├── src/
+│   ├── layouts/            # BaseLayout.astro (zero-JS chrome) & ToolLayout.astro
+│   ├── pages/              # Astro static pages, [...slug].astro, errors/[code].astro, sitemap.xml.ts, 404.astro
+│   ├── components/         # Pure zero-JS Astro components (Header, Footer, ToolNav, TOC, SEO)
+│   │   ├── react/          # Shared React islands (JsonEditor, JsonValidator, DatasetPreview, etc.)
+│   │   └── tools/          # 41 interactive browser-based JSON tool islands
+│   ├── lib/                # Validation engine integration, error catalog, markdown/Shiki helpers, SEO
+│   └── styles/
+│       └── globals.css     # Tailwind v4 + theme tokens + self-hosted fonts
+├── docs/                   # Documentation, articles, datasets, and CLOUDFLARE_MIGRATION.md
+│   ├── content/completed/  # Article markdown files
+│   └── datasets/           # Dataset documentation (47 datasets)
+├── public/                 # Static assets, _redirects, _headers, robots.txt, llms.txt
+│   ├── datasets/           # JSON dataset files (47 datasets)
+│   └── images/             # Logos, favicons, screenshots
+└── workers/shadow/         # Optional standalone telemetry collector on jsonlint.com/api/shadow only
 ```
 
 ## URL Parameters
@@ -228,10 +206,10 @@ We welcome contributions! If you have suggestions, feature requests, or found a 
 
 ### Adding a New Tool
 
-1. Create a new folder in `app/` with the route name
-2. Add the converter/tool component
-3. Add the page to navigation in `components/ToolNav.tsx` and `components/Footer.tsx`
-4. Add SEO content below the tool
+1. Add the React component in `src/components/tools/`
+2. Create an Astro page in `src/pages/<slug>.astro` using `ToolLayout`
+3. Add the route to `src/pages/sitemap.xml.ts`, `src/pages/tools.astro`, and `src/components/ToolNav.astro` / `src/components/Footer.astro`
+4. Run `npm run build` (`astro build && npm run verify:dist`) to verify SEO, canonicals, and static-asset limits
 
 ### Adding Content Pages
 

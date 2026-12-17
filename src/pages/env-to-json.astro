@@ -1,0 +1,192 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { EnvToJsonConverter } from '@/components/tools/EnvToJsonConverter';
+
+const faqs = [
+  {
+    question: 'Are my .env secrets and API keys sent to a server?',
+    answer:
+      'Never. All .env parsing, JSON conversion, type coercion, and export formatting run 100% client-side inside your browser with zero network requests. Your environment variables and connection strings never leave your device.',
+  },
+  {
+    question: 'How does the parser handle single quotes, double quotes, and multiline strings?',
+    answer:
+      'Double-quoted values support multiline strings and expand standard escape sequences such as \\n, \\r, \\t, and \\". Single-quoted and backtick-quoted values are preserved literally across multiple lines without expanding escape sequences—matching standard dotenv behavior for PEM keys and JSON strings.',
+  },
+  {
+    question: 'How does the nested separator (__) option work?',
+    answer:
+      'When enabled, keys containing double underscores such as DATABASE__HOST and DATABASE__POOL__MAX are expanded into nested JSON objects ({"DATABASE": {"HOST": ..., "POOL": {"MAX": ...}}}). In reverse JSON-to-.env mode, nested JSON objects are flattened back using the same separator.',
+  },
+  {
+    question: 'What is the difference between Standard JSON and Cloudflare wrangler.jsonc vars export?',
+    answer:
+      'Standard JSON outputs a flat or nested JSON object of your environment variables. The Cloudflare wrangler.jsonc export wraps your variables inside a top-level "vars" block ready to paste directly into your Cloudflare Workers configuration file.',
+  },
+  {
+    question: 'Why does type coercion skip quoted numbers like "00123"?',
+    answer:
+      'Unquoted values such as PORT=3000 or DEBUG=true are coerced into JSON numbers and booleans when type coercion is enabled, while explicitly quoted values such as APP_ID="00123" remain strings so leading zeros and string identifiers are never corrupted.',
+  },
+];
+
+const envSyntaxExample = `# Comments & inline comments are stripped cleanly
+NODE_ENV=production
+PORT=8080 # converted to number when type coercion is enabled
+export DATABASE_URL="postgres://user:pass@db.internal:5432/app"
+
+# Nested __ separator expands into structured JSON
+CACHE__HOST=redis.internal
+CACHE__TTL=300`;
+
+const wranglerExample = `{
+  "vars": {
+    "ENVIRONMENT": "production",
+    "API_BASE_URL": "https://api.example.com",
+    "CACHE_TTL_SECONDS": "3600"
+  }
+}`;
+---
+
+<ToolLayout
+  title=".env to JSON Converter — Bidirectional Env Parser"
+  description="Convert .env files to JSON and JSON back to .env online. Supports export prefixes, multiline quotes, type coercion, nested keys, Wrangler vars, and Docker."
+  canonicalPath="/env-to-json"
+  heading=".env to JSON Converter"
+  subtitle="Convert environment variable files to JSON, Wrangler vars, or Docker Compose—and convert JSON back to .env:"
+  keywords={[
+    'env to json',
+    'dotenv to json',
+    'json to env',
+    'convert env file to json',
+    'env to wrangler jsonc',
+    'env to docker compose',
+  ]}
+  faqs={faqs}
+>
+  <EnvToJsonConverter client:load slot="tool" />
+
+  <h2>Convert .env Files to JSON &amp; JSON Back to .env</h2>
+  <p>
+    Every modern deployment platform expects environment configuration in a slightly different
+    format. Local development runs on <code>.env</code> and <code>.env.local</code> files, AWS
+    Secrets Manager and GCP Secret Manager store JSON key-value blobs, Cloudflare Workers reads{' '}
+    <code>wrangler.jsonc</code> <code>vars</code>, and Docker Compose expects indented YAML{' '}
+    <code>environment</code> mappings.
+  </p>
+  <p>
+    This bidirectional <strong>.env to JSON Converter</strong> translates cleanly between{' '}
+    <code>.env</code> and JSON in a single click—handling <code>export</code> prefixes, full-line
+    and inline <code>#</code> comments, multiline PEM keys, escaped newlines, automatic type
+    coercion, and nested object expansion.
+  </p>
+
+  <h2>Dotenv Parsing Rules &amp; Edge Cases Supported</h2>
+  <p>
+    Naive line-splitting parsers break as soon as a <code>.env</code> file contains a base64 token
+    with <code>=</code> padding, a hex color like <code>#0A84FF</code>, or a multi-line RSA private
+    key. This converter uses a character-level dotenv tokenizer built for real production configs:
+  </p>
+  <ul>
+    <li>
+      <strong><code>export</code> prefix support</strong> — Shell-compatible lines like{' '}
+      <code>export API_KEY=...</code> automatically strip the leading <code>export</code> keyword.
+    </li>
+    <li>
+      <strong>Single, double, and backtick quotes</strong> — Double quotes expand{' '}
+      <code>\n</code>, <code>\r</code>, <code>\t</code>, and <code>\"</code>; single quotes preserve
+      literal characters; all three support multi-line values.
+    </li>
+    <li>
+      <strong>Smart comment stripping</strong> — Full-line <code>#</code> comments and whitespace-preceded
+      inline comments (<code>PORT=3000 # local</code>) are removed, while <code>#</code> inside
+      quoted strings or unquoted hex colors like <code>COLOR=#0A84FF</code> stays intact.
+    </li>
+    <li>
+      <strong>Optional type coercion &amp; nested keys</strong> — Coerce unquoted booleans,
+      numbers, and <code>null</code> into native JSON types, or split <code>__</code> keys such as{' '}
+      <code>DATABASE__HOST</code> into nested JSON objects.
+    </li>
+  </ul>
+  <pre><code>{envSyntaxExample}</code></pre>
+
+  <h2>Export Formats: JSON, Cloudflare Wrangler &amp; Docker Compose</h2>
+  <p>
+    Switch the <strong>Export Format</strong> menu in <code>.env &rarr; JSON</code> mode to
+    generate ready-to-paste snippets for your target runtime:
+  </p>
+
+  <h3>Cloudflare Workers (wrangler.jsonc)</h3>
+  <p>
+    Outputs a valid JSONC <code>vars</code> block ready for <code>wrangler.jsonc</code> without
+    manual quoting:
+  </p>
+  <pre><code>{wranglerExample}</code></pre>
+
+  <h3>Docker Compose &amp; Sorted .env</h3>
+  <p>
+    Choose <strong>Docker Compose environment</strong> to emit properly quoted YAML under{' '}
+    <code>services.app.environment</code>, or select <strong>.env (Sorted &amp; Cleaned)</strong>{' '}
+    to normalize, deduplicate, and alphabetize messy team <code>.env.example</code> files.
+  </p>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>Are my .env secrets and API keys sent to a server?</h3>
+  <p>
+    Never. All <code>.env</code> parsing, JSON conversion, type coercion, and export formatting run
+    100% client-side inside your browser with zero network requests. Your environment variables and
+    connection strings never leave your device.
+  </p>
+
+  <h3>How does the parser handle single quotes, double quotes, and multiline strings?</h3>
+  <p>
+    Double-quoted values support multiline strings and expand standard escape sequences such as{' '}
+    <code>\n</code>, <code>\r</code>, <code>\t</code>, and <code>\"</code>. Single-quoted and
+    backtick-quoted values are preserved literally across multiple lines without expanding escape
+    sequences—matching standard dotenv behavior for PEM keys and JSON strings.
+  </p>
+
+  <h3>How does the nested separator (__) option work?</h3>
+  <p>
+    When enabled, keys containing double underscores such as <code>DATABASE__HOST</code> and{' '}
+    <code>DATABASE__POOL__MAX</code> are expanded into nested JSON objects. In reverse{' '}
+    <code>JSON &rarr; .env</code> mode, nested JSON objects are flattened back using the same
+    separator.
+  </p>
+
+  <h3>What is the difference between Standard JSON and Cloudflare wrangler.jsonc vars export?</h3>
+  <p>
+    Standard JSON outputs a flat or nested JSON object of your environment variables. The
+    Cloudflare <code>wrangler.jsonc</code> export wraps your variables inside a top-level{' '}
+    <code>vars</code> block ready to paste directly into your Cloudflare Workers configuration file.
+  </p>
+
+  <h3>Why does type coercion skip quoted numbers like &ldquo;00123&rdquo;?</h3>
+  <p>
+    Unquoted values such as <code>PORT=3000</code> or <code>DEBUG=true</code> are coerced into JSON
+    numbers and booleans when type coercion is enabled, while explicitly quoted values such as{' '}
+    <code>APP_ID="00123"</code> remain strings so leading zeros and string identifiers are never
+    corrupted.
+  </p>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li>
+      <a href="/jsonc-to-json">JSONC to JSON Converter</a> — Strip comments and trailing commas from{' '}
+      <code>wrangler.jsonc</code> and <code>tsconfig.json</code>
+    </li>
+    <li>
+      <a href="/json-to-yaml">JSON to YAML Converter</a> — Convert JSON configs to Docker Compose
+      and Kubernetes YAML
+    </li>
+    <li>
+      <a href="/json-to-toml">JSON to TOML Converter</a> — Convert JSON configuration into legacy{' '}
+      <code>wrangler.toml</code> or Rust TOML
+    </li>
+    <li>
+      <a href="/json-flatten">JSON Flattener</a> — Flatten or unflatten nested JSON configuration
+      trees
+    </li>
+  </ul>
+</ToolLayout>

@@ -1,0 +1,160 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/Container.astro';
+import { DatasetsSection } from '@/components/react/DatasetsSection';
+import { getAllDatasets, getDatasetSample } from '@/lib/dataset-utils';
+import { SITE_URL } from '@/lib/seo';
+
+const datasets = getAllDatasets();
+const samples: Record<string, string> = {};
+for (const dataset of datasets) {
+  const sample = await getDatasetSample(dataset.jsonPath, 1);
+  if (sample) {
+    samples[dataset.slug] = JSON.stringify(sample, null, 2);
+  }
+}
+
+const pageUrl = `${SITE_URL}/datasets`;
+const pageDescription =
+  'Browse and download free JSON datasets for testing, learning, and development. Curated collections of countries, languages, programming data, and more.';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: 'Free JSON Datasets - Download Open Source Data',
+      description: pageDescription,
+      url: pageUrl,
+      isPartOf: {
+        '@type': 'WebSite',
+        name: 'JSONLint',
+        url: `${SITE_URL}/`,
+      },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: datasets.length,
+        itemListElement: datasets.map((dataset, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: dataset.title,
+          url: `${SITE_URL}${dataset.docPath}`,
+        })),
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'JSONLint',
+          item: `${SITE_URL}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Datasets',
+          item: pageUrl,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Free JSON Datasets - Download Open Source Data"
+  description={pageDescription}
+  ogTitle="Free JSON Datasets - Download Open Source Data"
+  ogDescription="Browse and download free JSON datasets for testing, learning, and development."
+  canonicalPath="/datasets"
+  jsonLd={structuredData}
+>
+  <div style="background: var(--bg-primary);">
+    <Container class="py-8">
+      <!-- Header -->
+      <header class="text-center mb-10">
+        <h1
+          class="text-4xl sm:text-5xl font-bold mb-4"
+          style="color: var(--text-primary);"
+        >
+          Free JSON Datasets
+        </h1>
+        <p
+          class="text-lg max-w-2xl mx-auto mb-6"
+          style="color: var(--text-secondary);"
+        >
+          Curated, open-source JSON datasets for testing, learning, and building applications.
+          All datasets are free to use in your projects.
+        </p>
+        <div class="flex flex-wrap justify-center gap-4 text-sm" style="color: var(--text-muted);">
+          <div class="flex items-center gap-2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" style="color: var(--accent-green);" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            <span>Open Source</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" style="color: var(--accent-green);" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            <span>No API Key Required</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" style="color: var(--accent-green);" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            <span>Ready to Download</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Datasets Section -->
+      <DatasetsSection client:idle datasets={datasets} samples={samples} />
+
+      <!-- CTA Section -->
+      <section
+        class="mt-12 p-8 rounded-xl border text-center"
+        style="background: var(--bg-secondary); border-color: var(--border-primary);"
+      >
+        <h2
+          class="text-2xl font-bold mb-3"
+          style="color: var(--text-primary);"
+        >
+          Work with your JSON data
+        </h2>
+        <p class="mb-6" style="color: var(--text-secondary);">
+          Use our free online tools to validate, format, convert, and transform JSON.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <a href="/" class="btn btn-primary">
+            JSON Validator
+          </a>
+          <a href="/json-to-csv" class="btn btn-secondary">
+            JSON to CSV
+          </a>
+          <a href="/json-schema" class="btn btn-secondary">
+            Schema Validator
+          </a>
+        </div>
+      </section>
+
+      <!-- Contribute CTA -->
+      <section class="mt-8 text-center">
+        <p class="text-sm" style="color: var(--text-muted);">
+          Have a dataset to share?{' '}
+          <a
+            href="https://github.com/circlecell/jsonlint/issues/new"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:underline"
+            style="color: var(--accent-blue);"
+          >
+            Submit a contribution
+          </a>
+        </p>
+      </section>
+    </Container>
+  </div>
+</BaseLayout>

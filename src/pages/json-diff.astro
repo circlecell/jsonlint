@@ -1,0 +1,218 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonDiff } from '@/components/tools/JsonDiff';
+
+const faqs = [
+  {
+    question: 'Why do two identical-looking JSON objects show as different?',
+    answer:
+      'Usually it is whitespace, formatting, or subtle data-type differences such as "1" (string) versus 1 (number), or a missing key versus a key set to null. Format both inputs and inspect types closely.',
+  },
+  {
+    question: 'Does JSON Compare ignore object key order?',
+    answer:
+      'Yes. Because JSON objects are unordered collections of key-value pairs per RFC 8259, this diff normalizes key ordering so reordering properties does not create noisy false positives. Array element order is preserved because sequence matters in arrays.',
+  },
+  {
+    question: 'Can I compare JSON from URLs?',
+    answer:
+      'Not directly inside the diff tool, but you can open the JSON Validator with the ?url= query parameter to fetch remote JSON, then copy and paste it into either pane here.',
+  },
+  {
+    question: 'Is my JSON data kept private and is there a size limit?',
+    answer:
+      'Yes—comparison runs 100% client-side in your browser and never uploads your payloads. Files up to a few megabytes compare smoothly; very large files (10MB+) are best compared locally with jq and diff.',
+  },
+];
+---
+
+<ToolLayout
+  title="JSON Compare & Diff Online — Side-by-Side"
+  description="Compare two JSON objects or files side by side online. Instantly highlight additions, deletions, and value changes with key-order normalization."
+  canonicalPath="/json-diff"
+  heading="JSON Compare & Diff"
+  subtitle="Compare two JSON objects or files side by side online with instant key-order normalization:"
+  faqs={faqs}
+>
+  <JsonDiff client:load slot="tool" />
+
+  <h2>When to Use JSON Compare</h2>
+  <p>
+    This JSON compare and diff tool highlights every difference—additions,
+    deletions, and changes. It's essential when you need to:
+  </p>
+  <ul>
+    <li>
+      <strong>Debug API responses</strong> — Compare what your API returned yesterday
+      vs. today to find unexpected changes
+    </li>
+    <li>
+      <strong>Review configuration changes</strong> — Before deploying a config update,
+      see exactly what's different
+    </li>
+    <li>
+      <strong>Validate data transformations</strong> — Confirm your ETL pipeline
+      produces the expected output
+    </li>
+    <li>
+      <strong>Code review JSON fixtures</strong> — Quickly spot what changed in test
+      data files
+    </li>
+  </ul>
+
+  <h2>Understanding the Output</h2>
+  <p>The diff view uses standard conventions:</p>
+  <ul>
+    <li>
+      <span class="text-accent-green font-mono">+ Green lines</span> — Added in the
+      second document
+    </li>
+    <li>
+      <span class="text-accent-red font-mono">- Red lines</span> — Removed from
+      the first document
+    </li>
+    <li>
+      <span style="color: var(--text-muted);" class="font-mono">Gray lines</span> —
+      Unchanged context
+    </li>
+  </ul>
+
+  <h2>Example: Comparing API Responses</h2>
+  <p>Say you're debugging why a user's profile looks different. Compare the two responses:</p>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        Yesterday's response:
+      </p>
+      <pre class="text-sm">{`{
+  "id": 123,
+  "name": "Alice",
+  "role": "admin",
+  "active": true
+}`}</pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        Today's response:
+      </p>
+      <pre class="text-sm">{`{
+  "id": 123,
+  "name": "Alice",
+  "role": "viewer",
+  "active": true,
+  "lastLogin": "2024-01-15"
+}`}</pre>
+    </div>
+  </div>
+
+  <p>
+    The diff immediately shows: <code>role</code> changed from "admin" to "viewer",
+    and <code>lastLogin</code> was added.
+  </p>
+
+  <h2>How Semantic JSON Comparison Works</h2>
+  <p>
+    A plain text diff tool like Unix <code>diff</code> breaks down on JSON because
+    whitespace, indentation, and shuffled object keys flood the output with irrelevant
+    noise. A semantic JSON diff parses both documents into structured trees first,
+    normalizes indentation and object key order, and then compares the actual data:
+  </p>
+  <ul>
+    <li>
+      <strong>Key-order normalization</strong> — Objects with identical keys in different
+      orders (<code>{`{"a":1,"b":2}`}</code> vs <code>{`{"b":2,"a":1}`}</code>) match
+      cleanly without false diffs.
+    </li>
+    <li>
+      <strong>Order-sensitive arrays</strong> — Array elements are compared by index,
+      so swapping <code>[1, 2]</code> to <code>[2, 1]</code> is accurately flagged as a change.
+    </li>
+    <li>
+      <strong>Strict type detection</strong> — Values are compared with type awareness,
+      catching subtle regressions like <code>"42"</code> (string) vs <code>42</code> (number),
+      <code>true</code> vs <code>"true"</code>, or an omitted field vs an explicit <code>null</code>.
+    </li>
+  </ul>
+
+  <h2>Comparing JSON in CI/CD &amp; the Command Line</h2>
+  <p>
+    When automating contract tests or comparing multi-megabyte JSON snapshots in a
+    terminal, combine <code>jq -S</code> (which canonicalizes formatting and sorts keys)
+    with unified <code>diff</code>:
+  </p>
+  <pre><code>{`diff -u <(jq -S . expected.json) <(jq -S . actual.json)`}</code></pre>
+  <p>
+    For quick debugging during local development, API troubleshooting, or pull request
+    reviews, paste both payloads into the side-by-side JSON diff checker above for
+    instant visual highlights without touching the terminal.
+  </p>
+
+  <h2>Pro Tips</h2>
+  <ul>
+    <li>
+      💡 <strong>Order doesn't matter</strong> — JSON objects are unordered by spec.{' '}
+      <code>{`{"a":1,"b":2}`}</code> equals <code>{`{"b":2,"a":1}`}</code>.
+      Our diff normalizes this automatically.
+    </li>
+    <li>
+      💡 <strong>Format first</strong> — For cleaner diffs, paste minified JSON
+      and let us format it so every nested property aligns on its own line.
+    </li>
+    <li>
+      💡 <strong>Use the Swap button</strong> — Quickly reverse the comparison
+      direction if you pasted old and new payloads in the wrong order.
+    </li>
+  </ul>
+
+  <h2>Common Questions</h2>
+
+  <h3>Why do two identical-looking JSON objects show as different?</h3>
+  <p>
+    Usually it is whitespace, formatting, or subtle data-type differences such as{' '}
+    <code>"1"</code> (string) versus <code>1</code> (number), or a missing key versus
+    a key set to <code>null</code>. Format both inputs and inspect types closely.
+  </p>
+
+  <h3>Does JSON Compare ignore object key order?</h3>
+  <p>
+    Yes. Because JSON objects are unordered collections of key-value pairs per RFC 8259,
+    this diff normalizes key ordering so reordering properties does not create noisy
+    false positives. Array element order is preserved because sequence matters in arrays.
+  </p>
+
+  <h3>Can I compare JSON from URLs?</h3>
+  <p>
+    Not directly in this tool, but you can use the <a href="/">JSON Validator</a> with
+    the <code>?url=</code> parameter to fetch JSON, then copy it here.
+  </p>
+
+  <h3>Is my JSON data kept private and is there a size limit?</h3>
+  <p>
+    Yes—comparison runs 100% client-side in your browser and never uploads your payloads.
+    Files up to a few MB work smoothly; very large files (10MB+) are best compared locally
+    with <code>jq</code> and <code>diff</code>.
+  </p>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li>
+      <a href="/json-formatter">JSON Formatter &amp; Beautifier</a> — Format and indent JSON with 2/4 spaces or tabs
+    </li>
+    <li>
+      <a href="/json-editor">JSON Editor Online</a> — Edit JSON in code and interactive tree mode
+    </li>
+    <li>
+      <a href="/json-sort">JSON Sorter</a> — Sort keys before comparing for consistent diffs
+    </li>
+    <li>
+      <a href="/">JSON Validator</a> — Validate JSON with multi-error diagnostics
+    </li>
+    <li>
+      <a href="/json-schema">JSON Schema Validator</a> — Validate structure against a schema
+    </li>
+    <li>
+      <a href="/json-path">JSON Path Query</a> — Extract specific values from JSON
+    </li>
+  </ul>
+</ToolLayout>

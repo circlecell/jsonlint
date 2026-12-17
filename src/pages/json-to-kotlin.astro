@@ -1,0 +1,243 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonToKotlinConverter } from '@/components/tools/JsonToKotlinConverter';
+
+const jsonInputExample = `{
+  "id": 1042,
+  "user_name": "ada_lovelace",
+  "email": "ada@example.com",
+  "is_active": true,
+  "roles": ["admin", "maintainer"],
+  "profile": {
+    "first_name": "Ada",
+    "last_name": "Lovelace",
+    "website": null
+  }
+}`;
+
+const kotlinOutputExample = `package com.example.model
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerialName
+
+@Serializable
+data class Profile(
+    @SerialName("first_name") val firstName: String,
+    @SerialName("last_name") val lastName: String,
+    val website: String? = null
+)
+
+@Serializable
+data class User(
+    val id: Int,
+    @SerialName("user_name") val userName: String,
+    val email: String,
+    @SerialName("is_active") val isActive: Boolean,
+    val roles: List<String>,
+    val profile: Profile
+)`;
+
+const kotlinDecodeExample = `import kotlinx.serialization.json.Json
+
+val json = Json {
+    ignoreUnknownKeys = true
+    coerceInputValues = true
+}
+
+val user = json.decodeFromString<User>(apiResponseBody)
+println("\${user.userName}: \${user.profile.firstName}")`;
+
+const faqs = [
+  {
+    question: 'Should I use kotlinx.serialization, Moshi, or Gson for Kotlin?',
+    answer:
+      'Use kotlinx.serialization for modern Kotlin, Android, and Kotlin Multiplatform projects—it avoids reflection at runtime and respects Kotlin non-null types and default values. Moshi is a strong choice in Retrofit/Square Android codebases, while Gson is mainly used when maintaining legacy Java/Kotlin apps.',
+  },
+  {
+    question: 'How does the converter handle snake_case JSON keys?',
+    answer:
+      'JSON keys like user_name or is_active are converted to idiomatic Kotlin camelCase property names (userName, isActive) and annotated with @SerialName("user_name"), @Json(name = "user_name"), or @SerializedName("user_name") so serialization stays lossless.',
+  },
+  {
+    question: 'Why does decoding fail when an API adds an extra field?',
+    answer:
+      'By default, kotlinx.serialization throws SerializationException on unknown keys. Configure Json { ignoreUnknownKeys = true } when decoding external API responses so new server fields do not break older app builds.',
+  },
+  {
+    question: 'Is my JSON payload sent to a server when generating Kotlin classes?',
+    answer:
+      'No. All JSON parsing and Kotlin code generation run 100% locally in your browser—proprietary API responses and schemas never leave your machine.',
+  },
+];
+---
+
+<ToolLayout
+  title="JSON to Kotlin Converter — Data Classes Online"
+  description="Convert JSON to Kotlin data classes with kotlinx.serialization, Moshi, or Gson support. Generate type-safe Kotlin code instantly."
+  canonicalPath="/json-to-kotlin"
+  heading="JSON to Kotlin Converter"
+  subtitle="Generate Kotlin data classes from JSON. Paste your JSON:"
+  faqs={faqs}
+>
+  <JsonToKotlinConverter client:load slot="tool" />
+
+  <h2>Generate Kotlin Data Classes from JSON</h2>
+  <p>
+    Paste any JSON API response or configuration payload to generate idiomatic,
+    type-safe Kotlin <code>data class</code> definitions in seconds. The converter
+    recursively extracts nested objects into standalone classes, maps{' '}
+    <code>snake_case</code> keys to camelCase properties with field-name annotations,
+    and supports popular JVM and Kotlin Multiplatform libraries including{' '}
+    <code>kotlinx.serialization</code>, Moshi, and Gson.
+  </p>
+
+  <h2>Practical Example</h2>
+  <p>Given a typical nested REST API payload:</p>
+  <pre><code>{jsonInputExample}</code></pre>
+
+  <p>The generator produces ready-to-paste Kotlin models:</p>
+  <pre><code>{kotlinOutputExample}</code></pre>
+
+  <h3>Decoding with kotlinx.serialization</h3>
+  <p>
+    Configure a reusable <code>Json</code> instance once and decode directly into
+    your generated <code>User</code> class:
+  </p>
+  <pre><code>{kotlinDecodeExample}</code></pre>
+
+  <h2>Converter Options Explained</h2>
+  <ul>
+    <li>
+      <strong>Class name</strong> — Sets the root Kotlin class name (defaults to{' '}
+      <code>Root</code>); nested objects derive PascalCase names from their parent key.
+    </li>
+    <li>
+      <strong>data class</strong> — Emits Kotlin <code>data class</code> declarations
+      with generated <code>equals()</code>, <code>hashCode()</code>, <code>toString()</code>,
+      and <code>copy()</code> methods. Uncheck to generate regular classes.
+    </li>
+    <li>
+      <strong>Serializable / Moshi</strong> — Toggles between{' '}
+      <code>@Serializable</code> + <code>@SerialName</code> for{' '}
+      <code>kotlinx.serialization</code> or <code>@Json(name = ...)</code> for Moshi.
+    </li>
+    <li>
+      <strong>Nullable</strong> — Marks every generated property as nullable (for
+      example, <code>String?</code>) when dealing with partial or evolving API payloads.
+    </li>
+  </ul>
+
+  <h2>Serialization Options</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Library</th>
+        <th>Annotation</th>
+        <th>Best For</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>kotlinx.serialization</td>
+        <td><code>@Serializable</code> / <code>@SerialName</code></td>
+        <td>Kotlin Multiplatform, Ktor, modern Android apps</td>
+      </tr>
+      <tr>
+        <td>Moshi</td>
+        <td><code>@Json(name = ...)</code></td>
+        <td>Android apps using Retrofit and OkHttp</td>
+      </tr>
+      <tr>
+        <td>Gson</td>
+        <td><code>@SerializedName</code></td>
+        <td>Legacy JVM and Android codebases</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Type Mapping</h2>
+  <table>
+    <thead>
+      <tr><th>JSON</th><th>Kotlin</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>string</td><td><code>String</code></td></tr>
+      <tr><td>integer</td><td><code>Int</code> / <code>Long</code> (outside 32-bit range)</td></tr>
+      <tr><td>decimal</td><td><code>Double</code></td></tr>
+      <tr><td>boolean</td><td><code>Boolean</code></td></tr>
+      <tr><td>null</td><td><code>String? = null</code></td></tr>
+      <tr><td>array</td><td><code>List&lt;T&gt;</code> (<code>List&lt;Any&gt;</code> if empty)</td></tr>
+      <tr><td>object</td><td>Nested <code>data class</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Common Pitfalls in Kotlin JSON Parsing</h2>
+  <ul>
+    <li>
+      <strong>Missing keys vs. explicit null</strong> — In <code>kotlinx.serialization</code>,
+      a nullable type like <code>val website: String?</code> still requires the key to be
+      present unless you provide a default value (<code>= null</code>).
+    </li>
+    <li>
+      <strong>32-bit Int overflow</strong> — Sample payloads often contain small IDs like{' '}
+      <code>1</code>, which infer as <code>Int</code>. Switch IDs, Unix millisecond
+      timestamps, and byte counters to <code>Long</code> if production values can exceed
+      2,147,483,647.
+    </li>
+    <li>
+      <strong>Empty arrays in sample data</strong> — An empty <code>[]</code> has no
+      element type to inspect and defaults to <code>List&lt;Any&gt;</code>. Include at
+      least one representative item in your sample JSON for exact generic inference.
+    </li>
+    <li>
+      <strong>Unexpected fields breaking deserialization</strong> — Enable{' '}
+      <code>ignoreUnknownKeys = true</code> on your <code>Json</code> decoder so new
+      backend fields do not crash shipped Android or iOS builds.
+    </li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>Should I use kotlinx.serialization, Moshi, or Gson for Kotlin?</h3>
+  <p>
+    Use <code>kotlinx.serialization</code> for modern Kotlin, Android, and Kotlin
+    Multiplatform projects—it avoids reflection at runtime and respects Kotlin non-null
+    types and default values. Moshi is a strong choice in Retrofit/Square Android
+    codebases, while Gson is mainly used when maintaining legacy Java/Kotlin apps.
+  </p>
+
+  <h3>How does the converter handle snake_case JSON keys?</h3>
+  <p>
+    JSON keys like <code>user_name</code> or <code>is_active</code> are converted to
+    idiomatic Kotlin camelCase property names (<code>userName</code>,{' '}
+    <code>isActive</code>) and annotated with <code>@SerialName("user_name")</code> or{' '}
+    <code>@Json(name = "user_name")</code> so serialization stays lossless.
+  </p>
+
+  <h3>Why does decoding fail when an API adds an extra field?</h3>
+  <p>
+    By default, <code>kotlinx.serialization</code> throws a{' '}
+    <code>SerializationException</code> on unknown keys. Configure{' '}
+    <code>Json &#123; ignoreUnknownKeys = true &#125;</code> when decoding external API
+    responses so new server fields do not break older app builds.
+  </p>
+
+  <h3>Is my JSON payload sent to a server when generating Kotlin classes?</h3>
+  <p>
+    No. All JSON parsing and Kotlin code generation run 100% locally in your browser—proprietary
+    API responses and schemas never leave your machine.
+  </p>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li><a href="/json-to-java">JSON to Java</a> — Generate Java POJOs and records</li>
+    <li><a href="/json-to-swift">JSON to Swift</a> — Generate Swift Codable structs for iOS</li>
+    <li><a href="/json-to-typescript">JSON to TypeScript</a> — Generate TypeScript interfaces</li>
+    <li><a href="/json-editor">JSON Editor Online</a> — Edit and clean sample JSON in code or tree view</li>
+    <li><a href="/json-search">JSON Search</a> — Search keys and nested paths in large API responses</li>
+    <li><a href="/json-size-analyzer">JSON Size Analyzer</a> — Profile payload depth and byte size</li>
+    <li><a href="/json-escape">JSON Escape</a> — Escape test JSON strings for Kotlin unit tests</li>
+    <li><a href="/">JSON Validator</a> — Validate JSON syntax before generating models</li>
+    <li><a href="/pro">JSONLint Pro for Mac</a> — Native offline macOS JSON toolkit</li>
+  </ul>
+</ToolLayout>

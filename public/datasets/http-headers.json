@@ -1,0 +1,382 @@
+{
+  "headers": [
+    {
+      "name": "Accept",
+      "direction": "Request",
+      "category": "Content Negotiation",
+      "standard": "RFC 9110",
+      "example": "application/json, text/plain;q=0.8",
+      "description": "Lists the media types the client understands, ranked by optional quality weights.",
+      "security_sensitive": false
+    },
+    {
+      "name": "Accept-Encoding",
+      "direction": "Request",
+      "category": "Content Negotiation",
+      "standard": "RFC 9110",
+      "example": "br, gzip, deflate",
+      "description": "Advertises which HTTP compression algorithms the client can decompress.",
+      "security_sensitive": false
+    },
+    {
+      "name": "Accept-Language",
+      "direction": "Request",
+      "category": "Content Negotiation",
+      "standard": "RFC 9110",
+      "example": "en-US, en;q=0.9, de;q=0.7",
+      "description": "Signals preferred human languages and regional locales for localized responses.",
+      "security_sensitive": false
+    },
+    {
+      "name": "Authorization",
+      "direction": "Request",
+      "category": "Authentication",
+      "standard": "RFC 9110",
+      "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+      "description": "Carries credentials such as OAuth2 Bearer tokens, JWTs, or Basic auth to authenticate a request.",
+      "security_sensitive": true
+    },
+    {
+      "name": "WWW-Authenticate",
+      "direction": "Response",
+      "category": "Authentication",
+      "standard": "RFC 9110",
+      "example": "Bearer realm=\"api\", error=\"invalid_token\"",
+      "description": "Sent with HTTP 401 responses to tell clients which authentication scheme is required.",
+      "security_sensitive": true
+    },
+    {
+      "name": "Cookie",
+      "direction": "Request",
+      "category": "Authentication",
+      "standard": "RFC 6265",
+      "example": "session_id=abc123; theme=dark",
+      "description": "Sends stored HTTP cookies back to the origin server on matching requests.",
+      "security_sensitive": true
+    },
+    {
+      "name": "Set-Cookie",
+      "direction": "Response",
+      "category": "Authentication",
+      "standard": "RFC 6265",
+      "example": "session_id=abc123; Path=/; HttpOnly; Secure; SameSite=Lax",
+      "description": "Instructs the browser to store a cookie with scoping and security attributes.",
+      "security_sensitive": true
+    },
+    {
+      "name": "Content-Type",
+      "direction": "Both",
+      "category": "Content",
+      "standard": "RFC 9110",
+      "example": "application/json; charset=utf-8",
+      "description": "Declares the media type and optional character encoding of the request or response payload.",
+      "security_sensitive": false
+    },
+    {
+      "name": "Content-Length",
+      "direction": "Both",
+      "category": "Content",
+      "standard": "RFC 9110",
+      "example": "4096",
+      "description": "Specifies the exact byte size of the message body sent to the recipient.",
+      "security_sensitive": false
+    },
+    {
+      "name": "Content-Encoding",
+      "direction": "Both",
+      "category": "Content",
+      "standard": "RFC 9110",
+      "example": "br",
+      "description": "Identifies the compression transformation applied to the transmitted payload body.",
+      "security_sensitive": false
+    },
+    {
+      "name": "Content-Disposition",
+      "direction": "Response",
+      "category": "Content",
+      "standard": "RFC 6266",
+      "example": "attachment; filename=\"export.json\"",
+      "description": "Controls whether a response displays inline in the browser or downloads as a named file.",
+      "security_sensitive": false
+    },
+    {
+      "name": "Transfer-Encoding",
+      "direction": "Response",
+      "category": "Content",
+      "standard": "RFC 9112",
+      "example": "chunked",
+      "description": "Defines hop-by-hop framing such as chunked streaming when total payload size is unknown upfront.",
+      "security_sensitive": false
+    },
+    {
+      "name": "Cache-Control",
+      "direction": "Both",
+      "category": "Caching",
+      "standard": "RFC 9111",
+      "example": "public, max-age=3600, stale-while-revalidate=60",
+      "description": "Controls browser and CDN caching lifetimes, revalidation rules, and privacy directives.",
+      "security_sensitive": false
+    },
+    {
+      "name": "ETag",
+      "direction": "Response",
+      "category": "Caching",
+      "standard": "RFC 9110",
+      "example": "W/\"67ab43-1a2b3c\"",
+      "description": "Provides a version validator hash for conditional GET caching and optimistic concurrency control.",
+      "security_sensitive": false
+    },
+    {
+      "name": "If-None-Match",
+      "direction": "Request",
+      "category": "Conditional",
+      "standard": "RFC 9110",
+      "example": "W/\"67ab43-1a2b3c\"",
+      "description": "Asks the server to return 304 Not Modified if the resource ETag still matches the cached version.",
+      "security_sensitive": false
+    },
+    {
+      "name": "If-Match",
+      "direction": "Request",
+      "category": "Conditional",
+      "standard": "RFC 9110",
+      "example": "\"67ab43-1a2b3c\"",
+      "description": "Makes PUT or PATCH updates conditional on matching the current ETag to prevent lost updates.",
+      "security_sensitive": false
+    },
+    {
+      "name": "Last-Modified",
+      "direction": "Response",
+      "category": "Caching",
+      "standard": "RFC 9110",
+      "example": "Thu, 17 Dec 2026 12:00:00 GMT",
+      "description": "Indicates the HTTP-date timestamp when the origin resource was last changed.",
+      "security_sensitive": false
+    },
+    {
+      "name": "If-Modified-Since",
+      "direction": "Request",
+      "category": "Conditional",
+      "standard": "RFC 9110",
+      "example": "Thu, 17 Dec 2026 12:00:00 GMT",
+      "description": "Requests the resource only if it changed after the given timestamp; otherwise returns 304.",
+      "security_sensitive": false
+    },
+    {
+      "name": "Vary",
+      "direction": "Response",
+      "category": "Caching",
+      "standard": "RFC 9110",
+      "example": "Accept-Encoding, Origin",
+      "description": "Tells shared caches which request headers affect response representation and cache keys.",
+      "security_sensitive": false
+    },
+    {
+      "name": "Age",
+      "direction": "Response",
+      "category": "Caching",
+      "standard": "RFC 9111",
+      "example": "142",
+      "description": "Reports how many seconds a response has been stored in a proxy or CDN cache.",
+      "security_sensitive": false
+    },
+    {
+      "name": "Access-Control-Allow-Origin",
+      "direction": "Response",
+      "category": "CORS",
+      "standard": "Fetch Standard",
+      "example": "https://app.example.com",
+      "description": "Specifies which browser origins may read the response across origins under CORS.",
+      "security_sensitive": true
+    },
+    {
+      "name": "Access-Control-Allow-Methods",
+      "direction": "Response",
+      "category": "CORS",
+      "standard": "Fetch Standard",
+      "example": "GET, POST, PUT, DELETE, OPTIONS",
+      "description": "Declares HTTP methods permitted during cross-origin preflight requests.",
+      "security_sensitive": true
+    },
+    {
+      "name": "Access-Control-Allow-Headers",
+      "direction": "Response",
+      "category": "CORS",
+      "standard": "Fetch Standard",
+      "example": "Authorization, Content-Type, X-Request-Id",
+      "description": "Lists custom request headers allowed in cross-origin requests after preflight approval.",
+      "security_sensitive": true
+    },
+    {
+      "name": "Access-Control-Allow-Credentials",
+      "direction": "Response",
+      "category": "CORS",
+      "standard": "Fetch Standard",
+      "example": "true",
+      "description": "Allows browsers to expose cross-origin responses when cookies or auth headers are included.",
+      "security_sensitive": true
+    },
+    {
+      "name": "Origin",
+      "direction": "Request",
+      "category": "CORS",
+      "standard": "Fetch Standard",
+      "example": "https://app.example.com",
+      "description": "Identifies the scheme, host, and port initiating a cross-origin fetch or POST request.",
+      "security_sensitive": true
+    },
+    {
+      "name": "Content-Security-Policy",
+      "direction": "Response",
+      "category": "Security",
+      "standard": "W3C CSP3",
+      "example": "default-src 'self'; script-src 'self'; object-src 'none'",
+      "description": "Restricts which origins may execute scripts, load assets, or embed frames to mitigate XSS.",
+      "security_sensitive": true
+    },
+    {
+      "name": "Strict-Transport-Security",
+      "direction": "Response",
+      "category": "Security",
+      "standard": "RFC 6797",
+      "example": "max-age=63072000; includeSubDomains; preload",
+      "description": "Forces browsers to connect exclusively over HTTPS for the specified duration (HSTS).",
+      "security_sensitive": true
+    },
+    {
+      "name": "X-Content-Type-Options",
+      "direction": "Response",
+      "category": "Security",
+      "standard": "Fetch Standard",
+      "example": "nosniff",
+      "description": "Prevents browsers from MIME-sniffing a response away from its declared Content-Type.",
+      "security_sensitive": true
+    },
+    {
+      "name": "X-Frame-Options",
+      "direction": "Response",
+      "category": "Security",
+      "standard": "RFC 7034",
+      "example": "DENY",
+      "description": "Blocks clickjacking by controlling whether the page can render inside an iframe.",
+      "security_sensitive": true
+    },
+    {
+      "name": "Referrer-Policy",
+      "direction": "Response",
+      "category": "Security",
+      "standard": "W3C Referrer Policy",
+      "example": "strict-origin-when-cross-origin",
+      "description": "Controls how much referring URL information the browser includes on outbound navigations.",
+      "security_sensitive": true
+    },
+    {
+      "name": "Permissions-Policy",
+      "direction": "Response",
+      "category": "Security",
+      "standard": "W3C Permissions Policy",
+      "example": "camera=(), microphone=(), geolocation=()",
+      "description": "Enables or disables browser features like camera, microphone, and geolocation per origin.",
+      "security_sensitive": true
+    },
+    {
+      "name": "Cross-Origin-Opener-Policy",
+      "direction": "Response",
+      "category": "Security",
+      "standard": "HTML Standard",
+      "example": "same-origin",
+      "description": "Isolates a top-level browsing context from cross-origin windows to prevent XS-Leaks.",
+      "security_sensitive": true
+    },
+    {
+      "name": "Host",
+      "direction": "Request",
+      "category": "Routing & Proxy",
+      "standard": "RFC 9110",
+      "example": "api.example.com",
+      "description": "Specifies the target domain name and optional port for virtual-host routing.",
+      "security_sensitive": false
+    },
+    {
+      "name": "Location",
+      "direction": "Response",
+      "category": "Routing & Proxy",
+      "standard": "RFC 9110",
+      "example": "https://example.com/v2/orders/42",
+      "description": "Provides the redirect destination URL for 3xx responses or newly created resource URI on 201.",
+      "security_sensitive": false
+    },
+    {
+      "name": "User-Agent",
+      "direction": "Request",
+      "category": "Routing & Proxy",
+      "standard": "RFC 9110",
+      "example": "my-service/2.4.0 (+https://example.com/bot)",
+      "description": "Identifies the client application, SDK, or browser making the HTTP request.",
+      "security_sensitive": false
+    },
+    {
+      "name": "X-Forwarded-For",
+      "direction": "Request",
+      "category": "Routing & Proxy",
+      "standard": "De facto (see RFC 7239)",
+      "example": "203.0.113.45, 198.51.100.12",
+      "description": "Records the originating client IP address chain appended by reverse proxies and load balancers.",
+      "security_sensitive": true
+    },
+    {
+      "name": "Forwarded",
+      "direction": "Request",
+      "category": "Routing & Proxy",
+      "standard": "RFC 7239",
+      "example": "for=203.0.113.45;proto=https;host=api.example.com",
+      "description": "Standardized replacement for X-Forwarded-* headers capturing client IP, protocol, and host.",
+      "security_sensitive": true
+    },
+    {
+      "name": "Retry-After",
+      "direction": "Response",
+      "category": "Rate Limiting",
+      "standard": "RFC 9110",
+      "example": "60",
+      "description": "Tells clients how many seconds (or until which HTTP-date) to wait after a 429 or 503 response.",
+      "security_sensitive": false
+    },
+    {
+      "name": "RateLimit-Remaining",
+      "direction": "Response",
+      "category": "Rate Limiting",
+      "standard": "IETF RateLimit Draft",
+      "example": "95",
+      "description": "Communicates remaining request quota available to the client in the current rate-limit window.",
+      "security_sensitive": false
+    },
+    {
+      "name": "Idempotency-Key",
+      "direction": "Request",
+      "category": "Reliability",
+      "standard": "IETF Draft",
+      "example": "550e8400-e29b-41d4-a716-446655440000",
+      "description": "Uniquely identifies a mutating POST or PATCH request so retries do not create duplicate side effects.",
+      "security_sensitive": false
+    },
+    {
+      "name": "X-Request-Id",
+      "direction": "Both",
+      "category": "Observability",
+      "standard": "De facto",
+      "example": "req_01J9Z4K8M2P7X3",
+      "description": "Correlates logs and traces for a single HTTP request across API gateways and microservices.",
+      "security_sensitive": false
+    },
+    {
+      "name": "X-Robots-Tag",
+      "direction": "Response",
+      "category": "Crawling & SEO",
+      "standard": "Google / RFC 9309 Ecosystem",
+      "example": "noindex, nofollow",
+      "description": "Controls search engine indexing directives for non-HTML assets like JSON files, PDFs, and images.",
+      "security_sensitive": false
+    }
+  ]
+}

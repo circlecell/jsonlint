@@ -1,0 +1,260 @@
+{
+  "expressions": [
+    {
+      "name": "Every Minute",
+      "expression": "* * * * *",
+      "category": "Minutes",
+      "human_readable": "Runs at the start of every single minute.",
+      "common_use_case": "High-frequency queue polling and heartbeat probes.",
+      "runs_per_year": 525600
+    },
+    {
+      "name": "Every 2 Minutes",
+      "expression": "*/2 * * * *",
+      "category": "Minutes",
+      "human_readable": "Runs every 2 minutes starting at minute 0.",
+      "common_use_case": "Uptime checks and webhook retry dispatchers.",
+      "runs_per_year": 262800
+    },
+    {
+      "name": "Every 5 Minutes",
+      "expression": "*/5 * * * *",
+      "category": "Minutes",
+      "human_readable": "Runs every 5 minutes (00, 05, 10, ..., 55).",
+      "common_use_case": "Service health checks, metrics scraping, and cache refresh.",
+      "runs_per_year": 105120
+    },
+    {
+      "name": "Every 10 Minutes",
+      "expression": "*/10 * * * *",
+      "category": "Minutes",
+      "human_readable": "Runs every 10 minutes past each hour.",
+      "common_use_case": "Incremental search index syncing and RSS feed polling.",
+      "runs_per_year": 52560
+    },
+    {
+      "name": "Every 15 Minutes",
+      "expression": "*/15 * * * *",
+      "category": "Minutes",
+      "human_readable": "Runs on the quarter hour (00, 15, 30, 45).",
+      "common_use_case": "Billing meter aggregation and dashboard rollups.",
+      "runs_per_year": 35040
+    },
+    {
+      "name": "Every 30 Minutes",
+      "expression": "*/30 * * * *",
+      "category": "Minutes",
+      "human_readable": "Runs twice per hour at minutes 00 and 30.",
+      "common_use_case": "Syncing external CRM contacts and refreshing OAuth tokens.",
+      "runs_per_year": 17520
+    },
+    {
+      "name": "Every Hour",
+      "expression": "0 * * * *",
+      "category": "Hourly",
+      "human_readable": "Runs once every hour at minute 00.",
+      "common_use_case": "Hourly analytics aggregation and expired session cleanup.",
+      "runs_per_year": 8760
+    },
+    {
+      "name": "Every Hour at Minute 15",
+      "expression": "15 * * * *",
+      "category": "Hourly",
+      "human_readable": "Runs once every hour at 15 minutes past the hour.",
+      "common_use_case": "Staggered batch jobs to avoid top-of-the-hour load spikes.",
+      "runs_per_year": 8760
+    },
+    {
+      "name": "Every 2 Hours",
+      "expression": "0 */2 * * *",
+      "category": "Hourly",
+      "human_readable": "Runs at minute 00 of every even hour.",
+      "common_use_case": "Incremental database snapshots and CDN purge checks.",
+      "runs_per_year": 4380
+    },
+    {
+      "name": "Every 4 Hours",
+      "expression": "0 */4 * * *",
+      "category": "Hourly",
+      "human_readable": "Runs six times daily at 00:00, 04:00, 08:00, 12:00, 16:00, and 20:00.",
+      "common_use_case": "Threat feed updates and inventory sync jobs.",
+      "runs_per_year": 2190
+    },
+    {
+      "name": "Every 6 Hours",
+      "expression": "0 */6 * * *",
+      "category": "Hourly",
+      "human_readable": "Runs four times daily at 00:00, 06:00, 12:00, and 18:00.",
+      "common_use_case": "ETL warehouse loads and SSL certificate expiry checks.",
+      "runs_per_year": 1460
+    },
+    {
+      "name": "Every 12 Hours",
+      "expression": "0 */12 * * *",
+      "category": "Hourly",
+      "human_readable": "Runs twice daily at 00:00 and 12:00.",
+      "common_use_case": "Sitemap regeneration and twice-daily data backups.",
+      "runs_per_year": 730
+    },
+    {
+      "name": "Daily at Midnight",
+      "expression": "0 0 * * *",
+      "category": "Daily",
+      "human_readable": "Runs every day at 00:00 (midnight).",
+      "common_use_case": "Daily database backups, quota resets, and log rotation.",
+      "runs_per_year": 365
+    },
+    {
+      "name": "Daily at 02:30",
+      "expression": "30 2 * * *",
+      "category": "Daily",
+      "human_readable": "Runs every day at 02:30.",
+      "common_use_case": "Off-peak nightly ETL pipelines and PostgreSQL VACUUM jobs.",
+      "runs_per_year": 365
+    },
+    {
+      "name": "Daily at 06:00",
+      "expression": "0 6 * * *",
+      "category": "Daily",
+      "human_readable": "Runs every day at 06:00.",
+      "common_use_case": "Morning KPI digest generation and daily report emails.",
+      "runs_per_year": 365
+    },
+    {
+      "name": "Daily at Noon",
+      "expression": "0 12 * * *",
+      "category": "Daily",
+      "human_readable": "Runs every day at 12:00.",
+      "common_use_case": "Midday exchange rate updates and order fulfillment cutoffs.",
+      "runs_per_year": 365
+    },
+    {
+      "name": "Daily at 23:55",
+      "expression": "55 23 * * *",
+      "category": "Daily",
+      "human_readable": "Runs every day at 23:55 (five minutes before midnight).",
+      "common_use_case": "End-of-day ledger reconciliation and daily audit snapshots.",
+      "runs_per_year": 365
+    },
+    {
+      "name": "Weekdays at 09:00",
+      "expression": "0 9 * * 1-5",
+      "category": "Business Hours",
+      "human_readable": "Runs at 09:00 Monday through Friday.",
+      "common_use_case": "Slack standup reminders and open PR review digests.",
+      "runs_per_year": 260
+    },
+    {
+      "name": "Weekdays at 17:00",
+      "expression": "0 17 * * 1-5",
+      "category": "Business Hours",
+      "human_readable": "Runs at 17:00 Monday through Friday.",
+      "common_use_case": "End-of-business-day settlement exports and summary notifications.",
+      "runs_per_year": 260
+    },
+    {
+      "name": "Every 15 Minutes During Business Hours",
+      "expression": "*/15 9-17 * * 1-5",
+      "category": "Business Hours",
+      "human_readable": "Runs every 15 minutes from 09:00 through 17:45 on weekdays.",
+      "common_use_case": "Support ticket SLA monitoring and trading-hours data ingestion.",
+      "runs_per_year": 9360
+    },
+    {
+      "name": "Hourly During Business Hours",
+      "expression": "0 9-17 * * 1-5",
+      "category": "Business Hours",
+      "human_readable": "Runs at the top of each hour from 09:00 to 17:00, Monday to Friday.",
+      "common_use_case": "CRM sync and customer onboarding check-ins during office hours.",
+      "runs_per_year": 2340
+    },
+    {
+      "name": "Every Sunday at Midnight",
+      "expression": "0 0 * * 0",
+      "category": "Weekly",
+      "human_readable": "Runs once a week on Sunday at 00:00.",
+      "common_use_case": "Weekly full backups, dependency audits, and cold storage archiving.",
+      "runs_per_year": 52
+    },
+    {
+      "name": "Every Monday at 08:00",
+      "expression": "0 8 * * 1",
+      "category": "Weekly",
+      "human_readable": "Runs once a week on Monday at 08:00.",
+      "common_use_case": "Weekly executive summary emails and sprint metrics rollups.",
+      "runs_per_year": 52
+    },
+    {
+      "name": "Every Friday at 18:00",
+      "expression": "0 18 * * 5",
+      "category": "Weekly",
+      "human_readable": "Runs once a week on Friday at 18:00.",
+      "common_use_case": "Weekly changelog builds and staging environment teardown.",
+      "runs_per_year": 52
+    },
+    {
+      "name": "Weekends at 03:00",
+      "expression": "0 3 * * 0,6",
+      "category": "Weekly",
+      "human_readable": "Runs on Saturday and Sunday at 03:00.",
+      "common_use_case": "Heavy database reindexing and container image garbage collection.",
+      "runs_per_year": 104
+    },
+    {
+      "name": "Twice Weekly (Tue & Thu at 04:00)",
+      "expression": "0 4 * * 2,4",
+      "category": "Weekly",
+      "human_readable": "Runs on Tuesday and Thursday at 04:00.",
+      "common_use_case": "Automated vulnerability scans and security patch checks.",
+      "runs_per_year": 104
+    },
+    {
+      "name": "First Day of Every Month",
+      "expression": "0 0 1 * *",
+      "category": "Monthly",
+      "human_readable": "Runs at 00:00 on the 1st day of every month.",
+      "common_use_case": "Monthly invoice generation, subscription renewals, and usage resets.",
+      "runs_per_year": 12
+    },
+    {
+      "name": "15th of Every Month at 09:00",
+      "expression": "0 9 15 * *",
+      "category": "Monthly",
+      "human_readable": "Runs at 09:00 on the 15th of every month.",
+      "common_use_case": "Mid-month payroll processing and compliance reminders.",
+      "runs_per_year": 12
+    },
+    {
+      "name": "1st and 15th of Every Month",
+      "expression": "0 0 1,15 * *",
+      "category": "Monthly",
+      "human_readable": "Runs at 00:00 on the 1st and 15th of every month.",
+      "common_use_case": "Bi-monthly payout runs and partner royalty reporting.",
+      "runs_per_year": 24
+    },
+    {
+      "name": "Every Quarter (Jan, Apr, Jul, Oct)",
+      "expression": "0 0 1 1,4,7,10 *",
+      "category": "Yearly",
+      "human_readable": "Runs at 00:00 on the 1st day of January, April, July, and October.",
+      "common_use_case": "Quarterly access reviews, key rotation reminders, and financial exports.",
+      "runs_per_year": 4
+    },
+    {
+      "name": "Twice a Year (Jan 1 & Jul 1)",
+      "expression": "0 0 1 1,7 *",
+      "category": "Yearly",
+      "human_readable": "Runs at 00:00 on January 1st and July 1st.",
+      "common_use_case": "Semi-annual disaster recovery drills and data retention sweeps.",
+      "runs_per_year": 2
+    },
+    {
+      "name": "Once a Year (Jan 1 at Midnight)",
+      "expression": "0 0 1 1 *",
+      "category": "Yearly",
+      "human_readable": "Runs once a year on January 1st at 00:00.",
+      "common_use_case": "Annual archive creation and fiscal-year sequence rollovers.",
+      "runs_per_year": 1
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { XmlValidator } from '@/components/tools/XmlValidator';
+
+const faqs = [
+  {
+    question: 'Does formatting XML alter element values, attributes, or CDATA?',
+    answer:
+      'No. Pretty printing only adjusts indentation and line breaks between tags. Attribute values (including quoted strings containing > characters), XML declarations, DOCTYPE definitions, comments, self-closing tags, and raw <![CDATA[...]]> sections are preserved verbatim.',
+  },
+  {
+    question: 'Is my XML uploaded to a server when I format or minify it?',
+    answer:
+      'Never. The JSONLint XML Formatter runs 100% locally in your browser using a client-side parser and quote-aware XML tokenizer. SAML assertions, SOAP envelopes, Maven configs, and enterprise payloads never leave your machine.',
+  },
+  {
+    question: 'Should I indent XML with 2 spaces, 4 spaces, or tabs?',
+    answer:
+      'Use 2 spaces for deeply nested files like Android layouts, SVG assets, and XML sitemaps where horizontal space matters. Choose 4 spaces for Java Maven pom.xml, Spring, or .NET configs where team style guides favor wider visual hierarchy, or tabs when you want each developer editor to control visual width.',
+  },
+  {
+    question: 'Why does the formatter require well-formed XML before pretty printing?',
+    answer:
+      'An XML beautifier computes indentation depth by matching every opening tag with its corresponding closing tag. If a tag is unclosed, mismatched in case, or contains an unescaped ampersand, nesting depth becomes ambiguous—so the tool pinpoints the exact line and column error first.',
+  },
+];
+
+const minifiedExample = `<?xml version="1.0" encoding="UTF-8"?><invoice id="INV-904" currency="USD"><customer><name>Ada Lovelace</name><plan>Pro</plan></customer><lines><line sku="CORE-API" qty="1">49.00</line></lines></invoice>`;
+
+const beautifiedExample = `<?xml version="1.0" encoding="UTF-8"?>
+<invoice id="INV-904" currency="USD">
+  <customer>
+    <name>Ada Lovelace</name>
+    <plan>Pro</plan>
+  </customer>
+  <lines>
+    <line sku="CORE-API" qty="1">49.00</line>
+  </lines>
+</invoice>`;
+
+const cliFormatExample = `# Format XML on macOS / Linux with xmllint (libxml2)
+XMLLINT_INDENT="  " xmllint --format raw.xml > formatted.xml
+
+# Format XML with Python (standard library, Python 3.9+)
+python3 -c 'import xml.etree.ElementTree as ET; t=ET.parse("raw.xml"); ET.indent(t, space="  "); t.write("formatted.xml", encoding="utf-8", xml_declaration=True)'`;
+---
+
+<ToolLayout
+  title="XML Formatter & Beautifier — Pretty Print XML"
+  description="Format, beautify, and pretty print XML online with 2-space, 4-space, or tab indentation. Minify XML, validate syntax, or convert XML to JSON in your browser."
+  canonicalPath="/xml-formatter"
+  heading="XML Formatter & Beautifier"
+  subtitle="Beautify and pretty print XML with custom indentation, minify for production, or check well-formedness:"
+  faqs={faqs}
+>
+  <XmlValidator mode="format" client:load slot="tool" />
+
+  <h2>Beautify &amp; Pretty Print XML Instantly</h2>
+  <p>
+    Production systems almost always compress XML onto a single continuous line. SOAP responses,
+    SAML single sign-on assertions, XML sitemaps, RSS feeds, and API webhook payloads strip
+    whitespace to save bandwidth—turning nested trees into an unreadable wall of angle brackets.
+  </p>
+  <p>
+    The <strong>JSONLint XML Formatter &amp; Beautifier</strong> transforms compressed or unevenly
+    indented XML into clean, consistently indented markup in one click. Pick{' '}
+    <strong>2 spaces</strong>, <strong>4 spaces</strong>, or <strong>Tab</strong> indentation,
+    switch between pretty-printed and minified output, check syntax well-formedness automatically,
+    or preview the same document as JSON without installing a plugin or uploading sensitive files.
+  </p>
+
+  <h2>Before &amp; After XML Pretty Printing</h2>
+  <p>
+    A high-quality XML beautifier does more than insert line breaks after every <code>&gt;</code>.
+    Notice how single-line leaf elements such as <code>&lt;name&gt;Ada Lovelace&lt;/name&gt;</code>{' '}
+    stay compact on one line for readability, while parent containers expand cleanly with exact
+    nesting depth:
+  </p>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        Minified Single-Line XML:
+      </p>
+      <pre><code>{minifiedExample}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        Beautified (2-Space Indentation):
+      </p>
+      <pre><code>{beautifiedExample}</code></pre>
+    </div>
+  </div>
+
+  <h2>What Our XML Formatter Preserves Safely</h2>
+  <p>
+    Naive regex formatters frequently break real-world XML files by splitting inside quoted
+    attributes or mangling raw script blocks. Our formatter runs a quote-aware tokenizer that
+    protects every XML 1.0 construct:
+  </p>
+  <ul>
+    <li>
+      <strong>XML declarations &amp; processing instructions</strong> — Keeps{' '}
+      <code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;</code> and stylesheet instructions at the
+      proper top level.
+    </li>
+    <li>
+      <strong>Attributes with special characters</strong> — Quotes around attributes are tracked
+      explicitly, so an expression like <code>condition="a &gt; b"</code> never splits a tag in
+      half.
+    </li>
+    <li>
+      <strong>CDATA sections &amp; XML comments</strong> — Raw{' '}
+      <code>&lt;![CDATA[...]]&gt;</code> payloads (common in RSS descriptions, SQL queries, and
+      embedded HTML) and <code>&lt;!-- comments --&gt;</code> remain completely unmodified.
+    </li>
+    <li>
+      <strong>Self-closing tags &amp; namespaces</strong> — Normalizes stray spaces inside empty
+      elements (<code>&lt;flag enabled="true" /&gt;</code>) while keeping namespace prefixes like{' '}
+      <code>xmlns:atom</code> and <code>xsi:schemaLocation</code> intact.
+    </li>
+  </ul>
+
+  <h2>Choosing Indentation: 2 Spaces vs. 4 Spaces vs. Tabs</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Indentation</th>
+        <th>Best Fit</th>
+        <th>Why Teams Choose It</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>2 spaces</strong></td>
+        <td>Android XML layouts, SVG, XML sitemaps, RSS/Atom</td>
+        <td>Prevents deep trees (8+ levels) from wrapping off screen</td>
+      </tr>
+      <tr>
+        <td><strong>4 spaces</strong></td>
+        <td>Maven <code>pom.xml</code>, Spring, .NET <code>.csproj</code> / <code>web.config</code></td>
+        <td>Matches Java and C# IDE defaults for clear visual block alignment</td>
+      </tr>
+      <tr>
+        <td><strong>Tab (<code>\t</code>)</strong></td>
+        <td>Shared repos with mixed editor preferences</td>
+        <td>Lets each engineer choose 2- or 4-column display width locally</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    Changing the indentation dropdown in the toolbar immediately re-indents well-formed XML so you
+    can compare styles before copying or downloading <code>formatted.xml</code>.
+  </p>
+
+  <h2>When to Minify XML Instead of Pretty Printing</h2>
+  <p>
+    Formatting is essential for code reviews, Git diffs, and debugging—but indentation whitespace
+    adds extra bytes on the wire. In XML sitemaps with 50,000 URLs or high-throughput SOAP
+    integrations, stripping inter-tag spaces and newlines with <strong>Minify XML</strong> can trim
+    15–35% of uncompressed payload size before gzip compression. Keep one caveat in mind: if your
+    document contains mixed inline markup (such as rich text paragraphs or elements marked{' '}
+    <code>xml:space="preserve"</code>), verify that stripping whitespace between adjacent tags does
+    not affect downstream rendering.
+  </p>
+
+  <h2>Using Consistent XML Formatting for Clean Git Diffs</h2>
+  <p>
+    Teams maintaining Maven <code>pom.xml</code> files, Android manifests, SVG icon libraries, or
+    CI configuration XML quickly discover that inconsistent formatting turns one-line edits into
+    hundreds of noisy diff lines. Standardizing on a single indentation rule across your repository
+    gives pull requests clear, line-by-line context:
+  </p>
+  <ul>
+    <li>
+      <strong>Normalize attribute spacing</strong> — Formatting collapses stray tabs and double
+      spaces inside opening tags so attributes align cleanly without touching quoted values.
+    </li>
+    <li>
+      <strong>Keep leaf elements on one line</strong> — Placing short scalar tags like{' '}
+      <code>&lt;version&gt;2.4.0&lt;/version&gt;</code> on a single line prevents dependency bumps
+      from spanning three diff lines.
+    </li>
+    <li>
+      <strong>Catch syntax regressions early</strong> — Because the formatter validates XML
+      well-formedness before rewriting whitespace, unclosed tags, mismatched tag casing, or bare{' '}
+      <code>&amp;</code> characters surface immediately with exact line, column, and caret
+      diagnostics.
+    </li>
+  </ul>
+
+  <h2>Formatting XML from the Command Line</h2>
+  <p>
+    For CI pipelines, pre-commit hooks, or batch formatting hundreds of local files, you can run
+    equivalent formatting in a terminal with <code>xmllint</code> or Python's built-in{' '}
+    <code>ElementTree</code>:
+  </p>
+  <pre><code>{cliFormatExample}</code></pre>
+  <p>
+    When you just need to inspect a single API payload, debug a broken tag, or convert XML into
+    JSON on the spot, pasting directly into the browser formatter above is faster and requires zero
+    local setup.
+  </p>
+
+  <h2>Related XML &amp; Formatting Tools</h2>
+  <ul>
+    <li><a href="/xml-validator">XML Validator</a> — Dedicated well-formedness checker with XML 1.0 entity and tag diagnostics</li>
+    <li><a href="/xml-to-json">XML to JSON Converter</a> — Side-by-side XML-to-JSON conversion with attribute handling</li>
+    <li><a href="/json-to-xml">JSON to XML Converter</a> — Turn JSON objects and arrays into cleanly formatted XML</li>
+    <li><a href="/json-formatter">JSON Formatter &amp; Beautifier</a> — Pretty print, indent, sort, and minify JSON online</li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
+</ToolLayout>

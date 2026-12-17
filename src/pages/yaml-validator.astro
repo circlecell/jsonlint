@@ -1,0 +1,239 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { YamlValidator } from '@/components/tools/YamlValidator';
+
+const faqs = [
+  {
+    question: 'Does this YAML validator send my Kubernetes or CI config files to a server?',
+    answer:
+      'No. All YAML parsing, syntax linting, indentation checks, formatting, and YAML-to-JSON conversion execute 100% locally in your browser. Secrets, environment variables, and infrastructure manifests never leave your machine.',
+  },
+  {
+    question: 'Why does YAML reject tabs for indentation?',
+    answer:
+      'The YAML 1.2 specification explicitly forbids tab characters for block indentation because editors render tab widths differently (2, 4, or 8 spaces), which would silently change nesting depth. Always indent YAML with spaces—2 spaces is the standard convention across Kubernetes, Docker Compose, and GitHub Actions.',
+  },
+  {
+    question: 'Does this tool support multi-document YAML files separated by ---?',
+    answer:
+      'Yes. Our validator uses a multi-document YAML 1.2 parser that checks every document in a stream separated by --- markers, reports the exact document count, preserves separators when formatting, and converts multi-document streams into a JSON array when previewing JSON.',
+  },
+  {
+    question: 'What happens to comments when I format or prettify YAML?',
+    answer:
+      'Validating YAML preserves your original text untouched, including all comments. Clicking Format / Prettify re-serializes the parsed YAML structure with clean 2- or 4-space indentation (and optional key sorting), which strips inline # comments because comments are not part of the YAML data model.',
+  },
+];
+
+const badIndentExample = `# Invalid: inconsistent indentation & tab character
+services:
+  web:
+    image: nginx:alpine
+   ports:
+      - "80:80"`;
+
+const goodIndentExample = `# Valid: consistent 2-space indentation
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "80:80"`;
+
+const colonPitfallExample = `# Invalid: unquoted colon followed by a space inside a string
+message: Error: connection refused
+
+# Valid: wrap strings containing ": " in quotes
+message: "Error: connection refused"`;
+
+const multiDocExample = `apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-settings
+data:
+  LOG_LEVEL: info
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-service
+spec:
+  ports:
+    - port: 80
+      targetPort: 8080`;
+
+const multilineExample = `# Literal block (|) preserves line breaks
+script: |
+  npm ci
+  npm run build
+
+# Folded block (>) joins lines with spaces
+summary: >
+  YAML validation catches broken indentation
+  before manifests reach your cluster.`;
+---
+
+<ToolLayout
+  title="YAML Validator Online — Lint & Format YAML"
+  description="Validate, lint, and format YAML 1.2 online with exact line and column error diagnostics. Supports Kubernetes, Docker Compose, GitHub Actions, and YAML to JSON."
+  canonicalPath="/yaml-validator"
+  heading="YAML Validator & Formatter"
+  subtitle="Validate YAML syntax, catch indentation errors, format cleanly, or convert YAML to JSON in your browser:"
+  faqs={faqs}
+>
+  <YamlValidator client:load slot="tool" />
+
+  <h2>Validate, Lint &amp; Format YAML 1.2 in Your Browser</h2>
+  <p>
+    YAML powers modern cloud infrastructure—from <strong>Kubernetes</strong> manifests and Helm
+    charts to <strong>Docker Compose</strong> stacks, <strong>GitHub Actions</strong> workflows,
+    Ansible playbooks, and OpenAPI specifications. Because YAML relies on whitespace for structure,
+    a single stray tab, misaligned list item, or unquoted colon can break a deployment pipeline
+    minutes into a CI run.
+  </p>
+  <p>
+    The <strong>JSONLint YAML Validator</strong> lints YAML 1.2 documents locally in your browser as
+    you edit, pinpointing the exact line, column, reason, and caret snippet for every syntax error.
+    You can also reformat messy files with consistent 2- or 4-space indentation, sort mapping keys
+    alphabetically, inspect multi-document streams, or preview the parsed output side by side as
+    formatted JSON.
+  </p>
+
+  <h2>Essential YAML 1.2 Syntax Rules</h2>
+  <p>
+    YAML is a superset of JSON designed for human readability. Keeping these core rules in mind
+    prevents the vast majority of parse failures:
+  </p>
+  <ul>
+    <li>
+      <strong>Spaces only for indentation</strong> — Tabs (<code>\t</code>) are illegal for
+      indentation in YAML. Pick 2 spaces (recommended for Kubernetes and CI) or 4 spaces and stay
+      consistent within each block.
+    </li>
+    <li>
+      <strong>Space required after colons and hyphens</strong> — Mapping keys require a space after
+      the colon (<code>key: value</code>, not <code>key:value</code>), and sequence items require a
+      space after the dash (<code>- item</code>).
+    </li>
+    <li>
+      <strong>Unique mapping keys</strong> — Duplicate keys inside the same mapping are rejected by
+      strict YAML 1.2 parsers because silent overwrites cause hard-to-debug configuration drift.
+    </li>
+    <li>
+      <strong>Multi-document streams</strong> — Separate multiple YAML documents in one file using{' '}
+      <code>---</code> on its own line (common when bundling a Kubernetes Deployment and Service
+      together).
+    </li>
+    <li>
+      <strong>Multiline strings</strong> — Use <code>|</code> (literal block scalar) to preserve
+      newlines for shell scripts or certificates, and <code>&gt;</code> (folded block scalar) to
+      wrap long prose paragraphs cleanly.
+    </li>
+  </ul>
+
+  <h2>Common YAML Indentation &amp; Syntax Pitfalls</h2>
+
+  <h3>1. Mixed Tabs and Misaligned Blocks</h3>
+  <p>
+    Even a single extra space shifts a key into an invalid parent block. Our validator highlights
+    the exact offending line and flags tab characters automatically:
+  </p>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">Broken YAML:</p>
+      <pre><code>{badIndentExample}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">Fixed YAML:</p>
+      <pre><code>{goodIndentExample}</code></pre>
+    </div>
+  </div>
+
+  <h3>2. Unquoted Colons and Special Characters in Strings</h3>
+  <p>
+    Strings containing <code>: </code> (colon followed by space), leading <code>@</code>,{' '}
+    <code>*</code>, <code>&amp;</code>, <code>{'{'}</code>, or <code>[</code> characters are
+    interpreted as YAML syntax unless quoted:
+  </p>
+  <pre><code>{colonPitfallExample}</code></pre>
+
+  <h3>3. Implicit Type Coercion &amp; YAML 1.1 vs 1.2</h3>
+  <p>
+    Legacy YAML 1.1 parsers treated unquoted <code>yes</code>, <code>no</code>, <code>on</code>,{' '}
+    <code>off</code>, and country code <code>NO</code> as booleans (the famous "Norway problem") and
+    parsed unquoted version numbers like <code>3.10</code> as float <code>3.1</code>. While YAML 1.2
+    fixes boolean coercion so only <code>true</code> and <code>false</code> are booleans, quoting
+    version strings (<code>"3.10"</code>), port mappings (<code>"8080:80"</code>), and GitHub
+    Actions expressions (<code>"on"</code>) keeps your files safe across every parser and tool.
+  </p>
+
+  <h3>4. Multiline Scripts &amp; Multi-Document Manifests</h3>
+  <p>
+    In Kubernetes and GitHub Actions, block scalars and <code>---</code> document separators are
+    everyday building blocks. Previewing your file with <strong>Convert to JSON</strong> is a fast
+    way to verify that multiline scripts and multi-document manifests parse into the exact structure
+    you expect:
+  </p>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">Multi-Document Stream:</p>
+      <pre><code>{multiDocExample}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">Block Scalars:</p>
+      <pre><code>{multilineExample}</code></pre>
+    </div>
+  </div>
+
+  <h2>Validating Kubernetes, Docker Compose &amp; GitHub Actions</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Ecosystem</th>
+        <th>Common File</th>
+        <th>Frequent YAML Pitfall</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Kubernetes</strong></td>
+        <td><code>deployment.yaml</code></td>
+        <td>Misaligned <code>containers:</code> vs <code>ports:</code> sequence indentation or missing quotes on numeric env vars</td>
+      </tr>
+      <tr>
+        <td><strong>Docker Compose</strong></td>
+        <td><code>docker-compose.yml</code></td>
+        <td>Unquoted port pairs like <code>22:22</code> (base-60 sexagesimal in older YAML 1.1 tools)</td>
+      </tr>
+      <tr>
+        <td><strong>GitHub Actions</strong></td>
+        <td><code>.github/workflows/ci.yml</code></td>
+        <td>Unquoted colons in <code>run:</code> commands or misaligned <code>with:</code> / <code>env:</code> blocks</td>
+      </tr>
+      <tr>
+        <td><strong>OpenAPI / Swagger</strong></td>
+        <td><code>openapi.yaml</code></td>
+        <td>Duplicate response status keys or broken <code>$ref</code> indentation</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Related YAML &amp; JSON Tools</h2>
+  <ul>
+    <li><a href="/yaml-formatter">YAML Formatter &amp; Beautifier</a> — Dedicated YAML pretty printer with line width, quoting style, and key sorting</li>
+    <li><a href="/yaml-to-json">YAML to JSON Converter</a> — Dedicated YAML-to-JSON conversion workspace</li>
+    <li><a href="/yaml-to-xml">YAML to XML Converter</a> — Transform YAML configs into formatted XML documents</li>
+    <li><a href="/json-to-yaml">JSON to YAML Converter</a> — Turn JSON API payloads into readable YAML configs</li>
+    <li><a href="/json-vs-yaml">JSON vs YAML Guide</a> — Compare syntax, performance, comments, and when to choose each format</li>
+    <li><a href="/">JSON Validator</a> — Validate converted JSON with <code>@jsonlint/core</code> diagnostics</li>
+    <li><a href="/json-editor">JSON Editor Online</a> — Edit JSON structures visually in split Code + Tree mode</li>
+    <li><a href="/xml-validator">XML Validator &amp; Formatter</a> — Check XML well-formedness and pretty print XML</li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
+</ToolLayout>

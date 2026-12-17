@@ -1,0 +1,210 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { SqlFormatterTool } from '@/components/tools/SqlFormatterTool';
+
+const faqs = [
+  {
+    question: 'Are my SQL queries or database schemas uploaded to a server?',
+    answer:
+      'Never. The JSONLint SQL Formatter runs a pure-TypeScript tokenizer and formatter 100% locally in your browser. Production queries, table schemas, customer filters, and parameterized statements never leave your device.',
+  },
+  {
+    question: 'Does formatting SQL modify quoted strings, identifiers, or comments?',
+    answer:
+      'No. Single-quoted string literals (including escaped quotes like \'\'), PostgreSQL dollar-quoted strings ($$...$$), double-quoted identifiers, MySQL/BigQuery backtick identifiers, T-SQL square-bracket identifiers, and both line (--) and block (/* ... */) comments are preserved verbatim.',
+  },
+  {
+    question: 'Which SQL dialects are supported?',
+    answer:
+      'You can format Standard ANSI SQL, PostgreSQL, MySQL, SQLite, Google BigQuery, and Microsoft T-SQL (SQL Server). Selecting a dialect adjusts identifier quoting, comment syntax, typecast operators like ::, and dialect-specific clauses such as QUALIFY, RETURNING, and ON CONFLICT.',
+  },
+  {
+    question: 'What is the difference between trailing commas and leading commas in SQL?',
+    answer:
+      'Trailing commas place the comma at the end of each projected column or GROUP BY expression, matching most application codebases. Leading commas place the comma at the start of the next line, which many analytics and dbt teams prefer because commenting out or reordering the last column never leaves a dangling comma syntax error.',
+  },
+  {
+    question: 'When should I minify SQL instead of beautifying it?',
+    answer:
+      'Minify SQL when embedding queries inside compact configuration files, log strings, HTTP query payloads, or migration checksums where extra whitespace and comments add unnecessary noise. Keep formatted SQL in version control for clean pull request diffs and debugging.',
+  },
+];
+
+const messySqlExample = `select o.id,c.company_name,sum(o.total) as revenue from orders o inner join customers c on o.customer_id=c.id where o.status='paid' and o.created_at between '2026-01-01' and '2026-12-31' group by o.id,c.company_name having sum(o.total)>500 order by revenue desc limit 20;`;
+
+const formattedSqlExample = `SELECT
+  o.id,
+  c.company_name,
+  SUM(o.total) AS revenue
+FROM orders o
+INNER JOIN customers c
+  ON o.customer_id = c.id
+WHERE o.status = 'paid'
+  AND o.created_at BETWEEN '2026-01-01' AND '2026-12-31'
+GROUP BY
+  o.id,
+  c.company_name
+HAVING SUM(o.total) > 500
+ORDER BY revenue DESC
+LIMIT 20;`;
+
+const leadingCommaExample = `SELECT
+  r.revenue_month
+  , r.monthly_rank
+  , c.company_name
+  , r.net_revenue
+FROM ranked_accounts r`;
+---
+
+<ToolLayout
+  title="SQL Formatter & Beautifier — Pretty Print SQL"
+  description="Format, beautify, and minify SQL online for PostgreSQL, MySQL, SQLite, BigQuery, and T-SQL with custom indentation, keyword case, and comma style."
+  canonicalPath="/sql-formatter"
+  heading="SQL Formatter & Beautifier"
+  subtitle="Beautify, indent, and minify SQL queries across PostgreSQL, MySQL, SQLite, BigQuery, and T-SQL in your browser:"
+  keywords={[
+    'sql formatter',
+    'sql beautifier',
+    'pretty print sql',
+    'sql minifier',
+    'postgresql formatter',
+    'mysql formatter',
+    'bigquery sql formatter',
+    't-sql formatter',
+  ]}
+  faqs={faqs}
+>
+  <SqlFormatterTool client:load slot="tool" />
+
+  <h2>Pretty Print &amp; Beautify Complex SQL Instantly</h2>
+  <p>
+    ORM query logs, BI dashboards, and production slow-query monitors rarely output human-readable
+    SQL. A single analytics query with three Common Table Expressions (CTEs), nested subqueries, and
+    window functions often arrives collapsed onto one 1,200-character line—making join conditions,
+    filter precedence, and <code>CASE</code> branches tedious to audit.
+  </p>
+  <p>
+    The <strong>JSONLint SQL Formatter &amp; Beautifier</strong> parses your query locally using a
+    quote- and comment-aware SQL tokenizer, then restructures every clause with consistent
+    indentation. Switch between <strong>2 spaces</strong>, <strong>4 spaces</strong>, or{' '}
+    <strong>Tab</strong> indentation, toggle keyword casing (<code>UPPERCASE</code>,{' '}
+    <code>lowercase</code>, or <code>Preserve</code>), pick trailing or leading commas, or compress
+    a query back into a single line with <strong>Minify SQL</strong>.
+  </p>
+
+  <h2>Before &amp; After SQL Formatting</h2>
+  <p>
+    Notice how major clauses align cleanly along the left margin, <code>JOIN ... ON</code>{' '}
+    predicates indent beneath their join, <code>BETWEEN ... AND</code> stays intact on one line,
+    and boolean <code>AND</code> filters stack vertically for effortless scanning:
+  </p>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        Compressed Single-Line SQL:
+      </p>
+      <pre><code>{messySqlExample}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        Formatted SQL (2 Spaces, UPPERCASE):
+      </p>
+      <pre><code>{formattedSqlExample}</code></pre>
+    </div>
+  </div>
+
+  <h2>Dialect-Aware SQL Tokenization</h2>
+  <p>
+    Unlike regex-based beautifiers that accidentally uppercase words inside string literals or break
+    database-specific quoting, our tokenizer recognizes syntax constructs across six major SQL
+    dialects:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Dialect</th>
+        <th>Identifier Quoting</th>
+        <th>Notable Syntax Preserved</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Standard SQL</strong></td>
+        <td><code>"identifier"</code></td>
+        <td>ANSI CTEs, <code>FETCH FIRST</code>, <code>CASE</code>, <code>UNION ALL</code></td>
+      </tr>
+      <tr>
+        <td><strong>PostgreSQL</strong></td>
+        <td><code>"identifier"</code></td>
+        <td><code>::</code> casts, JSONB operators (<code>-&gt;</code>, <code>-&gt;&gt;</code>), <code>$$...$$</code> strings, <code>ON CONFLICT</code>, <code>RETURNING</code></td>
+      </tr>
+      <tr>
+        <td><strong>MySQL</strong></td>
+        <td><code>`identifier`</code></td>
+        <td>Backtick names, <code>#</code> comments, <code>ON DUPLICATE KEY UPDATE</code>, <code>STRAIGHT_JOIN</code></td>
+      </tr>
+      <tr>
+        <td><strong>SQLite</strong></td>
+        <td><code>"id"</code>, <code>`id`</code>, <code>[id]</code></td>
+        <td><code>INSERT OR REPLACE</code>, <code>WITHOUT ROWID</code>, <code>STRICT</code> tables</td>
+      </tr>
+      <tr>
+        <td><strong>BigQuery</strong></td>
+        <td><code>`project.dataset.table`</code></td>
+        <td>Dotted backtick table paths, <code>QUALIFY</code>, <code>UNNEST</code>, <code>STRUCT</code>/<code>ARRAY</code></td>
+      </tr>
+      <tr>
+        <td><strong>T-SQL</strong></td>
+        <td><code>[Order Details]</code></td>
+        <td>Square-bracket names, <code>TOP</code>, <code>CROSS APPLY</code>, <code>@parameters</code>, <code>N'unicode'</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Choosing Keyword Casing &amp; Comma Style</h2>
+
+  <h3>UPPERCASE vs. lowercase Keywords</h3>
+  <p>
+    Traditional SQL style guides capitalize reserved keywords (<code>SELECT</code>,{' '}
+    <code>INNER JOIN</code>, <code>GROUP BY</code>) so query structure stands apart from
+    snake_case table and column names—especially in plain-text logs or terminal output without
+    syntax highlighting. Modern analytics engineering teams (such as dbt style guides) often prefer
+    all-lowercase SQL for faster typing. Because qualified column names after a dot (like{' '}
+    <code>o.date</code> or <code>u.status</code>) are never rewritten, switching casing is always
+    safe.
+  </p>
+
+  <h3>Trailing vs. Leading Commas</h3>
+  <p>
+    Trailing commas match JavaScript, Python, and Go conventions, while leading commas shine during
+    exploratory data analysis when you frequently comment out the final column of a{' '}
+    <code>SELECT</code> list:
+  </p>
+  <pre><code>{leadingCommaExample}</code></pre>
+
+  <h2>Safe Minification &amp; Syntax Checks</h2>
+  <p>
+    Clicking <strong>Minify SQL</strong> strips line and block comments and removes redundant
+    whitespace while preserving exact string literals, identifier quotes, and required token
+    boundaries (such as keeping spaces between adjacent unary minus operators so <code>a - -1</code>{' '}
+    never becomes a <code>--</code> comment). While you edit, the status bar also tracks statement
+    counts and flags unclosed quotes, unclosed block comments, or unbalanced parentheses early.
+  </p>
+
+  <h2>Related SQL &amp; Data Formatting Tools</h2>
+  <ul>
+    <li><a href="/sql-to-json">SQL to JSON Converter</a> — Parse SQL <code>INSERT</code> and <code>CREATE TABLE</code> statements into structured JSON arrays</li>
+    <li><a href="/json-to-sql">JSON to SQL Converter</a> — Generate <code>CREATE TABLE</code> schemas and <code>INSERT</code> statements from JSON payloads</li>
+    <li><a href="/json-formatter">JSON Formatter &amp; Beautifier</a> — Pretty print, indent, sort, and minify JSON data</li>
+    <li><a href="/yaml-formatter">YAML Formatter &amp; Beautifier</a> — Reformat Kubernetes, Docker Compose, and CI YAML configs</li>
+    <li><a href="/xml-formatter">XML Formatter &amp; Beautifier</a> — Beautify and minify XML payloads with quote-aware indentation</li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
+</ToolLayout>

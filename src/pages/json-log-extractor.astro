@@ -1,0 +1,231 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonLogExtractor } from '@/components/tools/JsonLogExtractor';
+
+const faqs = [
+  {
+    question: 'How does JSON Log Extractor find JSON inside messy server logs?',
+    answer:
+      'Instead of fragile regular expressions, the extractor runs a string-aware balanced brace and bracket scanner across your text. It tracks nested objects, arrays, and quoted strings while skipping timestamps, log levels, stack traces, and non-JSON brackets like [ERROR], validating every candidate with strict RFC 8259 JSON parsing.',
+  },
+  {
+    question: 'Can it extract backslash-escaped JSON strings from CloudWatch or Docker logs?',
+    answer:
+      'Yes. Enable the "Also detect escaped JSON" toggle to automatically detect and unescape both quoted JSON strings (such as body="{\\"event\\":\\"order.created\\"}") and bare backslash-escaped payloads dumped by AWS Lambda, Docker logging drivers, Java, or Node.js consoles.',
+  },
+  {
+    question: 'Should I export extracted log entries as a JSON Array or JSONL?',
+    answer:
+      'Export as a JSON Array (.json) when pasting into web viewers, API mocks, or JSON-to-CSV converters. Export as JSONL / NDJSON (.jsonl) when piping records into CLI tools like jq, DuckDB, BigQuery, Datadog, or log analytics pipelines where one compact JSON object per line is required.',
+  },
+  {
+    question: 'Are my production logs uploaded to a server?',
+    answer:
+      'Never. Every scan, filter, unescape operation, and file export executes 100% locally in your browser using client-side JavaScript. Your log files, request IDs, and diagnostic payloads never leave your machine.',
+  },
+];
+---
+
+<ToolLayout
+  title="JSON Log Extractor — Extract JSON from Logs"
+  description="Extract valid JSON objects from messy server, Kubernetes, Docker, and CloudWatch logs online. Filter extracted entries and export as JSON or JSONL privately."
+  canonicalPath="/json-log-extractor"
+  heading="JSON-in-Logs Extractor"
+  subtitle="Paste noisy application, container, or CloudWatch logs to extract, filter, and export every embedded JSON payload:"
+  keywords={[
+    'extract json from logs',
+    'json log parser',
+    'extract json from text online',
+    'parse mixed log files',
+    'cloudwatch json extractor',
+    'kubernetes log json parser',
+    'escaped json extractor',
+  ]}
+  faqs={faqs}
+>
+  <JsonLogExtractor client:load slot="tool" />
+
+  <h2>Why Extracting JSON from Mixed Logs Breaks Naive Regex</h2>
+  <p>
+    Modern services rarely emit pure JSON files from start to finish. A real production
+    log dump from Kubernetes, AWS CloudWatch, Nginx, or Docker mixes plain-text startup
+    banners, ISO timestamps, pod identifiers, multi-line stack traces, and structured
+    JSON payloads all in the same stream. If you paste that dump into a strict validator,
+    it fails on character 1 because the file begins with a timestamp instead of{' '}
+    <code>{'{'}</code>.
+  </p>
+  <p>
+    Reaching for a quick regular expression like <code>{'\\{.*\\}'}</code> usually makes
+    things worse: greedy patterns span across multiple log lines, non-greedy patterns
+    cut off early at the first nested closing brace, and braces inside quoted string
+    values (such as error messages or templates) break matching completely.
+  </p>
+
+  <h2>How Balanced Brace-Aware Extraction Works</h2>
+  <p>
+    This JSON log parser scans your input character by character using a lightweight
+    state machine rather than regex guessing:
+  </p>
+  <ul>
+    <li>
+      <strong>String-aware brace balancing</strong> — Opening braces (<code>{'{'}</code>)
+      and brackets (<code>[</code>) push onto a nesting stack, while characters inside
+      double-quoted strings (including escaped quotes like <code>{'\\"'}</code>) are
+      ignored so braces inside log messages never terminate a payload early.
+    </li>
+    <li>
+      <strong>Fast false-positive rejection</strong> — Non-JSON brackets common in server
+      logs (such as <code>[INFO]</code>, <code>[ERROR]</code>, <code>[api-pod-7f9b]</code>,
+      or stack trace tokens) are skipped immediately before full parsing.
+    </li>
+    <li>
+      <strong>Strict RFC 8259 validation</strong> — Every balanced candidate is verified
+      with native <code>JSON.parse()</code>. Multi-line pretty-printed objects are
+      preserved with exact start and end line numbers alongside the log prefix context
+      that preceded them.
+    </li>
+    <li>
+      <strong>Escaped JSON detection</strong> — When enabled, the scanner also detects
+      JSON serialized inside log strings—both quoted strings like{' '}
+      <code>{'body="{\\"userId\\":42}"'}</code> and bare backslash-escaped payloads like{' '}
+      <code>{'payload={\\"ok\\":false}'}</code>—and unescapes them cleanly into readable
+      objects.
+    </li>
+  </ul>
+
+  <h2>Example: Messy CloudWatch &amp; Kubernetes Logs to Clean JSON</h2>
+  <p>
+    Consider a mixed snippet copied directly from <code>kubectl logs</code> or AWS
+    CloudWatch Logs Insights:
+  </p>
+  <pre><code>{`2026-04-12T18:21:59Z [api-pod-7f9b] INFO  Request completed {"requestId":"req_8f2a1c","statusCode":201,"latencyMs":84}
+START RequestId: 9a44b2e0-7d13-4c8e-a12f-0041c89d11aa Version: $LATEST
+2026-04-12T18:22:01Z [worker] ERROR Failed body="{\\"code\\":\\"TIMEOUT\\",\\"retryable\\":true}"`}</code></pre>
+  <p>
+    The extractor automatically strips the plain-text boilerplate and isolates both the
+    standard object on line 1 and the escaped error payload on line 3 as clean, formatted
+    JSON cards—retaining line numbers and log prefixes so you can trace each event back
+    to its source.
+  </p>
+
+  <h2>Debugging CloudWatch, Datadog, Kubernetes, and Nginx Logs</h2>
+  <p>
+    During an incident, engineers typically copy 50 to 5,000 lines of mixed terminal or
+    cloud console output and need answers in seconds. Here are the fastest workflows with
+    this tool:
+  </p>
+  <ul>
+    <li>
+      <strong>Filter by correlation ID or error code</strong> — Use the live search box
+      to narrow dozens of extracted objects down to a single <code>requestId</code>,{' '}
+      <code>userId</code>, HTTP status like <code>502</code>, or pod prefix. Matches are
+      highlighted directly inside each card.
+    </li>
+    <li>
+      <strong>Cherry-pick entries for bug reports</strong> — Click individual payload
+      cards to select only the relevant events (for example, the failing request and its
+      retry), then click <strong>Copy Selected as JSON Array</strong> to paste clean
+      reproduction data into a Jira ticket, GitHub issue, or Slack thread.
+    </li>
+    <li>
+      <strong>Inspect nested JSON inside Docker or Lambda logs</strong> — Container
+      runtimes frequently double-encode JSON inside a <code>log</code> or{' '}
+      <code>body</code> string. Leave <strong>Also detect escaped JSON</strong> enabled
+      to unwrap stringified payloads without manual find-and-replace.
+    </li>
+    <li>
+      <strong>Toggle top-level arrays on or off</strong> — Keep{' '}
+      <strong>Include top-level arrays</strong> checked when your logs emit JSON array
+      batches (like pipeline check results), or uncheck it to ignore bracketed arrays and
+      focus strictly on JSON objects.
+    </li>
+  </ul>
+
+  <h2>Exporting Extracted Entries to JSONL, JSON, or CSV</h2>
+  <p>
+    Once extracted and filtered, you can export all matching payloads—or only your
+    checked cards—in two standard developer formats:
+  </p>
+  <ul>
+    <li>
+      <strong>JSONL / NDJSON (<code>.jsonl</code>)</strong> — Outputs one compact JSON
+      value per line. Ideal for feeding directly into our{' '}
+      <a href="/jsonl-validator">JSONL Validator &amp; Converter</a>, streaming with{' '}
+      <code>jq</code>, or querying locally with DuckDB:
+      <pre class="mt-2"><code>{`jq 'select(.statusCode >= 500) | {requestId, error}' extracted-logs.jsonl`}</code></pre>
+    </li>
+    <li>
+      <strong>JSON Array (<code>.json</code>)</strong> — Wraps every extracted payload
+      into a formatted top-level JSON array ready for API fixtures, spreadsheets via{' '}
+      <a href="/json-to-csv">JSON to CSV</a>, or deep inspection in{' '}
+      <a href="/json-search">JSON Search</a>.
+    </li>
+  </ul>
+
+  <h2>100% Client-Side Privacy Guarantee</h2>
+  <p>
+    Server logs frequently contain sensitive production context: internal hostnames,
+    trace IDs, customer identifiers, and webhook payloads. This JSON log extractor runs
+    entirely inside your browser tab with zero network requests for your log data—no
+    uploads, no server-side parsing, and no log retention. You can safely drag and drop{' '}
+    <code>.log</code> or <code>.txt</code> files offline once the page has loaded.
+  </p>
+
+  <h2>Common Questions</h2>
+
+  <h3>How does JSON Log Extractor find JSON inside messy server logs?</h3>
+  <p>
+    Instead of fragile regular expressions, the extractor runs a string-aware balanced
+    brace and bracket scanner across your text. It tracks nested objects, arrays, and
+    quoted strings while skipping timestamps, log levels, stack traces, and non-JSON
+    brackets like <code>[ERROR]</code>, validating every candidate with strict RFC 8259
+    JSON parsing.
+  </p>
+
+  <h3>Can it extract backslash-escaped JSON strings from CloudWatch or Docker logs?</h3>
+  <p>
+    Yes. Enable the <strong>Also detect escaped JSON</strong> toggle to automatically
+    detect and unescape both quoted JSON strings (such as{' '}
+    <code>{'body="{\\"event\\":\\"order.created\\"}"'}</code>) and bare backslash-escaped
+    payloads dumped by AWS Lambda, Docker logging drivers, Java, or Node.js consoles.
+  </p>
+
+  <h3>Should I export extracted log entries as a JSON Array or JSONL?</h3>
+  <p>
+    Export as a JSON Array (<code>.json</code>) when pasting into web viewers, API mocks,
+    or JSON-to-CSV converters. Export as JSONL / NDJSON (<code>.jsonl</code>) when piping
+    records into CLI tools like <code>jq</code>, DuckDB, BigQuery, Datadog, or log
+    analytics pipelines where one compact JSON object per line is required.
+  </p>
+
+  <h3>Are my production logs uploaded to a server?</h3>
+  <p>
+    Never. Every scan, filter, unescape operation, and file export executes 100% locally
+    in your browser using client-side JavaScript. Your log files, request IDs, and
+    diagnostic payloads never leave your machine.
+  </p>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li>
+      <a href="/jsonl-validator">JSONL / NDJSON Validator &amp; Converter</a> — Validate
+      and convert newline-delimited JSON log streams
+    </li>
+    <li>
+      <a href="/json-parser">JSON Parser Online</a> — Parse, inspect, and traverse raw
+      JSON payloads
+    </li>
+    <li>
+      <a href="/json-search">JSON Search</a> — Deep-search keys and values across large
+      extracted JSON documents
+    </li>
+    <li>
+      <a href="/json-repair">JSON Repair</a> — Auto-fix truncated or malformed JSON
+      snippets copied from broken logs
+    </li>
+    <li>
+      <a href="/">JSON Validator</a> — Validate and format single JSON payloads with
+      detailed syntax diagnostics
+    </li>
+  </ul>
+</ToolLayout>

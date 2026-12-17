@@ -1,5 +1,5 @@
 ---
-title: "Comments in JSON: Why They Are Invalid and What to Use Instead"
+title: "Comments in JSON: Why Invalid & Workarounds"
 description: "Standard JSON does not support comments. Learn the safe alternatives—JSONC, JSON5, comment fields, and separate documentation—with working examples."
 category: foundations
 priority: 30

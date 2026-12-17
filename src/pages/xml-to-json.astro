@@ -1,0 +1,190 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { XmlToJsonConverter } from '@/components/tools/XmlToJsonConverter';
+
+const personXml = `<person>
+  <name>Alice</name>
+  <age>30</age>
+</person>`;
+
+const personJson = `{
+  "person": {
+    "name": "Alice",
+    "age": "30"
+  }
+}`;
+
+const bookXml = `<book id="123" lang="en">
+  <title>JSON Guide</title>
+</book>`;
+
+const bookJson = `{
+  "book": {
+    "@_id": "123",
+    "@_lang": "en",
+    "title": "JSON Guide"
+  }
+}`;
+
+const itemsXml = `<items>
+  <item>Apple</item>
+  <item>Banana</item>
+</items>`;
+
+const itemsJson = `{
+  "items": {
+    "item": ["Apple", "Banana"]
+  }
+}`;
+
+const arrayNormalizeExample = `// Ensure items is always an array
+const items = Array.isArray(data.items.item) 
+  ? data.items.item 
+  : [data.items.item];`;
+---
+
+<ToolLayout
+  title="XML to JSON Converter - Transform XML Data Online"
+  description="Convert XML to JSON instantly. Handles attributes, namespaces, and nested elements. Preview the result and copy or download the converted JSON."
+  canonicalPath="/xml-to-json"
+  heading="XML to JSON Converter"
+  subtitle="Paste your XML below to convert it to JSON:"
+>
+  <XmlToJsonConverter client:load slot="tool" />
+
+  <h2>When to Convert XML to JSON</h2>
+  <p>
+    XML and JSON both represent structured data, but JSON has become the
+    preferred format for web APIs and modern applications. Convert XML to JSON when:
+  </p>
+  <ul>
+    <li>
+      <strong>Integrating with REST APIs</strong> — Most modern APIs expect JSON
+    </li>
+    <li>
+      <strong>Working with JavaScript</strong> — JSON parses natively; XML requires a DOM parser
+    </li>
+    <li>
+      <strong>Reducing payload size</strong> — JSON is typically 30-50% smaller than equivalent XML
+    </li>
+    <li>
+      <strong>Migrating legacy systems</strong> — Convert old XML configs to JSON
+    </li>
+  </ul>
+
+  <h2>How XML Maps to JSON</h2>
+  <p>The converter handles XML structures like this:</p>
+
+  <h3>Elements become properties</h3>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">XML:</p>
+      <pre><code>{personXml}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">JSON:</p>
+      <pre><code>{personJson}</code></pre>
+    </div>
+  </div>
+
+  <h3>Attributes use @ prefix</h3>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">XML:</p>
+      <pre><code>{bookXml}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">JSON:</p>
+      <pre><code>{bookJson}</code></pre>
+    </div>
+  </div>
+
+  <h3>Repeated elements become arrays</h3>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">XML:</p>
+      <pre><code>{itemsXml}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">JSON:</p>
+      <pre><code>{itemsJson}</code></pre>
+    </div>
+  </div>
+
+  <h2>Conversion Options</h2>
+  <p>Our converter uses sensible defaults, but understanding the rules helps:</p>
+  <ul>
+    <li>
+      <strong>Attributes</strong> — Prefixed with <code>@_</code> to distinguish from child elements
+    </li>
+    <li>
+      <strong>Text content</strong> — Stored as <code>#text</code> when an element has both text and children
+    </li>
+    <li>
+      <strong>Numbers</strong> — Kept as strings (JSON doesn't distinguish; convert in your code if needed)
+    </li>
+    <li>
+      <strong>Empty elements</strong> — Converted to empty string <code>""</code>
+    </li>
+    <li>
+      <strong>CDATA</strong> — Extracted as plain text
+    </li>
+  </ul>
+
+  <h2>Common Pitfalls</h2>
+
+  <h3>XML has features JSON doesn't support</h3>
+  <ul>
+    <li>
+      <strong>Namespaces</strong> — Preserved but may need manual cleanup
+    </li>
+    <li>
+      <strong>Comments</strong> — Discarded (JSON doesn't support comments)
+    </li>
+    <li>
+      <strong>Processing instructions</strong> — Ignored
+    </li>
+    <li>
+      <strong>Attribute order</strong> — Not guaranteed in JSON objects
+    </li>
+  </ul>
+
+  <h3>Single vs. multiple elements</h3>
+  <p>
+    If your XML sometimes has one <code>&lt;item&gt;</code> and sometimes multiple,
+    the JSON structure changes (single object vs. array). Handle this in your code:
+  </p>
+  <pre><code>{arrayNormalizeExample}</code></pre>
+
+  <h2>Pro Tips</h2>
+  <ul>
+    <li>
+      💡 <strong>Validate both sides</strong> — Use the <a href="/">JSON Validator</a> to
+      check your output is valid JSON
+    </li>
+    <li>
+      💡 <strong>Check for encoding issues</strong> — Ensure your XML is UTF-8 encoded
+    </li>
+    <li>
+      💡 <strong>Test with edge cases</strong> — Empty elements, special characters,
+      deeply nested structures
+    </li>
+  </ul>
+
+  <h2>Programmatic Conversion</h2>
+  <p>Need to convert in code? Here are popular libraries:</p>
+  <ul>
+    <li><strong>JavaScript</strong>: <code>fast-xml-parser</code>, <code>xml2js</code></li>
+    <li><strong>Python</strong>: <code>xmltodict</code></li>
+    <li><strong>Java</strong>: Jackson XML module</li>
+    <li><strong>Go</strong>: <code>encoding/xml</code> + custom mapping</li>
+  </ul>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li><a href="/json-to-xml">JSON to XML Converter</a> — Convert JSON back to XML</li>
+    <li><a href="/">JSON Validator</a> — Validate the converted JSON</li>
+    <li><a href="/json-path">JSON Path Query</a> — Extract data from the result</li>
+    <li><a href="/json-schema">JSON Schema Validator</a> — Validate structure</li>
+  </ul>
+</ToolLayout>

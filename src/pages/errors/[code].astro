@@ -1,0 +1,289 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolNav from '@/components/ToolNav.astro';
+import Container from '@/components/Container.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import { getAllErrorCodes, type ErrorCodeEntry } from '@/lib/error-codes';
+import { SITE_URL } from '@/lib/seo';
+
+export function getStaticPaths() {
+  return getAllErrorCodes().map((entry) => ({
+    params: { code: entry.code },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: ErrorCodeEntry;
+}
+
+const { entry } = Astro.props;
+const isError = entry.severity === 'error';
+const label = isError ? 'Error' : 'Warning';
+const badgeColor = isError ? 'text-accent-red' : 'text-accent-amber';
+
+// Keep <title> <= 62 chars (BaseLayout appends " | JSONLint" = 11 chars)
+const fullTitleCandidate = `${entry.code}: ${entry.title} — JSON ${label}`;
+const shortTitleCandidate = `${entry.code}: ${entry.title}`;
+let pageTitle =
+  fullTitleCandidate.length <= 51 ? fullTitleCandidate : shortTitleCandidate;
+if (pageTitle.length > 51) {
+  pageTitle = `${pageTitle.slice(0, 50).trimEnd()}…`;
+}
+
+const pageUrl = `${SITE_URL}/errors/${entry.code}`;
+const pageDescription = `${entry.summary} Learn what JSON ${entry.code} means, see an example, and how to fix it.`;
+const allCodes = getAllErrorCodes();
+const currentIdx = allCodes.findIndex((e) => e.code === entry.code);
+const rotated =
+  currentIdx >= 0
+    ? [...allCodes.slice(currentIdx + 1), ...allCodes.slice(0, currentIdx)]
+    : allCodes.filter((e) => e.code !== entry.code);
+const otherCodes = rotated.slice(0, 12);
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'TechArticle',
+      headline: `${entry.code}: ${entry.title}`,
+      description: pageDescription,
+      url: pageUrl,
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': pageUrl,
+      },
+      author: {
+        '@type': 'Organization',
+        name: 'JSONLint',
+        url: SITE_URL,
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'JSONLint',
+        url: SITE_URL,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${SITE_URL}/images/logo.svg`,
+        },
+      },
+      about: {
+        '@type': 'Thing',
+        name: `JSON ${label} ${entry.code}`,
+      },
+      keywords: [
+        entry.code,
+        `json ${entry.code}`,
+        entry.title,
+        'json error',
+        'json validator',
+      ],
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'JSONLint',
+          item: `${SITE_URL}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'JSON Error Codes',
+          item: `${SITE_URL}/errors`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: entry.code,
+          item: pageUrl,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  keywords={[
+    entry.code,
+    `json ${entry.code}`,
+    `${entry.code} json error`,
+    entry.title.toLowerCase(),
+    'json error',
+    'json validator',
+  ]}
+  ogTitle={pageTitle}
+  ogDescription={pageDescription}
+  canonicalPath={`/errors/${entry.code}`}
+  jsonLd={structuredData}
+>
+  <ToolNav />
+
+  <Container class="py-4">
+    <div class="mb-4 [&>nav]:mb-0">
+      <Breadcrumbs items={[{ label: 'JSON Error Codes', href: '/errors' }, { label: entry.code }]} />
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 mb-2">
+      <span
+        class={`font-mono text-sm px-2 py-0.5 rounded ${badgeColor}`}
+        style="background: var(--bg-tertiary);"
+      >
+        {entry.code}
+      </span>
+      <span class={`text-xs uppercase tracking-wide ${badgeColor}`}>
+        {label}
+      </span>
+    </div>
+
+    <h1
+      class="text-2xl font-bold mb-2"
+      style="color: var(--text-primary);"
+    >
+      {entry.code}: {entry.title}
+    </h1>
+    <p class="text-sm mb-6" style="color: var(--text-muted);">
+      {entry.summary}
+    </p>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6">
+      <div class="prose-custom max-w-none">
+        <h2>What it means</h2>
+        <p>{entry.explanation}</p>
+
+        <h2>Example</h2>
+        <div class="space-y-3 not-prose">
+          <div>
+            <div class="text-xs font-medium mb-1 text-accent-red">Invalid</div>
+            <pre
+              class="text-sm font-mono overflow-x-auto rounded-md px-3 py-2 m-0"
+              style="background: rgba(239, 68, 68, 0.08); color: var(--text-secondary);"
+            >{entry.example.bad}</pre>
+          </div>
+          {entry.example.good && (
+            <div>
+              <div class="text-xs font-medium mb-1 text-accent-green">Valid</div>
+              <pre
+                class="text-sm font-mono overflow-x-auto rounded-md px-3 py-2 m-0"
+                style="background: rgba(16, 185, 129, 0.08); color: var(--text-secondary);"
+              >{entry.example.good}</pre>
+            </div>
+          )}
+        </div>
+
+        <h2>How to fix it</h2>
+        <p>{entry.fix}</p>
+
+        <p>
+          <a href="/">Validate your JSON</a> to see this and every
+          other issue highlighted in one pass.
+        </p>
+
+        <h2>Tools to Diagnose &amp; Fix {entry.code}</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 not-prose my-4">
+          <a
+            href="/"
+            class="group p-3.5 rounded-lg border transition-colors hover:border-[var(--accent-blue)]"
+            style="background: var(--bg-secondary); border-color: var(--border-primary);"
+          >
+            <div class="text-sm font-semibold group-hover:text-[var(--accent-blue)]" style="color: var(--text-primary);">
+              JSON Validator &rarr;
+            </div>
+            <p class="text-xs mt-1" style="color: var(--text-muted);">
+              Pinpoint {entry.code} with exact line and column diagnostics in one pass.
+            </p>
+          </a>
+          <a
+            href="/json-repair"
+            class="group p-3.5 rounded-lg border transition-colors hover:border-[var(--accent-blue)]"
+            style="background: var(--bg-secondary); border-color: var(--border-primary);"
+          >
+            <div class="text-sm font-semibold group-hover:text-[var(--accent-blue)]" style="color: var(--text-primary);">
+              JSON Repair Tool &rarr;
+            </div>
+            <p class="text-xs mt-1" style="color: var(--text-muted);">
+              Automatically fix trailing commas, single quotes, unquoted keys, and truncated JSON.
+            </p>
+          </a>
+          <a
+            href="/json-error-analyzer"
+            class="group p-3.5 rounded-lg border transition-colors hover:border-[var(--accent-blue)]"
+            style="background: var(--bg-secondary); border-color: var(--border-primary);"
+          >
+            <div class="text-sm font-semibold group-hover:text-[var(--accent-blue)]" style="color: var(--text-primary);">
+              JSON Error Analyzer &rarr;
+            </div>
+            <p class="text-xs mt-1" style="color: var(--text-muted);">
+              Inspect parser stack traces with plain-English root-cause explanations.
+            </p>
+          </a>
+          <a
+            href="/json-parse-error"
+            class="group p-3.5 rounded-lg border transition-colors hover:border-[var(--accent-blue)]"
+            style="background: var(--bg-secondary); border-color: var(--border-primary);"
+          >
+            <div class="text-sm font-semibold group-hover:text-[var(--accent-blue)]" style="color: var(--text-primary);">
+              JSON Parse Error Guide &rarr;
+            </div>
+            <p class="text-xs mt-1" style="color: var(--text-muted);">
+              Complete troubleshooting checklist for JavaScript, Python, and API parse errors.
+            </p>
+          </a>
+        </div>
+
+        <hr />
+        <p class="text-sm" style="color: var(--text-muted);">
+          Diagnostics on this page come from{' '}
+          <a
+            href="https://www.npmjs.com/package/@jsonlint/core"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            @jsonlint/core
+          </a>
+          , the open-source engine that powers the JSONLint validator.
+          Install it with <code>npm install @jsonlint/core</code>.
+        </p>
+      </div>
+
+      <aside class="lg:pt-1">
+        <div
+          class="rounded-lg p-4 text-sm"
+          style="background: var(--bg-secondary); border: 1px solid var(--border-primary);"
+        >
+          <div
+            class="font-medium mb-2"
+            style="color: var(--text-primary);"
+          >
+            Other codes
+          </div>
+          <ul class="space-y-1 list-none p-0 m-0">
+            {otherCodes.map((e) => (
+              <li>
+                <a
+                  href={`/errors/${e.code}`}
+                  class="hover:underline"
+                  style="color: var(--text-secondary);"
+                >
+                  <span class="font-mono text-xs">{e.code}</span> — {e.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a
+            href="/errors"
+            class="inline-block mt-3 text-xs hover:underline"
+            style="color: var(--accent-blue);"
+          >
+            View all error codes →
+          </a>
+        </div>
+      </aside>
+    </div>
+  </Container>
+</BaseLayout>

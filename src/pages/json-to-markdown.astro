@@ -1,0 +1,197 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { MarkdownConverter } from '@/components/tools/MarkdownConverter';
+
+const jsonExample = `[
+  {"name": "Alice", "role": "Admin", "active": true},
+  {"name": "Bob", "role": "User", "active": false}
+]`;
+
+const markdownExample = `| name | role | active |
+| --- | --- | --- |
+| Alice | Admin | true |
+| Bob | User | false |`;
+
+const sparseJsonExample = `[
+  {"endpoint": "/v1/users", "method": "GET", "auth": "Bearer"},
+  {"endpoint": "/v1/health", "method": "GET"}
+]`;
+
+const sparseMarkdownExample = `| # | endpoint | method | auth |
+| --- | --- | --- | --- |
+| 1 | /v1/users | GET | Bearer |
+| 2 | /v1/health | GET |  |`;
+
+const alignmentExample = `| Left | Center | Right |
+| :--- | :---: | ---: |
+| a | b | c |`;
+
+const faqs = [
+  {
+    question: 'What JSON format works best for converting to a Markdown table?',
+    answer:
+      'An array of flat JSON objects—such as [{"name": "Alice", "role": "Admin"}]—works best because each object becomes a row and the union of all object keys becomes the header columns. Single JSON objects are also supported and automatically wrapped into a one-row table.',
+  },
+  {
+    question: 'How does the converter handle missing keys or nested objects?',
+    answer:
+      'The converter collects every unique key across all objects in your array, leaving empty cells where a row omits a key. Nested objects and arrays are compactly JSON-stringified inside their cell—or you can flatten them first with our JSON Flatten tool for cleaner columns.',
+  },
+  {
+    question: 'Why did a pipe (|) or newline inside my JSON break the Markdown table?',
+    answer:
+      'GitHub Flavored Markdown uses pipes (|) to separate columns and newlines to end rows. Escape literal pipes as \\| and replace line breaks with <br> inside table cells before pasting into a README or pull request.',
+  },
+  {
+    question: 'Does this JSON to Markdown converter upload my data?',
+    answer:
+      'No. Conversion and live table preview run 100% locally in your browser, so internal metrics, API responses, and documentation drafts stay private.',
+  },
+];
+---
+
+<ToolLayout
+  title="JSON to Markdown Table - Convert JSON Arrays to Tables"
+  description="Convert JSON arrays to Markdown tables instantly. Perfect for documentation, README files, and GitHub. Free online converter."
+  canonicalPath="/json-to-markdown"
+  heading="JSON to Markdown Table"
+  subtitle="Convert JSON arrays to Markdown tables for documentation and README files:"
+  faqs={faqs}
+>
+  <MarkdownConverter client:load slot="tool" />
+
+  <h2>About JSON to Markdown Tables</h2>
+  <p>
+    Markdown tables (GitHub Flavored Markdown, or GFM) are the fastest way to share
+    structured JSON data inside README files, GitHub pull requests, Jira tickets,
+    Notion docs, and technical specifications. Paste any JSON array of objects—or even
+    a single object—and this tool instantly generates pipe-delimited Markdown alongside
+    a live rendered table preview.
+  </p>
+
+  <h2>Example Output</h2>
+  <p>Given this JSON array:</p>
+  <pre><code>{jsonExample}</code></pre>
+
+  <p>You get this GitHub Flavored Markdown table:</p>
+  <pre><code>{markdownExample}</code></pre>
+
+  <p>Which renders as:</p>
+  <table>
+    <thead>
+      <tr><th>name</th><th>role</th><th>active</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Alice</td><td>Admin</td><td>true</td></tr>
+      <tr><td>Bob</td><td>User</td><td>false</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Converter Options &amp; Sparse Keys</h2>
+  <p>
+    Real-world API responses rarely have identical keys in every object. The converter
+    automatically builds headers from the union of all keys across your array, leaves
+    blank cells for missing or <code>null</code> values, and lets you toggle:
+  </p>
+  <ul>
+    <li>
+      <strong>Alignment (Left / Center / Right)</strong> — Writes the appropriate GFM
+      colon markers (<code>---</code>, <code>:---:</code>, or <code>---:</code>) into
+      the separator row.
+    </li>
+    <li>
+      <strong>Include row numbers</strong> — Prepends a 1-based <code>#</code> index
+      column, helpful when referencing specific rows in code reviews or bug reports.
+    </li>
+  </ul>
+  <p>For example, a sparse endpoint list with row numbers enabled:</p>
+  <pre><code>{sparseJsonExample}</code></pre>
+  <p>Produces a clean aligned Markdown table without dropping optional columns:</p>
+  <pre><code>{sparseMarkdownExample}</code></pre>
+
+  <h2>Column Alignment Syntax</h2>
+  <p>
+    After copying the output, you can also mix alignments per column using colons in
+    the separator row (for example, left-aligning text and right-aligning numbers):
+  </p>
+  <pre><code>{alignmentExample}</code></pre>
+
+  <h2>Common Pitfalls &amp; Tips</h2>
+  <ul>
+    <li>
+      <strong>Pipe characters in values</strong> — If a string contains a literal{' '}
+      <code>|</code> character, Markdown renderers will split it into an extra column.
+      Escape pipes as <code>\|</code> inside Markdown cells.
+    </li>
+    <li>
+      <strong>Multi-line strings</strong> — Raw line breaks split a Markdown table row
+      in two. Replace embedded newlines with <code>&lt;br&gt;</code> or clean control
+      characters first using <a href="/json-escape">JSON Escape</a>.
+    </li>
+    <li>
+      <strong>Deeply nested objects</strong> — Nested objects stringify inside a single
+      cell, which can make tables hard to scan. Run nested API payloads through{' '}
+      <a href="/json-flatten">JSON Flatten</a> first to promote nested fields into
+      readable top-level columns.
+    </li>
+    <li>
+      <strong>Too many columns</strong> — Wide tables scroll horizontally on GitHub.
+      Use <a href="/json-search">JSON Search</a> or <a href="/json-editor">JSON Editor</a>{' '}
+      to trim payloads down to the 4–6 columns readers care about most.
+    </li>
+  </ul>
+
+  <h2>Use Cases</h2>
+  <ul>
+    <li><strong>API Documentation</strong> — Document endpoint parameters and status codes</li>
+    <li><strong>README files</strong> — Present configuration options and environment variables</li>
+    <li><strong>GitHub Issues &amp; PRs</strong> — Paste benchmark results or test snapshots cleanly</li>
+    <li><strong>Technical specs</strong> — Summarize feature matrices and migration checklists</li>
+    <li><strong>Database schemas</strong> — Export column metadata into architecture docs</li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>What JSON format works best for converting to a Markdown table?</h3>
+  <p>
+    An array of flat JSON objects—such as{' '}
+    <code>{`[{"name": "Alice", "role": "Admin"}]`}</code>—works best because each object
+    becomes a row and the union of all object keys becomes the header columns. Single
+    JSON objects are also supported and automatically wrapped into a one-row table.
+  </p>
+
+  <h3>How does the converter handle missing keys or nested objects?</h3>
+  <p>
+    The converter collects every unique key across all objects in your array, leaving
+    empty cells where a row omits a key. Nested objects and arrays are compactly
+    JSON-stringified inside their cell—or you can flatten them first with our{' '}
+    <a href="/json-flatten">JSON Flatten</a> tool for cleaner columns.
+  </p>
+
+  <h3>Why did a pipe (|) or newline inside my JSON break the Markdown table?</h3>
+  <p>
+    GitHub Flavored Markdown uses pipes (<code>|</code>) to separate columns and
+    newlines to end rows. Escape literal pipes as <code>\|</code> and replace line
+    breaks with <code>&lt;br&gt;</code> inside table cells before pasting into a README
+    or pull request.
+  </p>
+
+  <h3>Does this JSON to Markdown converter upload my data?</h3>
+  <p>
+    No. Conversion and live table preview run 100% locally in your browser, so internal
+    metrics, API responses, and documentation drafts stay private.
+  </p>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li><a href="/json-to-csv">JSON to CSV Converter</a> — Export JSON arrays for Excel and Google Sheets</li>
+    <li><a href="/json-to-table">JSON Table Viewer</a> — Inspect arrays as an interactive HTML table</li>
+    <li><a href="/json-flatten">JSON Flatten</a> — Flatten nested JSON objects before table conversion</li>
+    <li><a href="/json-editor">JSON Editor Online</a> — Edit JSON payloads in code and tree mode</li>
+    <li><a href="/json-search">JSON Search</a> — Filter keys and values before documenting</li>
+    <li><a href="/json-size-analyzer">JSON Size Analyzer</a> — Check payload size and depth</li>
+    <li><a href="/json-escape">JSON Escape</a> — Escape special characters and newlines</li>
+    <li><a href="/">JSON Validator</a> — Validate your JSON syntax first</li>
+    <li><a href="/pro">JSONLint Pro for Mac</a> — Native offline macOS JSON toolkit</li>
+  </ul>
+</ToolLayout>

@@ -1,0 +1,204 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonTreeViewer } from '@/components/tools/JsonTreeViewer';
+
+const faqs = [
+  {
+    question: 'Can I use this as an online JSON file viewer?',
+    answer:
+      'Yes. Copy and paste the contents of any .json file into the left editor and click View Tree to inspect it as a collapsible hierarchy. Everything runs locally in your browser without uploading your file.',
+  },
+  {
+    question: 'Can I edit JSON in the tree view?',
+    answer:
+      'The tree view is read-only for fast inspection. Edit your JSON in the left panel and click View Tree to refresh it, or open our JSON Editor Online to edit nodes directly in interactive tree mode.',
+  },
+  {
+    question: 'Why do some nodes not expand?',
+    answer:
+      'Empty objects {} and empty arrays [] have no child items to expand, so those nodes render without an expand arrow.',
+  },
+  {
+    question: 'Is there a size limit for viewing JSON?',
+    answer:
+      'The JSON viewer runs entirely in your browser, so files up to a few megabytes work smoothly. For multi-megabyte JSON files, collapse top-level nodes first or use desktop tools like JSONLint Pro or jq.',
+  },
+];
+---
+
+<ToolLayout
+  title="JSON Viewer Online — Interactive Tree Visualizer"
+  description="Free online JSON viewer and interactive tree visualizer. Expand, collapse, search, and inspect nested JSON objects and arrays directly in your browser."
+  canonicalPath="/json-tree"
+  heading="JSON Viewer & Tree Visualizer"
+  subtitle="Free online JSON viewer — paste or load JSON to inspect nested objects and arrays as an interactive tree:"
+  faqs={faqs}
+>
+  <JsonTreeViewer client:load slot="tool" />
+
+  <h2>Online JSON Viewer and Tree Visualizer</h2>
+  <p>
+    This online JSON viewer transforms raw or minified JSON text into an interactive,
+    collapsible tree visualizer. Whether you are inspecting an API payload or using it
+    as a quick JSON file viewer for local configuration and export files, you can expand
+    and collapse individual branches, spot data types by color, and check object, array,
+    and value counts—all 100% client-side in your browser.
+  </p>
+
+  <h2>How to Use</h2>
+  <ol>
+    <li><strong>Paste your JSON</strong> in the left panel</li>
+    <li><strong>Click "View Tree"</strong> to generate the visualization</li>
+    <li><strong>Click nodes</strong> to expand/collapse sections</li>
+    <li>Use <strong>Expand All / Collapse All</strong> buttons for quick navigation</li>
+  </ol>
+
+  <h2>Color Legend</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Color</th>
+        <th>Type</th>
+        <th>Example</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Red</td>
+        <td>Keys (property names)</td>
+        <td><code>"name"</code></td>
+      </tr>
+      <tr>
+        <td>Green</td>
+        <td>Strings</td>
+        <td><code>"hello"</code></td>
+      </tr>
+      <tr>
+        <td>Blue</td>
+        <td>Numbers</td>
+        <td><code>42</code></td>
+      </tr>
+      <tr>
+        <td>Purple</td>
+        <td>Booleans &amp; null</td>
+        <td><code>true</code>, <code>null</code></td>
+      </tr>
+      <tr>
+        <td>Gray</td>
+        <td>Brackets &amp; structure</td>
+        <td><code>{"{ }"}</code>, <code>[ ]</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Why Use a Tree View?</h2>
+  <ul>
+    <li>
+      <strong>Navigate complex data</strong> — Collapse irrelevant sections
+      to focus on what matters
+    </li>
+    <li>
+      <strong>Understand structure</strong> — See the hierarchy at a glance
+      without counting brackets
+    </li>
+    <li>
+      <strong>Debug APIs</strong> — Quickly find nested fields in
+      API responses
+    </li>
+    <li>
+      <strong>Learn JSON</strong> — Visual representation helps
+      beginners understand JSON structure
+    </li>
+  </ul>
+
+  <h2>Node Information</h2>
+  <p>
+    Each collapsible node shows a summary when collapsed:
+  </p>
+  <ul>
+    <li><code>Object{"{3}"}</code> — Object with 3 properties</li>
+    <li><code>Array(5)</code> — Array with 5 elements</li>
+  </ul>
+  <p>
+    The statistics bar shows total counts of objects, arrays, and primitive values.
+  </p>
+
+  <h2>Tree View vs Text View</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>Tree View</th>
+        <th>Text View</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Navigation</td>
+        <td>Click to expand/collapse</td>
+        <td>Scroll through text</td>
+      </tr>
+      <tr>
+        <td>Large files</td>
+        <td>Better (collapse sections)</td>
+        <td>Harder to navigate</td>
+      </tr>
+      <tr>
+        <td>Editing</td>
+        <td>View only</td>
+        <td>Edit directly</td>
+      </tr>
+      <tr>
+        <td>Copy/paste</td>
+        <td>Paste input, view output</td>
+        <td>Copy any section</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Tips for Large JSON</h2>
+  <ul>
+    <li>Use <strong>Collapse All</strong> first, then expand specific sections</li>
+    <li>Look at the stats to understand the data size</li>
+    <li>For very large files (1MB+), consider using a dedicated JSON viewer application</li>
+  </ul>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li><a href="/json-editor">JSON Editor Online</a> — Edit JSON in code and interactive tree mode</li>
+    <li><a href="/">JSON Validator</a> — Validate JSON with multi-error diagnostics</li>
+    <li><a href="/json-formatter">JSON Formatter &amp; Beautifier</a> — Format with 2/4 spaces or tabs</li>
+    <li><a href="/json-search">JSON Search</a> — Search keys and values across nested JSON</li>
+    <li><a href="/json-path">JSON Path</a> — Query specific values with JSONPath</li>
+    <li><a href="/json-to-table">JSON to Table</a> — View JSON arrays as a spreadsheet</li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>Can I use this as an online JSON file viewer?</h3>
+  <p>
+    Yes. Copy and paste the contents of any <code>.json</code> file into the left
+    editor and click <strong>View Tree</strong> to inspect it as a collapsible hierarchy.
+    Everything runs locally in your browser without uploading your file.
+  </p>
+
+  <h3>Can I edit JSON in the tree view?</h3>
+  <p>
+    The tree view is read-only for fast inspection. Edit your JSON in the left panel
+    and click "View Tree" to refresh it, or open our{' '}
+    <a href="/json-editor">JSON Editor Online</a> to edit nodes directly in interactive tree mode.
+  </p>
+
+  <h3>Why do some nodes not expand?</h3>
+  <p>
+    Empty objects <code>{"{}"}</code> and arrays <code>[]</code> have no
+    children to expand. The node displays without an expand arrow.
+  </p>
+
+  <h3>Is there a size limit for viewing JSON?</h3>
+  <p>
+    The JSON viewer runs entirely in your browser, so files up to a few megabytes
+    work smoothly. For huge JSON files, collapse top-level nodes first or use
+    desktop tools like <a href="/pro">JSONLint Pro</a> or command-line utilities like <code>jq</code>.
+  </p>
+</ToolLayout>

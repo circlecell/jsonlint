@@ -1,0 +1,192 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { YamlXmlConverter } from '@/components/tools/YamlXmlConverter';
+
+const faqs = [
+  {
+    question: 'Does the YAML to XML converter upload my configuration files?',
+    answer:
+      'No. All YAML 1.2 parsing, key sanitization, and XML generation run 100% locally in your browser. Kubernetes manifests, Spring Boot configs, API credentials, and enterprise payloads never touch a remote server.',
+  },
+  {
+    question: 'How do I generate XML attributes from YAML keys?',
+    answer:
+      'Prefix any YAML key with your selected attribute prefix—such as "@_id": "42" or "@_environment": "production"—and the converter emits it as an XML attribute (id="42" environment="production") on the parent element. Use "#text" for element text alongside attributes, or switch the prefix dropdown to @, -, or Ignore attributes.',
+  },
+  {
+    question: 'Why does YAML to XML wrap output in a root element?',
+    answer:
+      'Strict XML 1.0 documents must have exactly one root element. Many YAML files (such as Kubernetes manifests with apiVersion, kind, metadata, and spec) have multiple top-level keys, so the Root input wraps them into a valid single-root XML tree. If your YAML already has one top-level key matching the Root field—or if you leave Root blank—no extra wrapper is added.',
+  },
+  {
+    question: 'How are YAML arrays and multi-document streams converted to XML?',
+    answer:
+      'YAML sequences under a mapping key become repeated sibling XML tags (for example, ports: [80, 443] becomes <ports>80</ports><ports>443</ports>). Multi-document YAML streams separated by --- are wrapped in <document> elements inside your chosen root tag so the resulting XML stays well-formed.',
+  },
+  {
+    question: 'What happens to YAML keys with characters that are invalid in XML tag names?',
+    answer:
+      'XML element names cannot contain spaces, slashes, or start with a digit. Keys such as app.kubernetes.io/name or 0 are automatically sanitized into valid XML 1.0 tag names (app.kubernetes.io_name and _0) so downstream XML parsers never fail.',
+  },
+];
+
+const yamlMappingExample = `service:
+  "@_env": production
+  name: billing-api
+  port: 8443
+  regions:
+    - us-east-1
+    - eu-west-1`;
+
+const xmlMappingExample = `<?xml version="1.0" encoding="UTF-8"?>
+<service env="production">
+  <name>billing-api</name>
+  <port>8443</port>
+  <regions>us-east-1</regions>
+  <regions>eu-west-1</regions>
+</service>`;
+
+const cliConvertExample = `# Convert YAML to XML on the command line with yq (v4)
+yq -p=yaml -o=xml config.yaml > config.xml`;
+---
+
+<ToolLayout
+  title="YAML to XML Converter — Convert YAML to XML"
+  description="Convert YAML 1.2 to well-formed XML online in your browser. Customize root elements, XML declarations, attribute prefixes, and pretty or compact XML output."
+  canonicalPath="/yaml-to-xml"
+  heading="YAML to XML Converter"
+  subtitle="Transform YAML 1.2 configs and manifests into well-formed XML with custom root tags, attribute mapping, and live syntax checks:"
+  keywords={[
+    'yaml to xml',
+    'yaml to xml converter',
+    'convert yaml to xml online',
+    'yaml xml transformer',
+    'kubernetes yaml to xml',
+    'spring yaml to xml',
+  ]}
+  faqs={faqs}
+>
+  <YamlXmlConverter mode="yaml-to-xml" client:load slot="tool" />
+
+  <h2>Convert YAML 1.2 to Well-Formed XML in Real Time</h2>
+  <p>
+    Modern infrastructure, CI pipelines, and microservice configs favor <strong>YAML</strong> for
+    readability, yet enterprise SOAP gateways, Java Maven/Spring ecosystems, SAML/XSD pipelines,
+    and legacy B2B integrations still require strict <strong>XML 1.0</strong>. Translating nested
+    YAML trees into XML by hand—especially with escaping, attributes, and single-root rules—is
+    slow and error-prone.
+  </p>
+  <p>
+    The <strong>JSONLint YAML to XML Converter</strong> parses YAML 1.2 (including{' '}
+    <code>&lt;&lt;</code> merge keys and multi-document streams) and generates clean, well-formed
+    XML locally in your browser. Customize the wrapper root element, toggle the{' '}
+    <code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;</code> declaration, map prefixed keys to
+    XML attributes, switch between pretty-printed (2 or 4 spaces) and compact single-line XML, or
+    click <strong>Swap</strong> to round-trip the output straight back into YAML.
+  </p>
+
+  <h2>How YAML Structures Map to XML</h2>
+  <p>
+    YAML mappings, sequences, scalars, and attribute conventions translate deterministically into
+    XML elements and attributes:
+  </p>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        YAML Input (with <code>@_</code> Attribute):
+      </p>
+      <pre><code>{yamlMappingExample}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        Generated XML Output:
+      </p>
+      <pre><code>{xmlMappingExample}</code></pre>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>YAML Construct</th>
+        <th>XML Representation</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Mapping (<code>key: value</code>)</strong></td>
+        <td><code>&lt;key&gt;value&lt;/key&gt;</code></td>
+        <td>Nested mappings become nested child elements</td>
+      </tr>
+      <tr>
+        <td><strong>Sequence (<code>- item</code>)</strong></td>
+        <td>Repeated sibling tags</td>
+        <td>Nested arrays wrap items cleanly as <code>&lt;item&gt;</code></td>
+      </tr>
+      <tr>
+        <td><strong>Prefixed key (<code>"@_id"</code>)</strong></td>
+        <td><code>id="..."</code> attribute</td>
+        <td>Supports <code>@_</code>, <code>@</code>, <code>-</code>, or elements-only</td>
+      </tr>
+      <tr>
+        <td><strong><code>#text</code> / <code>#cdata</code></strong></td>
+        <td>Text node / <code>&lt;![CDATA[...]]&gt;</code></td>
+        <td>Combine attributes with inline element text or raw CDATA</td>
+      </tr>
+      <tr>
+        <td><strong><code>null</code> or empty value</strong></td>
+        <td>Self-closing <code>&lt;key/&gt;</code></td>
+        <td>Special characters (<code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>) are auto-escaped</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Handling Common YAML-to-XML Edge Cases</h2>
+
+  <h3>Single-Root Wrapping &amp; Multi-Document Manifests</h3>
+  <p>
+    Unlike YAML, an XML 1.0 file cannot have multiple sibling root elements. When your YAML starts
+    with multiple top-level keys (such as a Kubernetes <code>Service</code> or{' '}
+    <code>Deployment</code>), the converter wraps the entire document inside your configured{' '}
+    <strong>Root</strong> tag (for example, <code>&lt;manifest&gt;</code>). If your YAML already
+    contains a single root mapping matching the Root field (or if you clear the Root box), it emits
+    that element directly without double-wrapping.
+  </p>
+
+  <h3>Attribute Prefixes &amp; Pretty vs. Compact Output</h3>
+  <p>
+    Different XML toolchains use different JSON/YAML attribute conventions: <code>fast-xml-parser</code>{' '}
+    defaults to <code>@_</code>, Python's <code>xmltodict</code> uses <code>@</code>, and some
+    legacy converters use <code>-</code>. Pick your preferred prefix from the toolbar dropdown, or
+    choose <strong>Ignore attributes</strong> to emit every key as a child element. For production
+    payloads or wire transmission, switch from <strong>Pretty XML</strong> to{' '}
+    <strong>Compact XML</strong> to eliminate indentation whitespace.
+  </p>
+
+  <h3>Automating Conversion in Pipelines</h3>
+  <p>
+    For batch builds or CI scripts, you can run equivalent YAML-to-XML transformations from the
+    terminal with <code>yq</code>:
+  </p>
+  <pre><code>{cliConvertExample}</code></pre>
+
+  <h2>Related YAML &amp; XML Tools</h2>
+  <ul>
+    <li><a href="/xml-to-yaml">XML to YAML Converter</a> — Convert XML documents back into clean YAML 1.2</li>
+    <li><a href="/yaml-validator">YAML Validator</a> — Lint YAML 1.2 syntax with line and column diagnostics</li>
+    <li><a href="/yaml-formatter">YAML Formatter &amp; Beautifier</a> — Reformat messy YAML with key sorting and custom quotes</li>
+    <li><a href="/xml-validator">XML Validator</a> — Verify XML 1.0 well-formedness and inspect tag structure</li>
+    <li><a href="/xml-formatter">XML Formatter &amp; Beautifier</a> — Pretty print or minify XML documents</li>
+    <li><a href="/json-to-xml">JSON to XML Converter</a> — Convert JSON objects and arrays directly to XML</li>
+    <li><a href="/json-to-yaml">JSON to YAML Converter</a> — Transform JSON payloads into readable YAML</li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
+</ToolLayout>

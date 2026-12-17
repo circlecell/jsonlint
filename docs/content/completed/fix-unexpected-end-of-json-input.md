@@ -3,12 +3,12 @@ title: "Unexpected End of JSON Input: Causes and Fixes"
 description: "Fix Unexpected end of JSON input errors caused by empty responses, truncated data, missing brackets, incomplete strings, and incorrect fetch handling."
 category: errors
 priority: 1
-updated: "2026-08-14"
+updated: "2026-12-16"
 ---
 
 `SyntaxError: Unexpected end of JSON input` means a parser reached the end of its input before it found a complete JSON value. The input is commonly empty, truncated, missing a closing bracket, or cut off inside a string.
 
-Validate the exact input with [JSONLint](/). If the data is recoverable but malformed, try the [JSON Repair tool](/json-repair) and review its output before using it.
+> **Fix truncated JSON in 1 click:** Paste cut-off API or LLM responses into [JSON Repair](/json-repair) to auto-close unfinished brackets and strings, or inspect the exact failure point in the [JSON Validator](/). Hitting the equivalent error in Python? See our [Python JSONDecodeError Guide](/python-jsondecodeerror-expecting-value).
 
 ## The Most Common Causes
 
@@ -152,7 +152,7 @@ def read_json_file(filename):
         ) from error
 ```
 
-For normal file reads, `json.load(file)` is more direct. See [Read and Write JSON Files in Python](/python-json) for the difference between `load`, `loads`, `dump`, and `dumps`.
+For normal file reads, `json.load(file)` is more direct. See [Read and Write JSON Files in Python](/python-json) for the difference between `load`, `loads`, `dump`, and `dumps`, and our [Python JSONDecodeError Guide](/python-jsondecodeerror-expecting-value) for diagnosing empty responses, HTML pages, and UTF-8 BOMs.
 
 ## Debugging Checklist
 
@@ -203,8 +203,11 @@ The parser may only discover that something is missing after reaching the end. T
 
 The [JSON Repair tool](/json-repair) can repair some malformed structures, but no tool can reconstruct values that were never received.
 
-## Related Guides
+## Related Tools and Guides
 
+- [JSON Repair](/json-repair) — Auto-close truncated JSON documents and cut-off LLM outputs
+- [JSON Validator](/) — Check exact line, column, and bracket balance
+- [Python JSONDecodeError Guide](/python-jsondecodeerror-expecting-value) — Fix `Expecting value: line 1 column 1 (char 0)` in Python
 - [JSON Parse Errors](/json-parse-error)
 - [Unexpected Token in JSON](/unexpected-token-in-json)
 - [JSON Lines and NDJSON](/json-lines)

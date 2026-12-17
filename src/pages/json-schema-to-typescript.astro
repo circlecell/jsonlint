@@ -1,0 +1,213 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonSchemaToTsConverter } from '@/components/tools/JsonSchemaToTsConverter';
+
+const keywords = [
+  'json schema to typescript',
+  'json schema to ts',
+  'openapi schema to typescript',
+  'generate typescript interfaces from json schema',
+  'draft 2020-12 typescript',
+  'json schema codegen',
+  'typescript interface generator',
+];
+
+const faqs = [
+  {
+    question: 'Which JSON Schema drafts and OpenAPI versions are supported?',
+    answer:
+      'This converter supports JSON Schema Draft-07 (definitions, tuple items arrays, additionalItems), Draft 2020-12 ($defs, prefixItems tuples, items: false), and OpenAPI 3.x component schemas (nullable: true, readOnly, deprecated, and components.schemas references).',
+  },
+  {
+    question: 'How does the generator handle recursive or local $ref pointers?',
+    answer:
+      'Local JSON Pointers such as #/$defs/OrderItem, #/definitions/Address, and #/components/schemas/User are resolved recursively and hoisted into named TypeScript declarations. Self-referential and cyclic schemas resolve safely to their named type identifier without infinite recursion.',
+  },
+  {
+    question: 'Should I generate TypeScript interfaces or type aliases?',
+    answer:
+      'Use interface when you prefer declaration merging, clean extends hierarchies from allOf schemas, and concise IDE hover tooltips for object contracts. Use type when you want uniform syntax across object shapes, literal unions (enum/oneOf), tuples, and intersection types.',
+  },
+  {
+    question: 'How is JSON Schema to TypeScript different from JSON to TypeScript?',
+    answer:
+      'Inferring types from sample JSON guesses field types from one example payload and misses optionality, enums, descriptions, or union branches. Compiling from a JSON Schema preserves exact required fields, JSDoc descriptions, enum literals, tuples, and discriminated oneOf unions directly from your contract.',
+  },
+  {
+    question: 'Does this converter upload my API schemas to an external server?',
+    answer:
+      'No. All schema parsing, $ref pointer resolution, and TypeScript generation run 100% locally in your browser so internal OpenAPI definitions and LLM tool schemas stay private.',
+  },
+];
+
+const sampleSchema = `{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WebhookPayload",
+  "type": "object",
+  "required": ["event", "coordinates"],
+  "properties": {
+    "event": { "const": "order.shipped", "description": "Fixed event discriminator." },
+    "coordinates": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }],
+      "items": false
+    },
+    "note": { "type": ["string", "null"] }
+  }
+}`;
+
+const sampleTs = `export interface WebhookPayload {
+  /** Fixed event discriminator. */
+  event: 'order.shipped';
+  coordinates: [number, number];
+  note?: string | null;
+}`;
+---
+
+<ToolLayout
+  title="JSON Schema to TypeScript — Interface Generator"
+  description="Convert Draft-07, Draft 2020-12, and OpenAPI JSON Schemas to TypeScript interfaces or types online. Supports $ref, oneOf, anyOf, allOf, and JSDoc."
+  canonicalPath="/json-schema-to-typescript"
+  heading="JSON Schema to TypeScript Converter"
+  subtitle="Compile Draft-07, Draft 2020-12, and OpenAPI 3.x JSON Schemas into strongly typed TypeScript interfaces or type aliases:"
+  keywords={keywords}
+  faqs={faqs}
+>
+  <JsonSchemaToTsConverter client:load slot="tool" />
+
+  <h2>Compile Authoritative JSON Schemas Directly Into TypeScript</h2>
+  <p>
+    When your backend publishes a JSON Schema, OpenAPI 3 specification, or OpenAI Structured Output
+    contract, manually transcribing TypeScript definitions invites drift between runtime payloads
+    and compile-time types. This <strong>JSON Schema to TypeScript Converter</strong> reads your
+    exact schema contract—including required properties, <code>enum</code> and <code>const</code>{' '}
+    literals, <code>$ref</code> definitions, tuple shapes, and documentation strings—and produces
+    clean, idiomatic TypeScript ready for immediate use.
+  </p>
+  <p>
+    Only have a sample JSON payload instead of a schema? Generate runtime validators with our{' '}
+    <a href="/json-to-zod">JSON to Zod Schema Generator</a>, infer a schema first with the{' '}
+    <a href="/json-schema-generator">JSON Schema Generator</a>, or create quick interfaces using
+    the <a href="/json-to-typescript">JSON to TypeScript Converter</a>.
+  </p>
+
+  <h2>Complete JSON Schema to TypeScript Keyword Mapping</h2>
+  <p>
+    Here is how a Draft 2020-12 schema with <code>const</code>, <code>prefixItems</code> tuples,
+    and nullable unions compiles into TypeScript:
+  </p>
+  <pre><code>{sampleSchema}</code></pre>
+  <p>Compiled TypeScript output:</p>
+  <pre><code>{sampleTs}</code></pre>
+
+  <h3>Supported Draft-07, Draft 2020-12, and OpenAPI Features</h3>
+  <ul>
+    <li>
+      <strong>Local <code>$ref</code> hoisting</strong> — Resolves{' '}
+      <code>#/$defs/...</code>, <code>#/definitions/...</code>, and{' '}
+      <code>#/components/schemas/...</code> into separate named declarations while guarding against
+      cyclic self-references.
+    </li>
+    <li>
+      <strong>Composition keywords</strong> — Translates <code>oneOf</code> and <code>anyOf</code>{' '}
+      into deduplicated union types (<code>A | B</code>) and <code>allOf</code> into either
+      <code>interface extends</code> clauses (in interface mode) or intersection types (<code>A &amp; B</code>).
+    </li>
+    <li>
+      <strong>Exact tuples and arrays</strong> — Converts Draft 2020-12 <code>prefixItems</code>{' '}
+      and Draft-07 array <code>items</code> into fixed-length tuples (<code>[number, number]</code>)
+      or variadic rest tuples (<code>[string, ...number[]]</code>).
+    </li>
+    <li>
+      <strong>OpenAPI 3.x extensions</strong> — Recognizes <code>nullable: true</code> (appending{' '}
+      <code>| null</code>), <code>readOnly: true</code> (emitting <code>readonly</code> modifiers),
+      and <code>deprecated: true</code> (adding <code>@deprecated</code> JSDoc tags).
+    </li>
+    <li>
+      <strong>JSDoc preservation</strong> — Turns schema <code>description</code>,{' '}
+      <code>format</code>, <code>default</code>, and <code>pattern</code> annotations into rich
+      editor hover documentation.
+    </li>
+  </ul>
+
+  <h3>Handling additionalProperties and Dictionary Objects</h3>
+  <p>
+    Objects that declare <code>additionalProperties: false</code> emit closed TypeScript shapes with
+    no index signature. Pure dictionary schemas without fixed <code>properties</code>—such as a
+    metadata map with <code>{`additionalProperties: { type: "string" }`}</code>—emit clean{' '}
+    <code>{`Record<string, string>`}</code> types (or <code>{`Readonly<Record<string, string>>`}</code>{' '}
+    when the <strong>readonly properties</strong> toggle is enabled).
+  </p>
+
+  <h2>Workflows: OpenAPI, LLM Tools, and Schema Evolution</h2>
+  <p>
+    Use the built-in presets above to inspect real contracts for OpenAI strict structured outputs,
+    OpenAPI 3.0 user endpoints, and Draft 2020-12 e-commerce orders. Before shipping updated API
+    schemas to production, compare v1 and v2 contracts in our{' '}
+    <a href="/json-schema-diff">JSON Schema Diff</a> tool to catch breaking changes, or validate
+    live payloads against your schema in the <a href="/json-schema">JSON Schema Validator</a>. For
+    CI automation patterns, read{' '}
+    <a href="/validating-json-schema-openapi-ci-cd">Validating JSON Schema &amp; OpenAPI in CI/CD</a>.
+  </p>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>Which JSON Schema drafts and OpenAPI versions are supported?</h3>
+  <p>
+    This converter supports JSON Schema Draft-07 (<code>definitions</code>, tuple <code>items</code>{' '}
+    arrays, <code>additionalItems</code>), Draft 2020-12 (<code>$defs</code>,{' '}
+    <code>prefixItems</code> tuples, <code>items: false</code>), and OpenAPI 3.x component schemas
+    (<code>nullable: true</code>, <code>readOnly</code>, <code>deprecated</code>, and{' '}
+    <code>components.schemas</code> references).
+  </p>
+
+  <h3>How does the generator handle recursive or local $ref pointers?</h3>
+  <p>
+    Local JSON Pointers such as <code>#/$defs/OrderItem</code>, <code>#/definitions/Address</code>,
+    and <code>#/components/schemas/User</code> are resolved recursively and hoisted into named
+    TypeScript declarations. Self-referential and cyclic schemas resolve safely to their named type
+    identifier without infinite recursion.
+  </p>
+
+  <h3>Should I generate TypeScript interfaces or type aliases?</h3>
+  <p>
+    Use <code>interface</code> when you prefer declaration merging, clean <code>extends</code>{' '}
+    hierarchies from <code>allOf</code> schemas, and concise IDE hover tooltips for object
+    contracts. Use <code>type</code> when you want uniform syntax across object shapes, literal
+    unions (<code>enum</code>/<code>oneOf</code>), tuples, and intersection types.
+  </p>
+
+  <h3>How is JSON Schema to TypeScript different from JSON to TypeScript?</h3>
+  <p>
+    Inferring types from sample JSON guesses field types from one example payload and misses
+    optionality, enums, descriptions, or union branches. Compiling from a JSON Schema preserves
+    exact required fields, JSDoc descriptions, enum literals, tuples, and discriminated{' '}
+    <code>oneOf</code> unions directly from your contract.
+  </p>
+
+  <h3>Does this converter upload my API schemas to an external server?</h3>
+  <p>
+    No. All schema parsing, <code>$ref</code> pointer resolution, and TypeScript generation run
+    100% locally in your browser so internal OpenAPI definitions and LLM tool schemas stay private.
+  </p>
+
+  <h2>Related Schema &amp; TypeScript Tools</h2>
+  <ul>
+    <li>
+      <a href="/json-schema-diff">JSON Schema Diff</a> — Compare two JSON Schema versions and detect
+      breaking vs. backward-compatible API changes
+    </li>
+    <li>
+      <a href="/json-schema">JSON Schema Validator</a> — Validate JSON payloads against Draft-07 or
+      Draft 2020-12 schemas online
+    </li>
+    <li>
+      <a href="/json-to-zod">JSON to Zod Schema Generator</a> — Turn sample JSON payloads into
+      runtime-safe Zod and Valibot validators
+    </li>
+    <li>
+      <a href="/json-to-typescript">JSON to TypeScript Converter</a> — Infer TypeScript interfaces
+      directly from example JSON data
+    </li>
+  </ul>
+</ToolLayout>

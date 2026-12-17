@@ -1,0 +1,184 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonToPdfTool } from '@/components/tools/JsonToPdfTool';
+
+const faqs = [
+  {
+    question: 'Does this JSON to PDF converter upload my data to a server?',
+    answer:
+      'No. Both the live report preview and the binary PDF 1.4 generator execute 100% locally in your browser using pure client-side JavaScript. Sensitive financial reports, API snapshots, and internal configs never leave your device.',
+  },
+  {
+    question: 'What is the difference between Download .pdf File and Print / Save as PDF?',
+    answer:
+      'Download .pdf File uses our built-in pure-TypeScript PDF 1.4 writer to instantly create and download a multi-page vector PDF with crisp Helvetica and Courier typography—even offline and without any print dialog. Print / Save as PDF opens a print-styled HTML layout that leverages your browser print engine for full CSS styling and Unicode glyph support.',
+  },
+  {
+    question: 'Which PDF layout works best for my JSON structure?',
+    answer:
+      'Choose Data Table for arrays of objects (such as invoices, user lists, or analytics rows), Structured Report for nested configuration objects or service health payloads with mixed scalars and sub-tables, and Formatted JSON Code when you need an exact line-numbered snapshot for audits or engineering documentation.',
+  },
+  {
+    question: 'Does the generated PDF handle multi-page tables automatically?',
+    answer:
+      'Yes. When a JSON dataset spans multiple pages, the PDF generator automatically paginates rows cleanly, repeats the table column headers at the top of each continuation page, and adds "Page X of Y" footers.',
+  },
+  {
+    question: 'Should I pick Portrait or Landscape orientation for wide JSON tables?',
+    answer:
+      'Use Portrait for Structured Reports, JSON Code snapshots, and tables with 2 to 5 columns. Switch to Landscape when exporting wide JSON tables with 6 or more columns so cell values have comfortable horizontal breathing room.',
+  },
+];
+---
+
+<ToolLayout
+  title="JSON to PDF Converter — Online Report & Table Export"
+  description="Convert JSON to PDF online in your browser with Data Table, Structured Report, and Formatted Code layouts. Download real multi-page PDFs with zero uploads."
+  canonicalPath="/json-to-pdf"
+  heading="JSON to PDF Converter"
+  subtitle="Transform JSON data into clean, multi-page PDF tables, structured reports, or formatted code documents:"
+  keywords={[
+    'json to pdf',
+    'convert json to pdf online',
+    'json to pdf table',
+    'export json report pdf',
+    'json pdf generator',
+    'client side json to pdf',
+  ]}
+  faqs={faqs}
+>
+  <JsonToPdfTool client:load slot="tool" />
+
+  <h2>Convert JSON Data into Clean, Shareable PDF Reports</h2>
+  <p>
+    Raw JSON is ideal for APIs and microservices, but stakeholders, auditors, finance teams, and
+    incident postmortems need readable documents they can archive or email. Rather than pasting
+    JSON into a spreadsheet and manually fighting column widths, this free{' '}
+    <strong>JSON to PDF Converter</strong> turns any valid JSON file into a clean, multi-page PDF
+    in seconds—complete with a live preview, customizable document title, paper size, and page
+    orientation.
+  </p>
+  <p>
+    Everything runs directly inside your browser tab with zero server uploads, making it safe for
+    confidential customer invoices, compliance audit snapshots, and internal production metrics.
+  </p>
+
+  <h2>Three Purpose-Built PDF Layouts</h2>
+  <p>
+    Different JSON shapes call for different document layouts. Switch instantly between three modes
+    in the preview toolbar above:
+  </p>
+
+  <h3>1. Data Table Layout</h3>
+  <p>
+    Designed for JSON arrays of objects—such as revenue records, user directories, or API query
+    results. The converter automatically extracts the union of all object keys as column headers,
+    sizes columns proportionally, wraps long text neatly, and repeats header rows across page
+    breaks. If your JSON wraps a primary array inside an outer metadata object (for example{' '}
+    <code>{'{ "period": "Q3", "items": [...] }'}</code>), the top-level fields appear in a compact
+    summary strip right above the table.
+  </p>
+
+  <h3>2. Structured Report Layout</h3>
+  <p>
+    Ideal for nested configuration objects, system health checks, and webhook payloads. Scalar
+    fields render as clean key-value cards, nested objects become accented report sections, and
+    embedded arrays of objects automatically render as compact inline sub-tables.
+  </p>
+
+  <h3>3. Formatted JSON Code Layout</h3>
+  <p>
+    Outputs pretty-printed JSON in crisp monospace Courier typography with a shaded line-number
+    gutter—perfect for architectural review packets, API contract sign-offs, and compliance archive
+    attachments.
+  </p>
+
+  <h2>Direct PDF 1.4 Download vs. Browser Print to PDF</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Export Option</th>
+        <th>How It Works</th>
+        <th>Best For</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Download .pdf File</strong></td>
+        <td>
+          Built-in pure-TypeScript PDF 1.4 binary writer emits real multi-page vector PDF bytes
+          using native Helvetica &amp; Courier fonts.
+        </td>
+        <td>One-click offline downloads, fast multi-page tables, zero print-dialog friction.</td>
+      </tr>
+      <tr>
+        <td><strong>Print / Save as PDF</strong></td>
+        <td>
+          Opens a print-optimized HTML document with <code>@page</code> orientation rules and
+          invokes your browser&apos;s native print engine.
+        </td>
+        <td>Physical printing, custom printer scaling, or full non-Latin Unicode scripts.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>Does this JSON to PDF converter upload my data to a server?</h3>
+  <p>
+    No. Both the live report preview and the binary PDF 1.4 generator execute 100% locally in your
+    browser using pure client-side JavaScript. Sensitive financial reports, API snapshots, and
+    internal configs never leave your device.
+  </p>
+
+  <h3>What is the difference between Download .pdf File and Print / Save as PDF?</h3>
+  <p>
+    <strong>Download .pdf File</strong> uses our built-in pure-TypeScript PDF 1.4 writer to
+    instantly create and download a multi-page vector PDF with crisp Helvetica and Courier
+    typography—even offline and without any print dialog. <strong>Print / Save as PDF</strong>{' '}
+    opens a print-styled HTML layout that leverages your browser print engine for full CSS styling
+    and Unicode glyph support.
+  </p>
+
+  <h3>Which PDF layout works best for my JSON structure?</h3>
+  <p>
+    Choose <strong>Data Table</strong> for arrays of objects (such as invoices, user lists, or
+    analytics rows), <strong>Structured Report</strong> for nested configuration objects or service
+    health payloads with mixed scalars and sub-tables, and <strong>Formatted JSON Code</strong> when
+    you need an exact line-numbered snapshot for audits or engineering documentation.
+  </p>
+
+  <h3>Does the generated PDF handle multi-page tables automatically?</h3>
+  <p>
+    Yes. When a JSON dataset spans multiple pages, the PDF generator automatically paginates rows
+    cleanly, repeats the table column headers at the top of each continuation page, and adds{' '}
+    &ldquo;Page X of Y&rdquo; footers.
+  </p>
+
+  <h3>Should I pick Portrait or Landscape orientation for wide JSON tables?</h3>
+  <p>
+    Use <strong>Portrait</strong> for Structured Reports, JSON Code snapshots, and tables with 2 to
+    5 columns. Switch to <strong>Landscape</strong> when exporting wide JSON tables with 6 or more
+    columns so cell values have comfortable horizontal breathing room.
+  </p>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li>
+      <a href="/json-to-table">JSON to Table Viewer</a> — Explore and sort large JSON arrays
+      interactively in your browser
+    </li>
+    <li>
+      <a href="/json-to-excel">JSON to Excel Converter</a> — Export JSON data to spreadsheet
+      workbooks
+    </li>
+    <li>
+      <a href="/json-to-csv">JSON to CSV Converter</a> — Flatten JSON arrays into comma-separated
+      files
+    </li>
+    <li>
+      <a href="/json-to-markdown">JSON to Markdown Converter</a> — Turn JSON objects and arrays into
+      clean Markdown tables
+    </li>
+  </ul>
+</ToolLayout>

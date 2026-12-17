@@ -1,0 +1,30 @@
+# Cloudflare Workers Static Assets headers (0 Worker invocations)
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Robots-Tag: noindex
+
+/datasets/*.json
+  Cache-Control: public, max-age=86400, s-maxage=604800
+  Access-Control-Allow-Origin: *
+  X-Robots-Tag: noindex
+
+/images/*
+  Cache-Control: public, max-age=86400
+  X-Robots-Tag: noindex
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600, s-maxage=86400
+
+/sitemap.xml
+  Cache-Control: public, max-age=3600, s-maxage=86400
+
+/robots.txt
+  Cache-Control: public, max-age=3600, s-maxage=86400

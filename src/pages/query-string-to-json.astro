@@ -1,0 +1,183 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { QueryStringToJsonConverter } from '@/components/tools/QueryStringToJsonConverter';
+
+const faqs = [
+  {
+    question: 'Can I paste a full URL instead of just the query string?',
+    answer:
+      'Yes. Paste either a complete URL such as https://api.example.com/search?q=json&page=2#results or a raw query string like ?a=1&b=2. The parser automatically extracts the base URL and hash fragment, and preserves them when you swap to JSON-to-Query String mode.',
+  },
+  {
+    question: 'How are repeated keys and bracket notation parsed into JSON?',
+    answer:
+      'Repeated keys such as scope=read&scope=write automatically combine into a JSON array (["read", "write"]). With bracket notation enabled, tags[]=a&tags[]=b produces an array, user[name]=Ada produces nested objects, and filters[0][field]=status produces nested arrays of objects—matching PHP, Rails, and Node.js qs conventions.',
+  },
+  {
+    question: 'What is the difference between %20 and + space encoding in URLs?',
+    answer:
+      'RFC 3986 percent-encoding encodes spaces as %20 (preferred in URL paths and strict API signatures), whereas HTML form submission (application/x-www-form-urlencoded) encodes spaces as +. When decoding, this tool accepts both seamlessly; when encoding JSON to a query string, you can choose either format.',
+  },
+  {
+    question: 'Does the converter handle type parsing for numbers and booleans?',
+    answer:
+      'Yes. Because URL query strings carry only text, values like page=2 or active=true are strings by default. Enable "Parse numbers, booleans & null" to convert numeric strings, true/false flags, and null literals into native JSON types.',
+  },
+  {
+    question: 'Are URLs with OAuth tokens or query secrets uploaded to a server?',
+    answer:
+      'No. All URL parsing, decoding, bracket expansion, and query string encoding happen 100% locally in your browser with zero network requests.',
+  },
+];
+
+const bracketExample = `// Full URL with bracket arrays & nested filter objects:
+https://api.example.com/v2/search?q=json+formatter&tags[]=dev&tags[]=tools&filter[active]=true
+
+// Parsed JSON Output:
+{
+  "q": "json formatter",
+  "tags": ["dev", "tools"],
+  "filter": {
+    "active": true
+  }
+}`;
+
+const arrayFormatComparison = `// JSON input: { "tags": ["js", "ts"] }
+Brackets:  tags[]=js&tags[]=ts
+Repeated:  tags=js&tags=ts
+Indexed:   tags[0]=js&tags[1]=ts
+Comma:     tags=js,ts`;
+---
+
+<ToolLayout
+  title="Query String to JSON Converter — URL Params Tool"
+  description="Convert URL query strings and form-encoded parameters to JSON and back online. Supports full URLs, repeated keys, bracket notation, and type parsing."
+  canonicalPath="/query-string-to-json"
+  heading="Query String to JSON Converter"
+  subtitle="Parse full URLs or query strings into structured JSON—or encode JSON objects back into clean URL parameters:"
+  keywords={[
+    'query string to json',
+    'url parameters to json',
+    'json to query string',
+    'parse url query string online',
+    'x-www-form-urlencoded to json',
+    'qs parser online',
+  ]}
+  faqs={faqs}
+>
+  <QueryStringToJsonConverter client:load slot="tool" />
+
+  <h2>Parse URL Query Strings &amp; Form Payloads to JSON</h2>
+  <p>
+    Debugging webhook callbacks, OAuth redirects, UTM marketing links, or complex REST API search
+    endpoints often starts by staring at a 400-character percent-encoded URL. Manually reading{' '}
+    <code>%3A%2F%2F</code> escapes, nested <code>filter[0][field]</code> brackets, and repeated keys
+    is slow and error-prone.
+  </p>
+  <p>
+    This bidirectional <strong>Query String to JSON Converter</strong> parses full URLs and{' '}
+    <code>application/x-www-form-urlencoded</code> payloads into clean, structured JSON—complete
+    with a live parameter breakdown table—and converts JSON objects back into properly encoded URL
+    query strings while preserving your base URL and hash fragment.
+  </p>
+
+  <h2>Nested Bracket Notation &amp; Repeated Key Parsing</h2>
+  <p>
+    While the browser&apos;s native <code>URLSearchParams</code> treats every key as a flat string,
+    real-world web frameworks like Express (<code>qs</code>), Ruby on Rails, Laravel, and PHP rely
+    on bracket syntax to encode nested objects and arrays in query parameters:
+  </p>
+  <pre><code>{bracketExample}</code></pre>
+  <ul>
+    <li>
+      <strong>Repeated keys</strong> — <code>scope=read&amp;scope=write</code> merges automatically
+      into <code>["read", "write"]</code>.
+    </li>
+    <li>
+      <strong>Empty &amp; indexed brackets</strong> — <code>tags[]=a&amp;tags[]=b</code> and{' '}
+      <code>items[0]=foo&amp;items[1]=bar</code> deserialize into ordered JSON arrays.
+    </li>
+    <li>
+      <strong>Deep object &amp; array nesting</strong> — Expressions such as{' '}
+      <code>filters[0][field]=status&amp;filters[0][value]=open</code> rebuild full nested arrays
+      of objects safely with built-in prototype-pollution guards.
+    </li>
+  </ul>
+
+  <h2>Encoding JSON Back to Query Strings</h2>
+  <p>
+    Switch to <strong>JSON &rarr; Query String / URL</strong> mode (or click{' '}
+    <strong>Swap Direction</strong>) to serialize any JSON object into a clean query string. APIs
+    differ on how they expect array query parameters, so you can select any of the four standard
+    conventions:
+  </p>
+  <pre><code>{arrayFormatComparison}</code></pre>
+
+  <h3>Preserving Base URLs &amp; Choosing Space Encoding</h3>
+  <p>
+    Enter an optional <strong>Base URL</strong> such as <code>https://api.example.com/search</code>{' '}
+    to assemble a complete, copy-ready request URL. Toggle between <code>%20</code> (RFC 3986) and{' '}
+    <code>+</code> (<code>application/x-www-form-urlencoded</code>) space encoding, and choose
+    whether to keep readable brackets (<code>filter[active]=true</code>) or percent-encode them as{' '}
+    <code>%5B</code> and <code>%5D</code> for strict HTTP clients.
+  </p>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>Can I paste a full URL instead of just the query string?</h3>
+  <p>
+    Yes. Paste either a complete URL such as{' '}
+    <code>https://api.example.com/search?q=json&amp;page=2#results</code> or a raw query string
+    like <code>?a=1&amp;b=2</code>. The parser automatically extracts the base URL and hash
+    fragment, and preserves them when you swap to <strong>JSON &rarr; Query String</strong> mode.
+  </p>
+
+  <h3>How are repeated keys and bracket notation parsed into JSON?</h3>
+  <p>
+    Repeated keys such as <code>scope=read&amp;scope=write</code> automatically combine into a JSON
+    array (<code>["read", "write"]</code>). With bracket notation enabled,{' '}
+    <code>tags[]=a&amp;tags[]=b</code> produces an array, <code>user[name]=Ada</code> produces
+    nested objects, and <code>filters[0][field]=status</code> produces nested arrays of objects.
+  </p>
+
+  <h3>What is the difference between %20 and + space encoding in URLs?</h3>
+  <p>
+    RFC 3986 percent-encoding encodes spaces as <code>%20</code> (preferred in URL paths and strict
+    API signatures), whereas HTML form submission (<code>application/x-www-form-urlencoded</code>)
+    encodes spaces as <code>+</code>. When decoding, this tool accepts both seamlessly; when
+    encoding JSON to a query string, you can choose either format.
+  </p>
+
+  <h3>Does the converter handle type parsing for numbers and booleans?</h3>
+  <p>
+    Yes. Because URL query strings carry only text, values like <code>page=2</code> or{' '}
+    <code>active=true</code> are strings by default. Enable{' '}
+    <strong>Parse numbers, booleans &amp; null</strong> to convert numeric strings, boolean flags,
+    and <code>null</code> literals into native JSON types.
+  </p>
+
+  <h3>Are URLs with OAuth tokens or query secrets uploaded to a server?</h3>
+  <p>
+    No. All URL parsing, decoding, bracket expansion, and query string encoding happen 100% locally
+    in your browser with zero network requests.
+  </p>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li>
+      <a href="/json-base64">JSON Base64 Encoder &amp; Decoder</a> — Decode Base64 payloads often
+      embedded inside URL state parameters
+    </li>
+    <li>
+      <a href="/jwt-decoder">JWT Decoder</a> — Inspect JSON Web Tokens passed in OAuth query
+      callbacks
+    </li>
+    <li>
+      <a href="/json-flatten">JSON Flattener</a> — Flatten deeply nested JSON payloads into simple
+      key/value maps
+    </li>
+    <li>
+      <a href="/">JSON Validator</a> — Validate and format JSON payloads online
+    </li>
+  </ul>
+</ToolLayout>

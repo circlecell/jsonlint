@@ -1,0 +1,118 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolNav from '@/components/ToolNav.astro';
+import Container from '@/components/Container.astro';
+import SeoContent from '@/components/SeoContent.astro';
+import ToolsSidebar from '@/components/ToolsSidebar.astro';
+import { JsonValidator } from '@/components/react/JsonValidator';
+import { SITE_URL } from '@/lib/seo';
+
+const description =
+  'Validate and lint JSON online with JSONLint. Instant multi-error diagnostics, line-by-line highlights, and one-click formatting in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: `${SITE_URL}/`,
+      name: 'JSONLint',
+      description: 'Free online JSON validator, formatter, and developer toolkit.',
+      publisher: { '@id': `${SITE_URL}/#organization` },
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
+      name: 'JSONLint',
+      url: `${SITE_URL}/`,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE_URL}/images/apple-touch-icon.png`,
+      },
+      sameAs: ['https://github.com/toddynho/jsonlint-core'],
+    },
+    {
+      '@type': 'WebApplication',
+      '@id': `${SITE_URL}/#webapp`,
+      name: 'JSONLint JSON Validator',
+      url: `${SITE_URL}/`,
+      description,
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires JavaScript',
+      isAccessibleForFree: true,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+      publisher: { '@id': `${SITE_URL}/#organization` },
+    },
+  ],
+};
+---
+
+<BaseLayout description={description} canonicalPath="/" jsonLd={jsonLd}>
+  <ToolNav />
+
+  <Container class="py-4">
+    <!-- Top ad zone -->
+    <div class="mb-4 flex justify-center">
+      <div id="bsa-zone_1570746984891-3_123456"></div>
+    </div>
+
+    <h1 class="text-2xl font-bold mb-1" style="color: var(--text-primary);">
+      JSON Validator
+    </h1>
+    <p class="text-sm mb-3" style="color: var(--text-muted);">
+      Validate and lint your JSON online. Paste or drop JSON below for instant multi-error diagnostics:
+    </p>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6">
+      <!-- Main editor area -->
+      <div class="min-w-0">
+        <JsonValidator client:load />
+
+        <nav
+          class="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm"
+          aria-label="Related JSON tools"
+        >
+          <a href="/json-formatter" class="text-[var(--accent-blue)] hover:underline">
+            JSON Formatter &amp; Beautifier
+          </a>
+          <a href="/json-tree" class="text-[var(--accent-blue)] hover:underline">
+            JSON Viewer
+          </a>
+          <a href="/json-diff" class="text-[var(--accent-blue)] hover:underline">
+            JSON Compare &amp; Diff
+          </a>
+          <a href="/json-editor" class="text-[var(--accent-blue)] hover:underline">
+            JSON Editor Online
+          </a>
+          <a href="/json-pretty-print" class="text-[var(--accent-blue)] hover:underline">
+            Pretty Print JSON
+          </a>
+        </nav>
+
+        <!-- Native ad -->
+        <div class="native-ad-container mt-6"></div>
+
+        <!-- SEO Content -->
+        <SeoContent />
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="hidden lg:block">
+        <div class="sticky top-20">
+          <!-- Sidebar ad zone -->
+          <div class="mb-4">
+            <div id="bsa-zone_1605730077127-6_123456"></div>
+          </div>
+
+          <ToolsSidebar />
+        </div>
+      </aside>
+    </div>
+  </Container>
+</BaseLayout>

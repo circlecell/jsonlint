@@ -1,0 +1,157 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import ToolNav from '@/components/ToolNav.astro';
+import Container from '@/components/Container.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import RelatedTools from '@/components/RelatedTools.astro';
+import { SITE_URL, buildCanonicalUrl } from '@/lib/seo';
+import { getToolBreadcrumbs } from '@/lib/tool-graph';
+
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  heading: string;
+  subtitle: string;
+  keywords?: string[];
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  faqs?: FaqItem[];
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  heading,
+  subtitle,
+  keywords,
+  ogTitle,
+  ogDescription,
+  ogImage,
+  faqs,
+  jsonLd,
+} = Astro.props;
+
+const canonicalUrl = buildCanonicalUrl(canonicalPath);
+const visibleBreadcrumbs = getToolBreadcrumbs(canonicalPath, heading);
+
+const breadcrumbSchemaItems = [
+  {
+    '@type': 'ListItem',
+    position: 1,
+    name: 'JSONLint',
+    item: `${SITE_URL}/`,
+  },
+  ...visibleBreadcrumbs.map((crumb, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 2,
+    name: crumb.label,
+    item: crumb.href ? `${SITE_URL}${crumb.href}` : canonicalUrl,
+  })),
+];
+
+const graphNodes: Record<string, unknown>[] = [
+  {
+    '@type': 'WebApplication',
+    name: heading,
+    url: canonicalUrl,
+    description,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    isAccessibleForFree: true,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    publisher: {
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
+      name: 'JSONLint',
+      url: `${SITE_URL}/`,
+    },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbSchemaItems,
+  },
+];
+
+if (faqs && faqs.length > 0) {
+  graphNodes.push({
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  });
+}
+
+const generatedJsonLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@graph': graphNodes,
+};
+
+const callerJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const mergedJsonLd: Record<string, unknown>[] = [generatedJsonLd, ...callerJsonLd];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  keywords={keywords}
+  ogTitle={ogTitle}
+  ogDescription={ogDescription}
+  ogImage={ogImage}
+  jsonLd={mergedJsonLd}
+>
+  <ToolNav />
+
+  <Container class="py-4">
+    <!-- Top ad zone -->
+    <div class="mb-4 flex justify-center">
+      <div id="bsa-zone_1570746984891-3_123456"></div>
+    </div>
+
+    <div class="mb-3 [&>nav]:mb-0">
+      <Breadcrumbs items={visibleBreadcrumbs} />
+    </div>
+
+    <h1 class="text-2xl font-bold mb-2" style="color: var(--text-primary);">
+      {heading}
+    </h1>
+
+    <p class="text-sm mb-3" style="color: var(--text-muted);">
+      {subtitle}
+    </p>
+
+    <slot name="tool" />
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6 mt-8">
+      <div class="min-w-0">
+        <div class="prose-custom">
+          <slot />
+        </div>
+        <RelatedTools canonicalPath={canonicalPath} />
+      </div>
+
+      <aside class="hidden lg:block">
+        <div id="bsa-zone_1605730077127-6_123456"></div>
+      </aside>
+    </div>
+  </Container>
+</BaseLayout>

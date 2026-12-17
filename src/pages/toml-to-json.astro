@@ -1,0 +1,297 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { TomlToJsonConverter } from '@/components/tools/TomlToJsonConverter';
+
+const faqs = [
+  {
+    question: 'How are TOML dates and timestamps converted to JSON?',
+    answer:
+      'JSON has no native date or time primitive, so every TOML offset date-time, local date-time, local date, and local time is converted into a clean ISO 8601 string—for example 2026-03-15T09:30:00.000Z, 2026-03-15, or 09:30:00.000—preserving the authored precision.',
+  },
+  {
+    question: 'Is my TOML file uploaded to a server during conversion?',
+    answer:
+      'No. Conversion runs 100% client-side in your browser using a strict TOML 1.0 parser. Your Cargo.toml, pyproject.toml, wrangler.toml, or internal service configs stay completely private on your machine.',
+  },
+  {
+    question: 'How does TOML to JSON handle arrays of tables ([[section]]) and inline tables?',
+    answer:
+      'Each [[section]] block becomes an object element inside a JSON array under that key, while inline tables like { version = "1.0", features = ["derive"] } and dotted keys like a.b.c = 1 expand into standard nested JSON objects.',
+  },
+  {
+    question: 'What happens to comments and special TOML float values like inf or nan?',
+    answer:
+      'Because standard JSON (RFC 8259) does not allow comments or non-finite numbers, # comments are stripped during conversion and TOML inf, -inf, and nan floats serialize as JSON null with a notice in the status bar.',
+  },
+];
+
+const tomlExample = `title = "Release Pipeline"
+deployed_at = 2026-03-15T09:30:00Z
+release_date = 2026-03-15
+
+[service]
+name = "api-gateway"
+ports = [80, 443]
+limits = { cpu = "500m", memory = "256Mi" }
+
+[[targets]]
+region = "us-east"
+replicas = 3
+
+[[targets]]
+region = "eu-west"
+replicas = 2`;
+
+const jsonExample = `{
+  "title": "Release Pipeline",
+  "deployed_at": "2026-03-15T09:30:00.000Z",
+  "release_date": "2026-03-15",
+  "service": {
+    "name": "api-gateway",
+    "ports": [
+      80,
+      443
+    ],
+    "limits": {
+      "cpu": "500m",
+      "memory": "256Mi"
+    }
+  },
+  "targets": [
+    {
+      "region": "us-east",
+      "replicas": 3
+    },
+    {
+      "region": "eu-west",
+      "replicas": 2
+    }
+  ]
+}`;
+
+const dottedInlineExample = `# Dotted keys and inline tables in TOML
+server.http.port = 8080
+server.http.tls = true
+database = { host = "db.internal", pool = 16 }`;
+
+const dottedInlineJson = `{
+  "server": {
+    "http": {
+      "port": 8080,
+      "tls": true
+    }
+  },
+  "database": {
+    "host": "db.internal",
+    "pool": 16
+  }
+}`;
+
+const jsSnippet = `import { parse } from 'smol-toml';
+import fs from 'node:fs';
+
+const tomlText = fs.readFileSync('Cargo.toml', 'utf8');
+const data = parse(tomlText);
+const json = JSON.stringify(data, null, 2);
+console.log(json);`;
+
+const pySnippet = `import json
+import tomllib  # Built into Python 3.11+
+
+with open("pyproject.toml", "rb") as f:
+    data = tomllib.load(f)
+
+print(json.dumps(data, indent=2, default=str))`;
+---
+
+<ToolLayout
+  title="TOML to JSON Converter — Free Online Tool"
+  description="Convert TOML 1.0 configuration files to formatted or minified JSON instantly online. Supports nested tables, arrays of tables, and dates—100% client-side."
+  canonicalPath="/toml-to-json"
+  heading="TOML to JSON Converter"
+  subtitle="Convert Cargo.toml, pyproject.toml, or any TOML 1.0 file into clean, validated JSON:"
+  faqs={faqs}
+>
+  <TomlToJsonConverter client:load slot="tool" />
+
+  <h2>Convert TOML 1.0 Files to Validated JSON Online</h2>
+  <p>
+    TOML excels as a human-edited configuration format for Rust (<code>Cargo.toml</code>), Python (
+    <code>pyproject.toml</code>), Hugo (<code>hugo.toml</code>), and Cloudflare Workers (
+    <code>wrangler.toml</code>). Yet whenever you need to feed that configuration into a REST API,
+    query it with <code>jq</code>, validate it against a JSON Schema, or inspect how deeply nested
+    dotted keys and arrays of tables resolve, <strong>JSON</strong> is the universal target format.
+  </p>
+  <p>
+    This <strong>TOML to JSON Converter</strong> parses full TOML 1.0 syntax directly in your
+    browser and updates the JSON output instantaneously as you type or drop a <code>.toml</code>{' '}
+    file. Choose between <strong>2-space</strong> indentation, <strong>4-space</strong> indentation,
+    or compact <strong>Minified</strong> JSON, copy or download the result as a <code>.json</code>{' '}
+    file, and catch any TOML syntax errors immediately with exact line and column diagnostics.
+  </p>
+
+  <h2>TOML 1.0 to JSON Type Mapping</h2>
+  <p>
+    Every TOML 1.0 data type maps cleanly to an RFC 8259 JSON counterpart. Because TOML supports a
+    few specialized configuration primitives that JSON lacks—notably RFC 3339 dates and non-finite
+    floats—here is how each construct translates:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>TOML 1.0 Construct</th>
+        <th>TOML Example</th>
+        <th>JSON Equivalent</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Standard Table</strong></td>
+        <td><code>[package]</code></td>
+        <td>JSON Object (<code>{'{ ... }'}</code>)</td>
+      </tr>
+      <tr>
+        <td><strong>Nested / Dotted Key</strong></td>
+        <td><code>a.b.c = 1</code></td>
+        <td>Nested Object (<code>{'{"a":{"b":{"c":1}}}'}</code>)</td>
+      </tr>
+      <tr>
+        <td><strong>Inline Table</strong></td>
+        <td><code>{'{ version = "1.0" }'}</code></td>
+        <td>JSON Object (<code>{'{"version":"1.0"}'}</code>)</td>
+      </tr>
+      <tr>
+        <td><strong>Array of Tables</strong></td>
+        <td><code>[[menu.main]]</code></td>
+        <td>Array of Objects (<code>{'[{ ... }]'}</code>)</td>
+      </tr>
+      <tr>
+        <td><strong>Basic &amp; Literal Strings</strong></td>
+        <td><code>"text"</code> / <code>'C:\raw'</code></td>
+        <td>JSON String (properly escaped)</td>
+      </tr>
+      <tr>
+        <td><strong>Integers &amp; Floats</strong></td>
+        <td><code>1_000</code>, <code>0xdead</code>, <code>3.14</code></td>
+        <td>JSON Number (<code>1000</code>, <code>57005</code>, <code>3.14</code>)</td>
+      </tr>
+      <tr>
+        <td><strong>Booleans</strong></td>
+        <td><code>true</code> / <code>false</code></td>
+        <td><code>true</code> / <code>false</code></td>
+      </tr>
+      <tr>
+        <td><strong>Dates &amp; Times (RFC 3339)</strong></td>
+        <td><code>2026-03-15T09:30:00Z</code>, <code>2026-03-15</code></td>
+        <td>ISO 8601 String (<code>"2026-03-15T09:30:00.000Z"</code>, <code>"2026-03-15"</code>)</td>
+      </tr>
+      <tr>
+        <td><strong>Special Floats</strong></td>
+        <td><code>inf</code>, <code>-inf</code>, <code>nan</code></td>
+        <td><code>null</code> (JSON does not allow non-finite numbers)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Example: Tables, Dates, and Arrays of Tables</h2>
+  <p>
+    Notice how TOML combines top-level scalars, native RFC 3339 dates, nested tables, inline tables,
+    and repeated <code>[[targets]]</code> sections into one concise file—and how those expand into a
+    structured JSON object:
+  </p>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">TOML Input:</p>
+      <pre><code>{tomlExample}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">JSON Output:</p>
+      <pre><code>{jsonExample}</code></pre>
+    </div>
+  </div>
+
+  <h2>Handling Dates, Dotted Keys &amp; Inline Tables</h2>
+  <p>
+    TOML lets authors write the same hierarchy in multiple ergonomic ways. Dotted keys such as{' '}
+    <code>server.http.port = 8080</code> and compact inline tables such as{' '}
+    <code>{'database = { host = "db.internal", pool = 16 }'}</code> produce identical nested JSON
+    objects to their expanded <code>[table]</code> equivalents:
+  </p>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">TOML Dotted &amp; Inline Syntax:</p>
+      <pre><code>{dottedInlineExample}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">Resolved JSON Hierarchy:</p>
+      <pre><code>{dottedInlineJson}</code></pre>
+    </div>
+  </div>
+  <p>
+    For native TOML dates, our converter preserves each subtype's precision rather than forcing
+    every date-only value into a midnight UTC timestamp: an offset date-time stays an ISO timestamp
+    with offset, a local date like <code>2026-03-15</code> serializes cleanly as{' '}
+    <code>"2026-03-15"</code>, and a local time like <code>07:32:00</code> remains a time string.
+    Multiline basic strings (<code>"""..."""</code>) and multiline literal strings (
+    <code>'''...'''</code>) are normalized with properly escaped <code>\n</code> newline sequences
+    so the resulting JSON is always strictly valid under RFC 8259.
+  </p>
+
+  <h2>Common Developer Workflows for TOML to JSON</h2>
+  <ul>
+    <li>
+      <strong>Inspecting Complex Cargo &amp; Python Manifests</strong> — Workspace inheritance,
+      dotted keys, and repeated <code>[[bin]]</code> or <code>[[tool.mypy.overrides]]</code> blocks
+      can make large manifests hard to trace visually. Converting to formatted JSON exposes the
+      exact nested object tree your build tool receives.
+    </li>
+    <li>
+      <strong>Scripting &amp; CI Automation with <code>jq</code></strong> — Most shell environments
+      ship with <code>jq</code> rather than a dedicated TOML CLI. Converting a <code>.toml</code>{' '}
+      config to JSON lets you extract versions, feature flags, or route patterns cleanly in CI
+      pipelines.
+    </li>
+    <li>
+      <strong>Validating Configs Against JSON Schema</strong> — Once converted to JSON, you can
+      verify required properties, enum values, and numeric bounds immediately using a standard JSON
+      Schema validator before deploying changes to production.
+    </li>
+    <li>
+      <strong>API Payloads &amp; Feature Flags</strong> — Keep developer-authored settings in
+      commented TOML inside Git, then export minified JSON payloads for edge KV stores, browser
+      bundles, or REST API endpoints.
+    </li>
+  </ul>
+
+  <h2>Converting TOML to JSON in Code</h2>
+  <p>
+    Need to automate TOML-to-JSON conversion in a build script or CI workflow? Both Node.js and
+    Python 3.11+ handle it in just a few lines:
+  </p>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">JavaScript / TypeScript:</p>
+      <pre><code>{jsSnippet}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">Python 3.11+ (stdlib):</p>
+      <pre><code>{pySnippet}</code></pre>
+    </div>
+  </div>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li><a href="/json-to-toml">JSON to TOML Converter</a> — Convert JSON objects back into clean TOML 1.0 files</li>
+    <li><a href="/toml-validator">TOML Validator &amp; Linter</a> — Lint Cargo.toml, pyproject.toml, and wrangler.toml with error highlighting</li>
+    <li><a href="/yaml-to-json">YAML to JSON Converter</a> — Convert Kubernetes and Docker Compose YAML into JSON</li>
+    <li><a href="/">JSON Validator</a> — Validate, format, and inspect your converted JSON payload</li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
+</ToolLayout>

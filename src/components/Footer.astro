@@ -1,0 +1,245 @@
+---
+const currentYear = new Date().getFullYear();
+
+const footerSections = [
+  {
+    title: 'Tools',
+    viewAllHref: '/tools',
+    viewAllLabel: 'All tools',
+    links: [
+      { href: '/', label: 'JSON Validator' },
+      { href: '/json-formatter', label: 'JSON Formatter' },
+      { href: '/json-parser', label: 'JSON Parser' },
+      { href: '/json-editor', label: 'JSON Editor' },
+      { href: '/json-tree', label: 'JSON Viewer' },
+      { href: '/json-diff', label: 'JSON Compare & Diff' },
+      { href: '/json-merge', label: 'JSON Merge Tool' },
+      { href: '/jq-playground', label: 'jq Playground' },
+      { href: '/jsonl-validator', label: 'JSONL Validator' },
+      { href: '/sql-formatter', label: 'SQL Formatter' },
+      { href: '/yaml-formatter', label: 'YAML Formatter' },
+      { href: '/json-schema-diff', label: 'JSON Schema Diff' },
+      { href: '/json-mock-generator', label: 'Mock Data Generator' },
+      { href: '/json-patch-builder', label: 'JSON Patch Builder' },
+      { href: '/json-log-extractor', label: 'JSON Log Extractor' },
+      { href: '/json-i18n-diff', label: 'i18n JSON Diff' },
+      { href: '/json-schema', label: 'Schema Validator' },
+    ],
+  },
+  {
+    title: 'Converters',
+    viewAllHref: '/tools#converters',
+    viewAllLabel: 'All converters',
+    links: [
+      { href: '/json-to-csv', label: 'JSON to CSV' },
+      { href: '/json-to-yaml', label: 'JSON to YAML' },
+      { href: '/json-to-toon', label: 'JSON to TOON' },
+      { href: '/toon-to-json', label: 'TOON to JSON' },
+      { href: '/yaml-to-xml', label: 'YAML to XML' },
+      { href: '/xml-to-yaml', label: 'XML to YAML' },
+      { href: '/json-to-toml', label: 'JSON to TOML' },
+      { href: '/toml-to-json', label: 'TOML to JSON' },
+      { href: '/env-to-json', label: '.env to JSON' },
+      { href: '/query-string-to-json', label: 'Query String to JSON' },
+      { href: '/json-to-pdf', label: 'JSON to PDF' },
+      { href: '/txt-to-json', label: 'Text to JSON' },
+      { href: '/json-to-zod', label: 'JSON to Zod' },
+      { href: '/json-schema-to-typescript', label: 'Schema to TypeScript' },
+      { href: '/yaml-validator', label: 'YAML Validator' },
+      { href: '/xml-formatter', label: 'XML Formatter' },
+      { href: '/toml-validator', label: 'TOML Validator' },
+    ],
+  },
+  {
+    title: 'Learn',
+    links: [
+      { href: '/learn', label: 'All Resources' },
+      { href: '/errors', label: 'JSON Error Codes' },
+      { href: '/json-parse-error', label: 'Fix Parse Errors' },
+      { href: '/json-parse-unexpected-character', label: 'Unexpected Character Fix' },
+      { href: '/trailing-commas-single-quotes-json', label: 'Trailing Commas & Quotes' },
+      { href: '/python-jsondecodeerror-expecting-value', label: 'Python JSONDecodeError' },
+      { href: '/object-object-not-valid-json', label: '"[object Object]" Error' },
+      { href: '/json-vs-toon-llm-token-benchmarks', label: 'JSON vs TOON Benchmarks' },
+      { href: '/json-schema-llm-structured-outputs', label: 'LLM Structured Outputs' },
+      { href: '/validating-json-schema-openapi-ci-cd', label: 'JSON Schema in CI/CD' },
+      { href: '/jsonl-llm-batch-fine-tuning', label: 'JSONL for LLM Batches' },
+      { href: '/json-vs-xml', label: 'JSON vs XML' },
+    ],
+  },
+  {
+    title: 'Datasets',
+    viewAllHref: '/datasets',
+    viewAllLabel: 'All datasets',
+    links: [
+      { href: '/datasets/llm-models', label: 'LLM Models & Pricing' },
+      { href: '/datasets/http-status-codes', label: 'HTTP Status Codes' },
+      { href: '/datasets/http-headers', label: 'HTTP Headers' },
+      { href: '/datasets/mime-types', label: 'IANA MIME Types' },
+      { href: '/datasets/cloud-regions', label: 'Cloud Region Codes' },
+      { href: '/datasets/cron-expressions', label: 'Cron Expressions' },
+      { href: '/datasets/programming-languages', label: 'Programming Languages' },
+    ],
+  },
+  {
+    title: 'Friends',
+    links: [
+      { href: 'https://fr.sh/7ee613', label: 'Fullres', external: true },
+      { href: 'https://chartkit.dev', label: 'ChartKit', external: true },
+      { href: 'https://markdowneditor.org', label: 'Markdown Editor', external: true },
+      { href: 'https://jscompress.com/', label: 'JSCompress', external: true },
+      { href: 'https://randomkeygen.com/', label: 'RandomKeygen', external: true },
+      { href: 'https://jsoncompare.com/', label: 'JSONCompare', external: true },
+      { href: 'https://validatejavascript.com/', label: 'ValidateJavaScript', external: true },
+    ],
+  },
+];
+---
+
+<footer
+  class="border-t mt-auto pb-24"
+  style="background: var(--bg-secondary); border-color: var(--border-primary);"
+>
+  <div class="jl-container px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-8 gap-y-10">
+      {footerSections.map((section) => (
+        <div>
+          <h3
+            class="font-mono text-xs font-semibold uppercase tracking-wider mb-4"
+            style="color: var(--text-primary);"
+          >
+            {section.title}
+          </h3>
+          <ul class="space-y-2">
+            {section.links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  rel={link.external ? 'noopener noreferrer' : undefined}
+                  class="text-sm hover:text-[var(--accent-blue)] transition-colors"
+                  style="color: var(--text-secondary);"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+            {section.viewAllHref && (
+              <li class="pt-1">
+                <a
+                  href={section.viewAllHref}
+                  class="text-sm font-medium hover:text-[var(--accent-blue)] transition-colors inline-flex items-center gap-1"
+                  style="color: var(--text-muted);"
+                >
+                  {section.viewAllLabel || 'View all'} <span aria-hidden="true">→</span>
+                </a>
+              </li>
+            )}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <!-- Open source engine -->
+    <div
+      class="mt-12 pt-8 border-t flex flex-col md:flex-row md:items-center gap-4 md:gap-6"
+      style="border-color: var(--border-primary);"
+    >
+      <div class="min-w-0">
+        <h3
+          class="font-mono text-xs font-semibold uppercase tracking-wider mb-1"
+          style="color: var(--text-secondary);"
+        >
+          Open source
+        </h3>
+        <p class="text-sm" style="color: var(--text-muted);">
+          JSONLint's validator runs on{' '}
+          <a
+            href="https://github.com/toddynho/jsonlint-core"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-[var(--accent-blue)] transition-colors"
+            style="color: var(--text-secondary);"
+          >
+            @jsonlint/core
+          </a>
+          {' '}— the same engine, free to use in your own projects.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 md:ml-auto">
+        <button
+          type="button"
+          data-copy-text="npm install @jsonlint/core"
+          class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md font-mono text-xs transition-colors hover:bg-[var(--bg-secondary)] cursor-pointer"
+          style="background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border-primary);"
+          title="Copy to clipboard"
+          aria-label="Copy: npm install @jsonlint/core"
+        >
+          <span aria-hidden="true" style="color: var(--text-muted);">$</span>
+          <span>npm install @jsonlint/core</span>
+          <svg data-copy-icon="copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          <svg data-copy-icon="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 hidden" style="color: var(--accent-green);" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </button>
+        <a
+          href="https://github.com/toddynho/jsonlint-core"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-sm hover:text-[var(--accent-blue)] transition-colors"
+          style="color: var(--text-muted);"
+        >
+          GitHub ↗
+        </a>
+        <a
+          href="https://www.npmjs.com/package/@jsonlint/core"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-sm hover:text-[var(--accent-blue)] transition-colors"
+          style="color: var(--text-muted);"
+        >
+          npm ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div
+      class="mt-12 pt-8 border-t flex flex-col sm:flex-row items-center justify-between gap-4"
+      style="border-color: var(--border-primary);"
+    >
+      <div class="text-sm flex items-center gap-2" style="color: var(--text-muted);">
+        <span>© {currentYear} JSONLint.com. Made with ❤️ for developers.</span>
+      </div>
+      <div class="flex items-center gap-6 text-sm flex-wrap justify-center sm:justify-end">
+        <a href="/about" class="hover:text-[var(--accent-blue)] transition-colors" style="color: var(--text-muted);">
+          About
+        </a>
+        <a href="/privacy" class="hover:text-[var(--accent-blue)] transition-colors" style="color: var(--text-muted);">
+          Privacy
+        </a>
+        <a href="/json-formatter/chrome-extension" class="hover:text-[var(--accent-blue)] transition-colors" style="color: var(--text-muted);">
+          Chrome Extension
+        </a>
+        <a
+          href="/pro"
+          class="hover:text-[var(--accent-blue)] transition-colors"
+          style="color: var(--text-muted);"
+        >
+          Mac App
+        </a>
+        <a
+          href="https://github.com/circlecell/jsonlint"
+          rel="noopener noreferrer"
+          class="hover:text-[var(--accent-blue)] transition-colors"
+          style="color: var(--text-muted);"
+        >
+          GitHub
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>

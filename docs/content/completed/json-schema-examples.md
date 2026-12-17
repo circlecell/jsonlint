@@ -1,5 +1,5 @@
 ---
-title: "JSON Schema Examples: Objects, Arrays, Enums, and Validation"
+title: "JSON Schema Examples: Objects, Arrays & Enums"
 description: "Practical JSON Schema examples for required fields, nested objects, arrays, enums, conditional shapes, dates, and reusable definitions."
 category: languages
 priority: 30

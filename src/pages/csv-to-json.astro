@@ -1,0 +1,163 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { CsvToJsonConverter } from '@/components/tools/CsvToJsonConverter';
+
+const exampleCsv = `name,email,age,active
+Alice,alice@example.com,30,true
+Bob,bob@example.com,25,false`;
+
+const exampleJson = `[
+  {
+    "name": "Alice",
+    "email": "alice@example.com",
+    "age": 30,
+    "active": true
+  },
+  {
+    "name": "Bob",
+    "email": "bob@example.com",
+    "age": 25,
+    "active": false
+  }
+]`;
+
+const quotedCsv = `name,description
+"Acme, Inc.","A company that makes ""everything"""`;
+
+const jsExample = `function csvToJson(csv) {
+  const lines = csv.trim().split('\\n');
+  const headers = lines[0].split(',');
+  
+  return lines.slice(1).map(line => {
+    const values = line.split(',');
+    return headers.reduce((obj, header, i) => {
+      obj[header] = values[i];
+      return obj;
+    }, {});
+  });
+}`;
+
+const pyExample = `import csv
+import json
+
+def csv_to_json(csv_string):
+    reader = csv.DictReader(csv_string.splitlines())
+    return json.dumps(list(reader), indent=2)`;
+---
+
+<ToolLayout
+  title="CSV to JSON Converter - Convert CSV to JSON Online"
+  description="Convert CSV to JSON array instantly. Handles headers, custom delimiters, and automatic type detection. Free online tool."
+  canonicalPath="/csv-to-json"
+  heading="CSV to JSON Converter"
+  subtitle="Paste your CSV below to convert it to JSON:"
+>
+  <CsvToJsonConverter client:load slot="tool" />
+
+  <h2>How CSV to JSON Conversion Works</h2>
+  <p>
+    This tool converts CSV (Comma-Separated Values) data into a JSON array of objects.
+    Each row becomes an object, and each column header becomes a property name.
+    It automatically detects numbers, booleans, and null values.
+  </p>
+
+  <h2>Example Conversion</h2>
+  <p>Input CSV:</p>
+  <pre><code>{exampleCsv}</code></pre>
+
+  <p>Output JSON:</p>
+  <pre><code>{exampleJson}</code></pre>
+
+  <h2>Automatic Type Detection</h2>
+  <p>The converter automatically parses:</p>
+  <table>
+    <thead>
+      <tr>
+        <th>CSV Value</th>
+        <th>JSON Type</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>123</code>, <code>45.67</code></td>
+        <td>Number</td>
+      </tr>
+      <tr>
+        <td><code>true</code>, <code>false</code></td>
+        <td>Boolean</td>
+      </tr>
+      <tr>
+        <td><code>null</code></td>
+        <td>Null</td>
+      </tr>
+      <tr>
+        <td>Everything else</td>
+        <td>String</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Handling Special Cases</h2>
+
+  <h3>Quoted Fields</h3>
+  <p>Fields containing commas or newlines should be wrapped in double quotes:</p>
+  <pre><code>{quotedCsv}</code></pre>
+
+  <h3>No Header Row</h3>
+  <p>
+    If your CSV doesn't have headers, uncheck "First row is headers" and
+    columns will be named <code>column1</code>, <code>column2</code>, etc.
+  </p>
+
+  <h3>Different Delimiters</h3>
+  <p>
+    Not all CSV files use commas. European systems often use semicolons
+    because comma is the decimal separator. Select the appropriate delimiter
+    from the dropdown.
+  </p>
+
+  <h2>Common Use Cases</h2>
+  <ul>
+    <li>
+      <strong>API payload preparation</strong> — Convert spreadsheet data to JSON for API requests
+    </li>
+    <li>
+      <strong>Database seeding</strong> — Transform CSV exports into JSON for MongoDB or other document databases
+    </li>
+    <li>
+      <strong>Configuration files</strong> — Convert tabular config data to JSON format
+    </li>
+    <li>
+      <strong>Data transformation</strong> — Intermediate step in ETL pipelines
+    </li>
+  </ul>
+
+  <h2>Programmatic Conversion</h2>
+
+  <h3>JavaScript</h3>
+  <pre><code>{jsExample}</code></pre>
+
+  <h3>Python</h3>
+  <pre><code>{pyExample}</code></pre>
+
+  <h2>Pro Tips</h2>
+  <ul>
+    <li>
+      💡 <strong>Clean your data first</strong> — Remove empty rows and fix inconsistent quoting before converting
+    </li>
+    <li>
+      💡 <strong>Check for BOM</strong> — Excel sometimes adds a byte-order mark that can corrupt the first header
+    </li>
+    <li>
+      💡 <strong>Validate after</strong> — Use the <a href="/">JSON Validator</a> to ensure your output is valid
+    </li>
+  </ul>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li><a href="/json-to-csv">JSON to CSV</a> — Convert JSON back to CSV</li>
+    <li><a href="/excel-to-json">Excel to JSON</a> — Convert Excel files directly</li>
+    <li><a href="/">JSON Validator</a> — Validate your JSON output</li>
+    <li><a href="/json-schema">JSON Schema Validator</a> — Validate structure</li>
+  </ul>
+</ToolLayout>

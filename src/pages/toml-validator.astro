@@ -1,0 +1,259 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { TomlValidator } from '@/components/tools/TomlValidator';
+
+const faqs = [
+  {
+    question: 'Does this TOML validator send my Cargo.toml, pyproject.toml, or wrangler.toml to a server?',
+    answer:
+      'No. All TOML 1.0 parsing, syntax checking, canonicalization, and JSON conversion run 100% locally inside your browser. API keys, account IDs, package metadata, and deployment configs never leave your device.',
+  },
+  {
+    question: 'Which TOML specification version does this linter validate against?',
+    answer:
+      'This validator enforces the full TOML 1.0.0 specification, including bare and quoted keys, dotted keys, standard tables, inline tables, arrays of tables, multiline basic and literal strings, hex/octal/binary integers, underscore numeric separators, and RFC 3339 dates and times.',
+  },
+  {
+    question: 'Why does TOML reject duplicate keys or redefining an existing table?',
+    answer:
+      'TOML 1.0 forbids redefining any key or table header so configuration overrides never happen silently. If you accidentally declare [dependencies] twice in Cargo.toml or define a dotted key and then reopen its parent table, the parser flags the exact line and column immediately.',
+  },
+  {
+    question: 'What does Format / Canonicalize do to comments in my TOML file?',
+    answer:
+      'Validating your TOML leaves every line and comment untouched. Clicking Format / Canonicalize parses your document into a TOML data structure and re-serializes it in canonical TOML 1.0 layout, which normalizes table ordering and spacing while removing # comments because comments are not stored in the data model.',
+  },
+];
+
+const tablesVsArrayExample = `# Standard table: maps to a single JSON object
+[server]
+host = "0.0.0.0"
+port = 8080
+
+# Array of tables: each [[...]] block appends an object to an array
+[[routes]]
+pattern = "api.example.com/*"
+zone_name = "example.com"
+
+[[routes]]
+pattern = "docs.example.com/*"
+zone_name = "example.com"`;
+
+const inlineTablePitfallExample = `# Invalid in TOML 1.0: newlines inside an inline table
+serde = {
+  version = "1.0",
+  features = ["derive"]
+}
+
+# Valid: keep inline tables on a single line
+serde = { version = "1.0", features = ["derive"] }
+
+# Or use a standard sub-table header
+[dependencies.serde]
+version = "1.0"
+features = ["derive"]`;
+
+const duplicateTablePitfallExample = `# Invalid: [dependencies] declared twice
+[dependencies]
+serde = "1.0"
+
+[dependencies]
+tokio = "1.40"
+
+# Valid: combine keys under one table header
+[dependencies]
+serde = "1.0"
+tokio = "1.40"`;
+
+const stringEscapingExample = `# Basic string ("...") processes escape sequences like \\n and \\\\
+windows_path = "C:\\\\Users\\\\dev\\\\project"
+
+# Literal string ('...') takes every character verbatim (ideal for regex & paths)
+regex_pattern = '^v\\d+\\.\\d+\\.\\d+$'
+raw_path = 'C:\\Users\\dev\\project'`;
+---
+
+<ToolLayout
+  title="TOML Validator & Linter — Check TOML Online"
+  description="Validate and lint TOML 1.0 files online with exact line and column error diagnostics. Check Cargo.toml, pyproject.toml, and wrangler.toml in your browser."
+  canonicalPath="/toml-validator"
+  heading="TOML Validator & Linter"
+  subtitle="Validate TOML 1.0 configuration files, pinpoint syntax errors by line and column, or convert to JSON:"
+  faqs={faqs}
+>
+  <TomlValidator client:load slot="tool" />
+
+  <h2>Validate and Lint TOML 1.0 Files Privately in Your Browser</h2>
+  <p>
+    <strong>TOML</strong> (Tom's Obvious Minimal Language) has become the configuration backbone of
+    modern developer ecosystems. Rust relies on <code>Cargo.toml</code> for crate manifests and
+    workspaces, Python standardized on <code>pyproject.toml</code> (PEP 518 and PEP 621) for
+    packaging, Ruff, and pytest, Cloudflare Workers uses <code>wrangler.toml</code> for edge
+    deployments, and static site generators like Hugo use <code>hugo.toml</code>. A stray trailing
+    comma inside an inline table, an unescaped backslash in a Windows path, or a duplicated section
+    header can halt a build or CI pipeline before your code even compiles.
+  </p>
+  <p>
+    The <strong>JSONLint TOML Validator &amp; Linter</strong> checks your configuration against the
+    strict <strong>TOML 1.0</strong> specification in real time right inside your browser. When a
+    syntax or structural violation occurs, it highlights the offending line, displays the exact line
+    and column coordinates with a caret pointer (<code>^</code>), and explains why the parser
+    stopped. Once valid, you can inspect table and key counts, canonicalize the file with one click,
+    or open a live side-by-side JSON preview to verify how nested tables and arrays resolve.
+  </p>
+
+  <h2>Core TOML 1.0 Syntax Rules</h2>
+  <p>
+    TOML was designed to map unambiguously to a hash table while remaining effortless for humans to
+    read and diff in version control. Remembering five core rules eliminates almost every syntax
+    error:
+  </p>
+  <ul>
+    <li>
+      <strong>Keys and Values</strong> — Every entry takes the form <code>key = value</code>. Bare
+      keys may only contain ASCII letters, digits, underscores, and dashes
+      (<code>A-Za-z0-9_-</code>). Keys containing dots, spaces, or slashes (such as scoped names or
+      URLs) must be quoted: <code>"content-type" = "application/json"</code>.
+    </li>
+    <li>
+      <strong>Unquoted Strings Are Invalid</strong> — Unlike YAML, TOML never guesses whether a bare
+      word is a string or a boolean. Every string value must be wrapped in double quotes
+      (<code>"basic"</code>), single quotes (<code>'literal'</code>), or triple-quoted multiline
+      delimiters (<code>"""..."""</code> / <code>'''...'''</code>).
+    </li>
+    <li>
+      <strong>No Null Value Type</strong> — TOML intentionally omits <code>null</code>. To mark an
+      optional configuration field as unset, simply omit or comment out the key with <code>#</code>.
+    </li>
+    <li>
+      <strong>Strict Key Uniqueness</strong> — Reassigning a key or reopening a previously defined
+      <code>[table]</code> header is always a parse error in TOML 1.0.
+    </li>
+    <li>
+      <strong>First-Class Dates &amp; Numbers</strong> — RFC 3339 timestamps
+      (<code>2026-01-15T10:30:00Z</code>), local dates (<code>2026-01-15</code>), local times,
+      underscored numbers (<code>1_000_000</code>), and hex/octal/binary integers are native types.
+    </li>
+  </ul>
+
+  <h2>Tables vs. Arrays of Tables</h2>
+  <p>
+    One of the most frequent points of confusion for developers new to TOML is the distinction
+    between a standard <strong>table</strong> written with single brackets (<code>[table]</code>)
+    and an <strong>array of tables</strong> written with double brackets (<code>[[table]]</code>).
+    A single-bracket header creates one object keyed by its name; repeating it is illegal. A
+    double-bracket header appends a new object to an array every time it appears, which is how{' '}
+    <code>Cargo.toml</code> defines multiple <code>[[bin]]</code> targets and{' '}
+    <code>wrangler.toml</code> declares multiple <code>[[routes]]</code> or{' '}
+    <code>[[kv_namespaces]]</code> bindings:
+  </p>
+  <pre><code>{tablesVsArrayExample}</code></pre>
+  <p>
+    Want to double-check how deeply nested tables or dotted keys flatten into objects? Click{' '}
+    <strong>Convert to JSON</strong> in the toolbar above—or use the dedicated{' '}
+    <a href="/toml-to-json">TOML to JSON Converter</a>—to inspect the exact parsed structure.
+  </p>
+
+  <h2>Common Cargo.toml, pyproject.toml &amp; wrangler.toml Pitfalls</h2>
+
+  <h3>1. Multiline Inline Tables &amp; Trailing Commas</h3>
+  <p>
+    Standard TOML 1.0 forbids line breaks and trailing commas inside curly-brace inline tables (
+    <code>{'{ ... }'}</code>). Developers coming from Rust or Python frequently split a dependency
+    specification across lines inside braces—triggering a syntax error in strict TOML 1.0 parsers.
+    Keep inline tables on a single line, or expand them into a dotted sub-table:
+  </p>
+  <pre><code>{inlineTablePitfallExample}</code></pre>
+
+  <h3>2. Accidentally Reopening a Table Header</h3>
+  <p>
+    In large <code>Cargo.toml</code> or <code>pyproject.toml</code> files, it is easy to paste a new
+    dependency block at the bottom of the file without realizing <code>[dependencies]</code> or{' '}
+    <code>[tool.ruff]</code> was already declared higher up:
+  </p>
+  <pre><code>{duplicateTablePitfallExample}</code></pre>
+
+  <h3>3. Unescaped Backslashes in Basic Strings</h3>
+  <p>
+    Double-quoted strings interpret backslash escapes like <code>\n</code>, <code>\t</code>, and{' '}
+    <code>\u0041</code>. When writing regular expressions in <code>[tool.pytest.ini_options]</code>{' '}
+    or Windows paths, switch to single-quoted literal strings so backslashes do not need double
+    escaping:
+  </p>
+  <pre><code>{stringEscapingExample}</code></pre>
+
+  <h3>4. Keys Placed After a Table Header</h3>
+  <p>
+    Any bare <code>key = value</code> pair written <em>after</em> a <code>[section]</code> header
+    belongs to that table—not to the document root. In <code>wrangler.toml</code>, moving{' '}
+    <code>compatibility_date</code> below <code>[assets]</code> silently places it inside{' '}
+    <code>assets.compatibility_date</code> instead of the top level. Always keep root-level keys at
+    the top of the file before the first <code>[table]</code> header.
+  </p>
+
+  <h2>TOML vs. YAML vs. JSON Comparison</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>TOML 1.0</th>
+        <th>YAML 1.2</th>
+        <th>JSON (RFC 8259)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Comments</strong></td>
+        <td>Yes (<code># comment</code>)</td>
+        <td>Yes (<code># comment</code>)</td>
+        <td>No (requires JSONC)</td>
+      </tr>
+      <tr>
+        <td><strong>Whitespace Sensitive</strong></td>
+        <td>No (brackets define scope)</td>
+        <td>Yes (indentation defines scope)</td>
+        <td>No (braces define scope)</td>
+      </tr>
+      <tr>
+        <td><strong>Native Dates &amp; Times</strong></td>
+        <td>Yes (RFC 3339 built in)</td>
+        <td>Parser-dependent</td>
+        <td>No (ISO 8601 strings)</td>
+      </tr>
+      <tr>
+        <td><strong>Null Value</strong></td>
+        <td>No (omit key instead)</td>
+        <td>Yes (<code>null</code> / <code>~</code>)</td>
+        <td>Yes (<code>null</code>)</td>
+      </tr>
+      <tr>
+        <td><strong>Implicit Type Traps</strong></td>
+        <td>None (strings always quoted)</td>
+        <td>High in YAML 1.1 (<code>NO</code>, <code>3.10</code>)</td>
+        <td>None</td>
+      </tr>
+      <tr>
+        <td><strong>Best Suited For</strong></td>
+        <td>App &amp; package configs (Rust, Python, Cloudflare)</td>
+        <td>Kubernetes, CI/CD, deeply nested DevOps manifests</td>
+        <td>APIs, telemetry, machine-to-machine data exchange</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Related TOML, YAML &amp; JSON Tools</h2>
+  <ul>
+    <li><a href="/toml-to-json">TOML to JSON Converter</a> — Transform TOML 1.0 files into formatted or minified JSON</li>
+    <li><a href="/json-to-toml">JSON to TOML Converter</a> — Generate clean TOML configs from JSON objects with null handling</li>
+    <li><a href="/yaml-validator">YAML Validator &amp; Formatter</a> — Lint Kubernetes, Docker Compose, and GitHub Actions YAML</li>
+    <li><a href="/">JSON Validator</a> — Validate and format JSON with full <code>@jsonlint/core</code> diagnostics</li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
+</ToolLayout>

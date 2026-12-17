@@ -1,12 +1,29 @@
 name = "jsonlint-shadow"
 main = "shadow-worker.js"
-compatibility_date = "2024-11-01"
+compatibility_date = "2026-12-16"
 
-# Route the collector at the same origin as the site so the browser beacon is a
-# plain same-origin POST (no CORS preflight). Adjust the zone if needed.
+# Disable public workers.dev and preview URLs so unauthenticated traffic cannot
+# invoke this telemetry worker off-domain.
+workers_dev = false
+preview_urls = false
+
+# Route the collector STRICTLY at jsonlint.com/api/shadow (NEVER jsonlint.com/*)
+# so page views, static assets, redirects, and 404s never invoke this Worker.
+# Same-origin keeps browser beacons a plain POST with no CORS preflight.
 routes = [
   { pattern = "jsonlint.com/api/shadow", zone_name = "jsonlint.com" }
 ]
+
+# Keep Workers Logs & Traces sampled at 1% (head_sampling_rate = 0.01) so
+# high validation volume cannot cause Workers Observability billing spikes
+# (Cloudflare bills per million logged events/spans beyond the included tier).
+[observability]
+enabled = true
+head_sampling_rate = 0.01
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.01
 
 # Analytics Engine dataset the worker writes to. Query it via the SQL API
 # (see QUERIES.md). No database to provision; free at this volume.

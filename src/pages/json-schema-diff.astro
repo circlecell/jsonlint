@@ -1,0 +1,200 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonSchemaDiff } from '@/components/tools/JsonSchemaDiff';
+
+const keywords = [
+  'json schema diff',
+  'compare json schemas',
+  'breaking api changes detector',
+  'schema compatibility checker',
+  'openapi schema diff',
+  'json schema changelog',
+  'backward compatible schema check',
+];
+
+const faqs = [
+  {
+    question: 'What makes a JSON Schema change breaking versus backward-compatible?',
+    answer:
+      'A change is breaking if payloads that passed validation under v1 can fail under v2 (or if expected response fields disappear)—such as removing a required property, adding a new required property, narrowing a type, removing an enum literal, tightening min/max/length/pattern limits, or switching additionalProperties to false. Additive optional properties, widened types, new enum values, and relaxed bounds are backward-compatible.',
+  },
+  {
+    question: 'How is JSON Schema Diff different from a standard JSON text diff?',
+    answer:
+      'A plain JSON diff highlights raw line edits like reordered keys, whitespace changes, or description tweaks without understanding validation semantics. JSON Schema Diff evaluates schema meaning—resolving local $ref pointers, comparing required arrays against properties, and classifying every contract edit as Breaking, Non-Breaking, or Metadata.',
+  },
+  {
+    question: 'Are description, title, and default edits flagged as breaking changes?',
+    answer:
+      'No. Edits to title, description, default, examples, deprecated, or $comment are separated into the Metadata / Docs category so engineering teams can review documentation updates without triggering false breaking-change alarms.',
+  },
+  {
+    question: 'Can I paste the generated diff summary directly into a GitHub pull request?',
+    answer:
+      'Yes. Click Copy Markdown Changelog in the summary banner to copy a formatted Markdown report with Breaking, Non-Breaking, and Metadata tables including exact JSONPaths and v1 to v2 values.',
+  },
+  {
+    question: 'Does this schema comparison tool send my API contracts to a server?',
+    answer:
+      'No. Both schemas are parsed, dereferenced, and diffed 100% locally in your browser. Proprietary OpenAPI models, webhook schemas, and LLM tool contracts never leave your machine.',
+  },
+];
+
+const sampleMarkdownReport = `## JSON Schema Diff Changelog
+
+**Status:** Breaking Changes Detected (4 breaking, 2 non-breaking, 1 metadata)
+
+### Breaking Changes
+
+| JSONPath | Change | v1 | v2 |
+| --- | --- | --- | --- |
+| \`$.properties.username\` | Removed required property "username" | \`required\` | \`removed\` |
+| \`$.properties.tenantId\` | Added new required property "tenantId" | \`absent\` | \`required\` |`;
+---
+
+<ToolLayout
+  title="JSON Schema Diff — Detect Breaking API Changes"
+  description="Compare two JSON Schemas side by side to detect breaking API changes vs backward-compatible additions. Includes JSONPath tracking and Markdown changelogs."
+  canonicalPath="/json-schema-diff"
+  heading="JSON Schema Diff"
+  subtitle="Compare Old (v1) and New (v2) JSON Schemas side by side to detect breaking contract changes, safe additions, and metadata edits:"
+  keywords={keywords}
+  faqs={faqs}
+>
+  <JsonSchemaDiff client:load slot="tool" />
+
+  <h2>Catch Breaking API &amp; Contract Changes Before Deployment</h2>
+  <p>
+    Diffing two raw JSON Schema files with <code>git diff</code> tells you which lines moved, but
+    it cannot tell you whether a pull request will break production clients. Reordering properties
+    creates noisy diffs, while changing a single keyword—like adding a field to{' '}
+    <code>required</code>, dropping an <code>enum</code> option, or flipping{' '}
+    <code>additionalProperties</code> to <code>false</code>—can silently reject live API traffic or
+    break LLM structured-output parsers.
+  </p>
+  <p>
+    This <strong>JSON Schema Diff</strong> tool performs semantic compatibility analysis between
+    your v1 and v2 schemas, pinpoints every difference with its exact <strong>JSONPath</strong>,
+    and categorizes each change into <strong>Breaking</strong>, <strong>Non-Breaking</strong>, or{' '}
+    <strong>Metadata</strong>.
+  </p>
+
+  <h2>How Changes Are Classified</h2>
+  <p>
+    Every keyword change is evaluated against strict backward-compatibility rules across Draft-07,
+    Draft 2020-12, and OpenAPI 3.x schemas:
+  </p>
+
+  <h3>Breaking Changes (Red Badge)</h3>
+  <ul>
+    <li>
+      <strong>Property &amp; required tightening</strong> — Removing a required or documented
+      property, introducing a new required property, or promoting an optional property to{' '}
+      <code>required</code>.
+    </li>
+    <li>
+      <strong>Type narrowing</strong> — Dropping an allowed type (for example, changing{' '}
+      <code>["string", "null"]</code> to <code>"string"</code> or <code>number</code> to{' '}
+      <code>integer</code>).
+    </li>
+    <li>
+      <strong>Enum &amp; const removals</strong> — Deleting an existing <code>enum</code> value,
+      introducing a new <code>enum</code> restriction, or modifying a <code>const</code> literal.
+    </li>
+    <li>
+      <strong>Stricter bounds &amp; policies</strong> — Raising <code>minimum</code>,{' '}
+      <code>minLength</code>, or <code>minItems</code>; lowering <code>maximum</code>,{' '}
+      <code>maxLength</code>, or <code>maxItems</code>; adding or modifying <code>pattern</code>{' '}
+      or <code>format</code>; or tightening <code>additionalProperties</code> to <code>false</code>.
+    </li>
+  </ul>
+
+  <h3>Non-Breaking &amp; Metadata Changes (Green &amp; Blue Badges)</h3>
+  <ul>
+    <li>
+      <strong>Backward-compatible additions (Green)</strong> — Adding optional properties, relaxing
+      a required field to optional, widening <code>integer</code> to <code>number</code> or adding{' '}
+      <code>null</code>, appending new <code>enum</code> values, expanding numeric/length bounds,
+      or relaxing <code>additionalProperties</code>.
+    </li>
+    <li>
+      <strong>Metadata &amp; documentation edits (Blue)</strong> — Changes to <code>title</code>,{' '}
+      <code>description</code>, <code>default</code>, <code>examples</code>, <code>deprecated</code>,
+      or <code>$comment</code> are tracked clearly without inflating your breaking-change count.
+    </li>
+  </ul>
+
+  <h2>Exporting PR-Ready Markdown Changelogs</h2>
+  <p>
+    Click <strong>Copy Markdown Changelog</strong> to generate a structured review summary ready to
+    paste into GitHub PR descriptions, API release notes, or RFC documents:
+  </p>
+  <pre><code>{sampleMarkdownReport}</code></pre>
+  <p>
+    Pair schema diffing with automated validation in your deployment pipeline by reading{' '}
+    <a href="/validating-json-schema-openapi-ci-cd">Validating JSON Schema &amp; OpenAPI in CI/CD</a>.
+    You can also compile updated contracts directly to code with{' '}
+    <a href="/json-schema-to-typescript">JSON Schema to TypeScript</a> or inspect raw JSON payload
+    differences with <a href="/json-diff">JSON Diff</a>.
+  </p>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>What makes a JSON Schema change breaking versus backward-compatible?</h3>
+  <p>
+    A change is breaking if payloads that passed validation under v1 can fail under v2 (or if
+    expected response fields disappear)—such as removing a required property, adding a new required
+    property, narrowing a type, removing an enum literal, tightening <code>min</code>/<code>max</code>/<code>length</code>/<code>pattern</code>{' '}
+    limits, or switching <code>additionalProperties</code> to <code>false</code>. Additive optional
+    properties, widened types, new enum values, and relaxed bounds are backward-compatible.
+  </p>
+
+  <h3>How is JSON Schema Diff different from a standard JSON text diff?</h3>
+  <p>
+    A plain JSON diff highlights raw line edits like reordered keys, whitespace changes, or
+    description tweaks without understanding validation semantics. JSON Schema Diff evaluates
+    schema meaning—resolving local <code>$ref</code> pointers, comparing <code>required</code>{' '}
+    arrays against properties, and classifying every contract edit as Breaking, Non-Breaking, or
+    Metadata.
+  </p>
+
+  <h3>Are description, title, and default edits flagged as breaking changes?</h3>
+  <p>
+    No. Edits to <code>title</code>, <code>description</code>, <code>default</code>,{' '}
+    <code>examples</code>, <code>deprecated</code>, or <code>$comment</code> are separated into
+    the Metadata / Docs category so engineering teams can review documentation updates without
+    triggering false breaking-change alarms.
+  </p>
+
+  <h3>Can I paste the generated diff summary directly into a GitHub pull request?</h3>
+  <p>
+    Yes. Click <strong>Copy Markdown Changelog</strong> in the summary banner to copy a formatted
+    Markdown report with Breaking, Non-Breaking, and Metadata tables including exact JSONPaths and
+    v1 to v2 values.
+  </p>
+
+  <h3>Does this schema comparison tool send my API contracts to a server?</h3>
+  <p>
+    No. Both schemas are parsed, dereferenced, and diffed 100% locally in your browser. Proprietary
+    OpenAPI models, webhook schemas, and LLM tool contracts never leave your machine.
+  </p>
+
+  <h2>Related Schema &amp; Comparison Tools</h2>
+  <ul>
+    <li>
+      <a href="/json-schema-to-typescript">JSON Schema to TypeScript</a> — Compile Draft-07, Draft
+      2020-12, and OpenAPI schemas into TypeScript interfaces
+    </li>
+    <li>
+      <a href="/json-schema">JSON Schema Validator</a> — Validate live JSON payloads against your
+      v1 or v2 JSON Schema
+    </li>
+    <li>
+      <a href="/json-diff">JSON Diff</a> — Compare two raw JSON documents side by side
+    </li>
+    <li>
+      <a href="/validating-json-schema-openapi-ci-cd">Validating JSON Schema &amp; OpenAPI in CI/CD</a>{' '}
+      — Automate contract validation and breaking-change gates in GitHub Actions
+    </li>
+  </ul>
+</ToolLayout>

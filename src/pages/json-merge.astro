@@ -1,0 +1,222 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonMergeTool } from '@/components/tools/JsonMergeTool';
+
+const faqs = [
+  {
+    question: 'What is the difference between Deep Merge, RFC 7396 Merge Patch, and Shallow Merge?',
+    answer:
+      'Deep Merge recursively combines nested JSON objects and lets you choose how arrays merge (replace, concatenate, deduplicate, or merge by index). RFC 7396 JSON Merge Patch also recurses into objects, treats any null property value as an instruction to delete that key from the target, and always replaces arrays wholesale. Shallow Merge only merges top-level keys, replacing nested objects completely just like JavaScript Object.assign.',
+  },
+  {
+    question: 'How does RFC 7396 JSON Merge Patch delete keys?',
+    answer:
+      'In RFC 7396, setting a key to null in the patch document removes that key from the target object if it exists. If you need to store an explicit null value rather than deleting the key, use Deep Merge mode or RFC 6902 JSON Patch instead.',
+  },
+  {
+    question: 'Which array merge strategy should I use for configuration files?',
+    answer:
+      'Use Replace when an environment override should completely replace a list such as allowed hosts. Use Concatenate & Deduplicate for additive lists like CORS origins, plugins, or keywords where duplicates should be avoided. Use Merge by Index when two ordered arrays represent matching items whose fields should be patched in place.',
+  },
+  {
+    question: 'Can I merge three JSON files in layered priority order?',
+    answer:
+      'Yes. Click "+ Add 3rd JSON" to combine three documents from left to right (Doc 1 -> Doc 2 -> Doc 3). This mirrors real-world base, staging, and production configuration layering where the rightmost document has the highest precedence.',
+  },
+  {
+    question: 'Is my JSON configuration sent to any server?',
+    answer:
+      'No. All JSON parsing, recursive merging, and change tracking run 100% locally in your browser with zero network requests.',
+  },
+];
+
+const deepMergeExample = `// Base JSON (Doc 1)
+{
+  "database": { "host": "localhost", "pool": { "min": 2, "max": 10 } },
+  "origins": ["http://localhost:3000"]
+}
+
+// Override JSON (Doc 2)
+{
+  "database": { "host": "prod-db.internal", "pool": { "max": 40 } },
+  "origins": ["https://app.example.com"]
+}
+
+// Deep Merge Result (Concatenate & Deduplicate)
+{
+  "database": { "host": "prod-db.internal", "pool": { "min": 2, "max": 40 } },
+  "origins": ["http://localhost:3000", "https://app.example.com"]
+}`;
+
+const rfc7396Example = `// Target
+{ "version": 2, "legacyAuth": true, "author": { "given": "Ada", "family": "Lovelace" } }
+
+// RFC 7396 Patch
+{ "version": 3, "legacyAuth": null, "author": { "family": null, "handle": "@ada" } }
+
+// Result
+{ "version": 3, "author": { "given": "Ada", "handle": "@ada" } }`;
+---
+
+<ToolLayout
+  title="JSON Merge Tool — Deep Merge & RFC 7396 Online"
+  description="Merge two or three JSON objects online using Deep Merge, RFC 7396 JSON Merge Patch, or Shallow Merge. Customize array merge strategies privately in-browser."
+  canonicalPath="/json-merge"
+  heading="JSON Merge Tool"
+  subtitle="Combine two or three JSON documents with Deep Merge, RFC 7396 Merge Patch, or Shallow Merge:"
+  keywords={[
+    'json merge',
+    'merge json online',
+    'deep merge json',
+    'rfc 7396 json merge patch',
+    'combine json files',
+    'merge two json objects',
+  ]}
+  faqs={faqs}
+>
+  <JsonMergeTool client:load slot="tool" />
+
+  <h2>Merge Two or Three JSON Documents Online</h2>
+  <p>
+    Combining layered JSON files—such as a base application config with environment-specific
+    production overrides, a shared <code>package.json</code> template with workspace overrides, or
+    an API resource with an HTTP <code>PATCH</code> payload—is a daily task for backend and
+    platform engineers. Doing it by hand invites subtle mistakes when nested objects get wiped out
+    or array entries duplicate silently.
+  </p>
+  <p>
+    This free online <strong>JSON Merge Tool</strong> merges two or three JSON documents directly in
+    your browser, reports exact counts of keys added, overwritten, and deleted, and lets you switch
+    instantly between <strong>Deep Merge</strong>, <strong>RFC 7396 JSON Merge Patch</strong>, and{' '}
+    <strong>Shallow Merge</strong>.
+  </p>
+
+  <h2>Choosing the Right JSON Merge Strategy</h2>
+  <p>
+    Different APIs and configuration loaders define &ldquo;merge&rdquo; differently. Picking the
+    wrong strategy can accidentally erase sibling keys or leave deprecated settings behind.
+  </p>
+
+  <h3>Deep Merge (Recursive Object Merge)</h3>
+  <p>
+    Deep Merge walks nested JSON objects recursively so updating a single leaf like{' '}
+    <code>database.pool.max</code> preserves sibling settings such as <code>database.pool.min</code>{' '}
+    and <code>database.port</code>. Unlike RFC 7396, explicit <code>null</code> values in the
+    override document are preserved as literal <code>null</code> rather than deleting the key.
+  </p>
+  <pre><code>{deepMergeExample}</code></pre>
+
+  <h3>RFC 7396 JSON Merge Patch</h3>
+  <p>
+    Defined in IETF <strong>RFC 7396</strong> (<code>application/merge-patch+json</code>), Merge
+    Patch is the lightweight alternative to <a href="/json-patch-builder">RFC 6902 JSON Patch</a>.
+    It recursively merges nested objects, replaces arrays wholesale, and interprets any{' '}
+    <code>null</code> member in the patch as a deletion command:
+  </p>
+  <pre><code>{rfc7396Example}</code></pre>
+
+  <h3>Shallow Merge (Object.assign)</h3>
+  <p>
+    Shallow Merge copies only top-level properties from later documents onto the base object. If
+    both documents contain a <code>database</code> object, the override&apos;s entire{' '}
+    <code>database</code> object replaces the base one—matching JavaScript&apos;s{' '}
+    <code>{'{ ...base, ...override }'}</code> spread operator and <code>Object.assign()</code>.
+  </p>
+
+  <h2>Handling Arrays During Deep Merge</h2>
+  <p>
+    Merging plain objects is unambiguous, but JSON arrays require an explicit policy. In Deep Merge
+    mode, choose from four array strategies:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Array Strategy</th>
+        <th>Behavior</th>
+        <th>Best For</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Replace</strong></td>
+        <td>Override array replaces base array completely.</td>
+        <td>Strict allowlists, roles, or route lists.</td>
+      </tr>
+      <tr>
+        <td><strong>Concatenate</strong></td>
+        <td>Appends all override elements after base elements.</td>
+        <td>Event logs, middleware chains, or ordered steps.</td>
+      </tr>
+      <tr>
+        <td><strong>Concatenate &amp; Deduplicate</strong></td>
+        <td>Appends only items not deeply equal to an existing item.</td>
+        <td>CORS origins, tags, package keywords, or plugins.</td>
+      </tr>
+      <tr>
+        <td><strong>Merge by Index</strong></td>
+        <td>Recursively deep-merges element <code>i</code> of both arrays.</td>
+        <td>Fixed-slot endpoint configs or positional tuples.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>What is the difference between Deep Merge, RFC 7396 Merge Patch, and Shallow Merge?</h3>
+  <p>
+    Deep Merge recursively combines nested JSON objects and lets you choose how arrays merge
+    (replace, concatenate, deduplicate, or merge by index). RFC 7396 JSON Merge Patch also recurses
+    into objects, treats any <code>null</code> property value as an instruction to delete that key
+    from the target, and always replaces arrays wholesale. Shallow Merge only merges top-level keys,
+    replacing nested objects completely just like JavaScript <code>Object.assign</code>.
+  </p>
+
+  <h3>How does RFC 7396 JSON Merge Patch delete keys?</h3>
+  <p>
+    In RFC 7396, setting a key to <code>null</code> in the patch document removes that key from the
+    target object if it exists. If you need to store an explicit <code>null</code> value rather than
+    deleting the key, use Deep Merge mode or <a href="/json-patch-builder">RFC 6902 JSON Patch</a>{' '}
+    instead.
+  </p>
+
+  <h3>Which array merge strategy should I use for configuration files?</h3>
+  <p>
+    Use <strong>Replace</strong> when an environment override should completely replace a list such
+    as allowed hosts. Use <strong>Concatenate &amp; Deduplicate</strong> for additive lists like
+    CORS origins, plugins, or keywords where duplicates should be avoided. Use{' '}
+    <strong>Merge by Index</strong> when two ordered arrays represent matching items whose fields
+    should be patched in place.
+  </p>
+
+  <h3>Can I merge three JSON files in layered priority order?</h3>
+  <p>
+    Yes. Click <strong>+ Add 3rd JSON</strong> to combine three documents from left to right
+    (Doc 1 &rarr; Doc 2 &rarr; Doc 3). This mirrors real-world base, staging, and production
+    configuration layering where the rightmost document has the highest precedence.
+  </p>
+
+  <h3>Is my JSON configuration sent to any server?</h3>
+  <p>
+    No. All JSON parsing, recursive merging, and change tracking run 100% locally in your browser
+    with zero network requests.
+  </p>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li>
+      <a href="/json-patch-builder">JSON Patch Builder &amp; Tester (RFC 6902)</a> — Generate and
+      apply atomic operation-based JSON patches
+    </li>
+    <li>
+      <a href="/json-diff">JSON Compare &amp; Diff</a> — Visually inspect differences between two
+      JSON documents side by side
+    </li>
+    <li>
+      <a href="/json-flatten">JSON Flattener</a> — Flatten nested JSON objects into dot-notation
+      key/value pairs
+    </li>
+    <li>
+      <a href="/">JSON Validator</a> — Validate and pretty-print your merged JSON payload
+    </li>
+  </ul>
+</ToolLayout>

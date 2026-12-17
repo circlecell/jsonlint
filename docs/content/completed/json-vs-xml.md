@@ -1,5 +1,5 @@
 ---
-title: "JSON vs XML: Key Differences, Examples, and When to Use Each"
+title: "JSON vs XML: Key Differences & When to Use Each"
 description: "Compare JSON vs XML syntax, schemas, namespaces, performance, mixed content, and API support to choose the right data format."
 category: comparisons
 priority: 20

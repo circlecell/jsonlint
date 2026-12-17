@@ -1,0 +1,229 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JqPlaygroundTool } from '@/components/tools/JqPlaygroundTool';
+
+const faqs = [
+  {
+    question: 'Does this online jq playground run locally in my browser?',
+    answer:
+      'Yes. The jq parser and evaluator are written in pure client-side TypeScript and execute directly in your browser tab with zero backend API calls. Your JSON payloads and filter expressions never leave your machine.',
+  },
+  {
+    question: 'What do the -r (raw output) and -c (compact) flags do in jq?',
+    answer:
+      'The -r (--raw-output) flag writes top-level string results directly without surrounding JSON quotes—useful when generating lists of URLs, emails, or shell arguments. The -c (--compact-output) flag prints each JSON result on a single minified line instead of multi-line pretty-printed blocks, ideal for JSONL/NDJSON streams.',
+  },
+  {
+    question: 'What is the difference between .users[] and [.users[] | .email]?',
+    answer:
+      'The iterator .users[] unpacks an array into a stream of individual JSON values—one output per element. Wrapping a piped filter in square brackets like [.users[] | .email] collects all streamed results back into a single valid JSON array.',
+  },
+  {
+    question: 'How does the // alternative operator work in jq?',
+    answer:
+      'In jq, a // b evaluates to a whenever a produces a truthy value (anything other than false or null), and falls back to b when a is null, false, or empty. For example, .nickname // .name // "Anonymous" provides clean default fallbacks for missing fields.',
+  },
+  {
+    question: 'When should I use jq instead of JSONPath?',
+    answer:
+      'Use JSONPath when you only need to locate and extract existing nodes from a JSON tree. Use jq when you need to reshape objects, compute derived fields, group and aggregate arrays, delete keys with del(), or chain multi-stage transformations with pipes.',
+  },
+];
+
+const pipeExample = `# Filter active admins and build a compact summary object
+.users[]
+| select(.active and .role == "admin")
+| {
+    id,
+    name,
+    domain: (.email | split("@")[1])
+  }`;
+
+const groupExample = `# Group records by role, count each bucket, and collect member names
+.users
+| group_by(.role)
+| map({
+    role: .[0].role,
+    count: length,
+    members: map(.name)
+  })`;
+---
+
+<ToolLayout
+  title="jq Playground — Online jq Query Tester & Filter Tool"
+  description="Test and run jq filters, pipes, select, map, group_by, and object reshaping live in your browser. Supports -r raw output, -c compact mode, and zero uploads."
+  canonicalPath="/jq-playground"
+  heading="jq Playground Online"
+  subtitle="Query, filter, and transform JSON live with jq expressions, pipes, and built-in functions:"
+  keywords={[
+    'jq playground',
+    'jq online',
+    'jq play',
+    'jq tester',
+    'jq filter online',
+    'test jq expression online',
+  ]}
+  faqs={faqs}
+>
+  <JqPlaygroundTool client:load slot="tool" />
+
+  <h2>Interactive Online jq Filter &amp; Query Playground</h2>
+  <p>
+    <code>jq</code> is the standard command-line processor for slicing, filtering, mapping, and
+    reshaping structured JSON data. Instead of running trial-and-error shell commands against a
+    temporary file every time you craft a complex pipeline, this <strong>jq Playground</strong>{' '}
+    evaluates your filter live on every keystroke—complete with instant syntax diagnostics,{' '}
+    <code>-r</code> raw string output, <code>-c</code> compact JSONL output, and <code>-S</code>{' '}
+    alphabetical key sorting.
+  </p>
+  <p>
+    Click any of the interactive recipe pills above—such as <strong>Filter active users</strong>,{' '}
+    <strong>Group by role</strong>, <strong>Reshape objects</strong>, or{' '}
+    <strong>Flatten nested tags</strong>—to inspect idiomatic jq pipelines immediately, then paste
+    your own API payload or drag-and-drop a <code>.json</code> file into the editor.
+  </p>
+
+  <h2>Essential jq Patterns for Everyday API Debugging</h2>
+  <p>
+    Every jq expression is a filter that takes JSON input and emits zero, one, or many JSON outputs.
+    Chaining small filters with the pipe operator (<code>|</code>) lets you express multi-step data
+    transformations without writing imperative loops.
+  </p>
+
+  <h3>Filtering &amp; Reshaping Arrays with Pipes</h3>
+  <p>
+    Combine the array iterator (<code>.[]</code>), <code>select()</code>, and object construction
+    shorthand (<code>{'{id, name}'}</code>) to filter records and project only the keys you need:
+  </p>
+  <pre><code>{pipeExample}</code></pre>
+  <p>
+    Remember that in jq, only <code>false</code> and <code>null</code> are falsy—<code>0</code>,{' '}
+    <code>""</code>, and empty arrays evaluate as truthy. Use the optional operator (<code>?</code>)
+    such as <code>.meta?.version</code> or the alternative operator (<code>//</code>) like{' '}
+    <code>.meta.version // "unknown"</code> to handle sparse API records safely.
+  </p>
+
+  <h3>Grouping, Sorting &amp; Aggregating Records</h3>
+  <p>
+    Built-in functions like <code>group_by()</code>, <code>sort_by()</code>, <code>unique_by()</code>,{' '}
+    <code>flatten</code>, and <code>add</code> turn raw API arrays into analytics-ready summaries in
+    one expression:
+  </p>
+  <pre><code>{groupExample}</code></pre>
+
+  <h2>Supported jq Operators &amp; Built-in Functions</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Category</th>
+        <th>Supported Syntax &amp; Builtins</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Access &amp; Iteration</strong></td>
+        <td>
+          <code>.</code>, <code>.foo.bar</code>, <code>.foo?</code>, <code>.[0]</code>,{' '}
+          <code>.[-1]</code>, <code>.[1:3]</code>, <code>.[]</code>, <code>..</code>
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Constructors</strong></td>
+        <td>
+          <code>[expr]</code>, <code>{'{a: .x, b: .y}'}</code>, shorthand <code>{'{id, name}'}</code>,
+          computed keys <code>{'{(.k): .v}'}</code>
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Array &amp; Object</strong></td>
+        <td>
+          <code>select</code>, <code>map</code>, <code>keys</code>, <code>keys_unsorted</code>,{' '}
+          <code>values</code>, <code>length</code>, <code>type</code>, <code>has</code>,{' '}
+          <code>del</code>, <code>sort</code>, <code>sort_by</code>, <code>reverse</code>,{' '}
+          <code>unique</code>, <code>unique_by</code>, <code>group_by</code>, <code>flatten</code>,{' '}
+          <code>add</code>, <code>min</code>, <code>max</code>, <code>min_by</code>,{' '}
+          <code>max_by</code>, <code>first</code>, <code>last</code>, <code>to_entries</code>,{' '}
+          <code>from_entries</code>, <code>with_entries</code>
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Strings &amp; Paths</strong></td>
+        <td>
+          <code>contains</code>, <code>startswith</code>, <code>endswith</code>, <code>split</code>,{' '}
+          <code>join</code>, <code>ascii_downcase</code>, <code>ascii_upcase</code>,{' '}
+          <code>tostring</code>, <code>tonumber</code>, <code>paths</code>, <code>leaf_paths</code>
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Control &amp; Math</strong></td>
+        <td>
+          <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>,{' '}
+          <code>&gt;=</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>//</code>,{' '}
+          <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>,{' '}
+          <code>if ... then ... else ... end</code>, <code>empty</code>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>Does this online jq playground run locally in my browser?</h3>
+  <p>
+    Yes. The jq parser and evaluator are written in pure client-side TypeScript and execute directly
+    in your browser tab with zero backend API calls. Your JSON payloads and filter expressions never
+    leave your machine.
+  </p>
+
+  <h3>What do the -r (raw output) and -c (compact) flags do in jq?</h3>
+  <p>
+    The <code>-r</code> (<code>--raw-output</code>) flag writes top-level string results directly
+    without surrounding JSON quotes—useful when generating lists of URLs, emails, or shell
+    arguments. The <code>-c</code> (<code>--compact-output</code>) flag prints each JSON result on a
+    single minified line instead of multi-line pretty-printed blocks, ideal for JSONL/NDJSON
+    streams.
+  </p>
+
+  <h3>What is the difference between .users[] and [.users[] | .email]?</h3>
+  <p>
+    The iterator <code>.users[]</code> unpacks an array into a stream of individual JSON values—one
+    output per element. Wrapping a piped filter in square brackets like{' '}
+    <code>[.users[] | .email]</code> collects all streamed results back into a single valid JSON
+    array.
+  </p>
+
+  <h3>How does the // alternative operator work in jq?</h3>
+  <p>
+    In jq, <code>a // b</code> evaluates to <code>a</code> whenever <code>a</code> produces a truthy
+    value (anything other than <code>false</code> or <code>null</code>), and falls back to{' '}
+    <code>b</code> when <code>a</code> is <code>null</code>, <code>false</code>, or empty. For
+    example, <code>.nickname // .name // "Anonymous"</code> provides clean default fallbacks for
+    missing fields.
+  </p>
+
+  <h3>When should I use jq instead of JSONPath?</h3>
+  <p>
+    Use <a href="/json-path">JSONPath</a> when you only need to locate and extract existing nodes
+    from a JSON tree. Use jq when you need to reshape objects, compute derived fields, group and
+    aggregate arrays, delete keys with <code>del()</code>, or chain multi-stage transformations with
+    pipes.
+  </p>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li>
+      <a href="/json-path">JSONPath Query Tool</a> — Query JSON documents with standard{' '}
+      <code>$..</code> JSONPath syntax
+    </li>
+    <li>
+      <a href="/json-search">JSON Search</a> — Search deeply nested JSON keys and values instantly
+    </li>
+    <li>
+      <a href="/jsonl-validator">JSONL / NDJSON Validator</a> — Validate newline-delimited JSON
+      streams produced by <code>jq -c</code>
+    </li>
+    <li>
+      <a href="/">JSON Validator &amp; Formatter</a> — Validate, format, and fix JSON payloads
+    </li>
+  </ul>
+</ToolLayout>

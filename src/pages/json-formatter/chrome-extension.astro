@@ -1,0 +1,290 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolNav from '@/components/ToolNav.astro';
+import Container from '@/components/Container.astro';
+import { SITE_URL } from '@/lib/seo';
+
+const features = [
+  { emoji: '🌟', text: 'Intuitive Visualization' },
+  { emoji: '🖼️', text: 'Image Previews' },
+  { emoji: '🔍', text: 'Collapsible trees / indent guides' },
+  { emoji: '🔗', text: 'Clickable URLs' },
+  { emoji: '⏳', text: 'Human-Readable Timestamps' },
+  { emoji: '🔄', text: 'Toggle between raw/formatted' },
+  { emoji: '📤', text: 'Export to JSONLint' },
+  { emoji: '🛡️', text: 'Safe and Respectful' },
+];
+
+const screenshots = [1, 2, 3, 4];
+const chromeStoreUrl =
+  'https://chrome.google.com/webstore/detail/json-formatter/ondecobpcidaehknoegeapmclapnkgcl';
+const pageUrl = `${SITE_URL}/json-formatter/chrome-extension`;
+const pageDescription =
+  'Install the JSON Formatter Chrome extension for color-coded JSON formatting, collapsible trees, image previews, clickable URLs, and one-click JSONLint export.';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'SoftwareApplication',
+      name: 'JSON Formatter for Chrome',
+      description: pageDescription,
+      url: pageUrl,
+      downloadUrl: chromeStoreUrl,
+      operatingSystem: 'Chrome',
+      applicationCategory: 'BrowserApplication',
+      isAccessibleForFree: true,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+        availability: 'https://schema.org/InStock',
+        url: chromeStoreUrl,
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'JSONLint',
+        url: SITE_URL,
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'JSONLint',
+          item: `${SITE_URL}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'JSON Formatter',
+          item: `${SITE_URL}/json-formatter`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: 'Chrome Extension',
+          item: pageUrl,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="JSON Formatter for Chrome — Browser Extension"
+  description={pageDescription}
+  canonicalPath="/json-formatter/chrome-extension"
+  jsonLd={structuredData}
+>
+  <ToolNav />
+
+  <Container class="py-4">
+    <nav class="text-xs mb-6" style="color: var(--text-muted);" aria-label="Breadcrumb">
+      <a href="/json-formatter" class="hover:underline">
+        JSON Formatter
+      </a>{' '}
+      / Chrome extension
+    </nav>
+
+    <div class="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8 text-center">
+      <!-- Logos -->
+      <div class="flex items-center justify-center gap-6 mb-10">
+        <div
+          class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl flex items-center justify-center"
+          style="background: var(--bg-secondary); border: 1px solid var(--border-primary);"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="w-12 h-12 sm:w-14 sm:h-14 text-accent-green"
+            aria-hidden="true"
+          >
+            <path d="M18.571 20C19.833 20 20.857 18.977 20.857 17.714V13.143L22 12L20.857 10.857V6.286C20.857 5.023 19.834 4 18.571 4" />
+            <path d="M5.429 4C4.166 4 3.143 5.023 3.143 6.286V10.857L2 12L3.143 13.143V17.714C3.143 18.977 4.166 20 5.429 20" />
+            <circle cx="7.5" cy="12" r="0.5" fill="currentColor" />
+            <circle cx="12" cy="12" r="0.5" fill="currentColor" />
+            <circle cx="16.5" cy="12" r="0.5" fill="currentColor" />
+          </svg>
+        </div>
+        <span
+          class="text-3xl sm:text-4xl font-light"
+          style="color: var(--text-muted);"
+        >
+          +
+        </span>
+        <img
+          src="/images/chrome.svg"
+          height="100"
+          width="100"
+          alt="Chrome Logo"
+          class="w-20 h-20 sm:w-24 sm:h-24"
+        />
+      </div>
+
+      <h1
+        class="text-4xl sm:text-5xl font-bold mb-6"
+        style="color: var(--text-primary);"
+      >
+        JSON Formatter for Chrome
+      </h1>
+
+      <p
+        class="text-xl mb-6"
+        style="color: var(--text-secondary);"
+      >
+        Turn tedious JSON data into a visually intuitive, interactive
+        experience.
+      </p>
+
+      <p class="text-sm mb-10" style="color: var(--text-muted);">
+        Prefer to format JSON right here in your browser? Use the{' '}
+        <a href="/json-formatter" class="text-[var(--accent-blue)] hover:underline">
+          online JSON Formatter
+        </a>{' '}
+        — no install required.
+      </p>
+
+      <a
+        href={chromeStoreUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary text-lg px-8 py-4"
+      >
+        Install (free!)
+      </a>
+
+      <!-- Features grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 mt-16 text-left">
+        {features.map((feature) => (
+          <div
+            class="flex items-center gap-2 p-3 rounded-lg"
+            style="background: var(--bg-secondary);"
+          >
+            <span class="text-xl">{feature.emoji}</span>
+            <span
+              class="text-sm"
+              style="color: var(--text-primary);"
+            >
+              {feature.text}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <!-- Screenshots carousel -->
+      <div
+        class="mt-12 p-8 rounded-lg"
+        style="background: var(--bg-secondary);"
+      >
+        <div class="flex gap-4 overflow-x-auto pb-4">
+          {screenshots.map((num) => (
+            <img
+              src={`/images/formatter/${num}.png`}
+              alt={`JSON Formatter Screenshot ${num}`}
+              class="rounded-lg w-full max-w-md shrink-0"
+            />
+          ))}
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div
+        class="prose-custom text-left max-w-2xl mx-auto mt-12"
+        style="color: var(--text-secondary);"
+      >
+        <p>
+          When you encounter raw JSON data, it&apos;s often just an
+          overwhelming wall of text. Navigating this maze can be tedious and
+          error-prone. But with the enhanced JSON Formatter, you can now
+          visualize, understand, and interact with JSON in ways you never
+          imagined.
+        </p>
+
+        <h2 style="color: var(--text-primary);">
+          Why Choose JSON Formatter?
+        </h2>
+
+        <p>
+          🌟 <strong>Intuitive Visualization</strong>: Not only does our
+          extension decode raw JSON to present it in a beautifully structured
+          format, but it also detects colors and shows a small color swatch.
+          With clear indentations, color-coded elements, and organized blocks,
+          you can discern different components at a glance.
+        </p>
+
+        <p>
+          🖼️ <strong>Image Previews</strong>: Whenever images are detected
+          within your JSON data, JSON Formatter will provide a handy preview,
+          making your data more interactive and easier to understand.
+        </p>
+
+        <p>
+          🔍 <strong>Effortless Navigation</strong>: Dive deep into nested
+          structures with our collapsible trees and indent guides. And with
+          the added feature of human-readable timestamps, understanding your
+          data&apos;s timeline becomes a breeze.
+        </p>
+
+        <p>
+          🔗 <strong>Clickable URLs</strong>: Found a link within your JSON?
+          It&apos;s now instantly clickable! No more copy-pasting. This
+          streamlines your workflow and saves you time.
+        </p>
+
+        <p>
+          ⏳ <strong>Human-Readable Timestamps</strong>: No more puzzling over
+          cryptic timestamps. Our extension now converts them into a format
+          that&apos;s easy to understand.
+        </p>
+
+        <p>
+          🔄 <strong>Toggle with Ease</strong>: Whether you need the original
+          data or the formatted version, effortlessly switch between raw and
+          parsed views with a simple click.
+        </p>
+
+        <p>
+          📤 <strong>Export to jsonlint.com</strong>: Want to edit your JSON?
+          Easily export it to jsonlint.com and make your modifications there.
+        </p>
+
+        <p>
+          🛡️ <strong>Safe and Respectful</strong>: We prioritize your privacy.
+          Our extension operates client-side, ensuring your data never leaves
+          your browser. No tracking, no data collection, just pure JSON magic.
+        </p>
+
+        <h2 style="color: var(--text-primary);">
+          Speed Up Your Development Workflow
+        </h2>
+
+        <p>
+          For developers, every second counts. Why squint at unformatted JSON
+          when you can view, interact, and even edit it seamlessly? With JSON
+          Formatter, you&apos;re not just reading data; you&apos;re
+          experiencing it. Whether you&apos;re debugging, analyzing, or just
+          curious, our tool is designed to speed up your workflow.
+        </p>
+
+        <p>Install JSON Formatter today and transform chaos into clarity!</p>
+      </div>
+
+      <a
+        href={chromeStoreUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary text-lg px-8 py-4 mt-12 inline-flex"
+      >
+        Install (free!)
+      </a>
+    </div>
+  </Container>
+</BaseLayout>

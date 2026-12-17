@@ -1,0 +1,247 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonPatchBuilder } from '@/components/tools/JsonPatchBuilder';
+
+const faqs = [
+  {
+    question: 'What is RFC 6902 JSON Patch and how does it differ from JSON Merge Patch (RFC 7396)?',
+    answer:
+      'RFC 6902 JSON Patch represents changes as an ordered array of explicit operations (add, remove, replace, move, copy, test) using RFC 6901 JSON Pointers. Unlike RFC 7396 JSON Merge Patch—which sends a partial JSON object and cannot distinguish between setting a field to null and deleting it, nor modify individual array items—RFC 6902 supports exact array indexing, null values, and atomic test guards.',
+  },
+  {
+    question: 'What happens if a test operation or path fails halfway through a JSON Patch?',
+    answer:
+      'RFC 6902 Section 5 mandates atomic execution: if any operation in the patch array fails—such as a test assertion mismatch, an out-of-bounds array index, or a missing replace target—the entire patch must be rejected without leaving the target document partially mutated. Our tester clones the source immutably and shows PASS, FAIL, and SKIPPED statuses for every step.',
+  },
+  {
+    question: 'How do you escape slashes and tildes in RFC 6901 JSON Pointers?',
+    answer:
+      'Because "/" separates path segments in a JSON Pointer, literal "/" characters inside object keys must be escaped as "~1", and literal "~" characters must be escaped as "~0". When escaping, replace "~" before "/"; when unescaping, replace "~1" before "~0" so "~01" decodes to "~1" rather than "/".',
+  },
+  {
+    question: 'Does this JSON Patch tool send my API documents to a server?',
+    answer:
+      'No. Both diff-to-patch generation and step-by-step RFC 6902 patch execution run 100% locally in your browser with zero network calls.',
+  },
+];
+
+const allOpsExample = `[
+  { "op": "test",    "path": "/version", "value": 2 },
+  { "op": "replace", "path": "/role", "value": "admin" },
+  { "op": "add",     "path": "/tags/-", "value": "zod" },
+  { "op": "remove",  "path": "/legacyFlag" },
+  { "op": "move",    "from": "/backlog/1", "path": "/backlog/0" },
+  { "op": "copy",    "from": "/backlog/0", "path": "/featured" }
+]`;
+
+const pointerEscapeExample = `// Document with special characters in object keys:
+{
+  "preferences": {
+    "theme/mode": "dark",
+    "tilde~key": true
+  }
+}
+
+// Valid RFC 6901 JSON Pointers:
+"/preferences/theme~1mode"  ->  "dark"
+"/preferences/tilde~0key"   ->  true`;
+
+const httpPatchExample = `PATCH /api/v1/users/1042 HTTP/1.1
+Host: api.example.com
+Content-Type: application/json-patch+json
+If-Match: "etag-v2"
+
+[
+  { "op": "test", "path": "/version", "value": 2 },
+  { "op": "replace", "path": "/role", "value": "admin" },
+  { "op": "replace", "path": "/version", "value": 3 }
+]`;
+---
+
+<ToolLayout
+  title="JSON Patch Builder & Tester — RFC 6902 Online"
+  description="Generate RFC 6902 JSON Patch arrays from two JSON documents or apply and test add, remove, replace, move, copy, and test operations online in your browser."
+  canonicalPath="/json-patch-builder"
+  heading="JSON Patch Builder & Tester (RFC 6902)"
+  subtitle="Generate RFC 6902 JSON Patch operations from two documents or test-apply patches step by step:"
+  faqs={faqs}
+>
+  <JsonPatchBuilder client:load slot="tool" />
+
+  <h2>Build, Verify &amp; Debug RFC 6902 JSON Patches Online</h2>
+  <p>
+    Sending an entire multi-kilobyte JSON document over HTTP just to flip a single boolean or
+    append one array item wastes bandwidth and invites lost-update race conditions.{' '}
+    <strong>RFC 6902 (JSON Patch)</strong> solves this by expressing mutations as a deterministic,
+    ordered array of atomic operations targeting exact locations inside a JSON document.
+  </p>
+  <p>
+    Use <strong>Generate Patch</strong> mode above to diff a Source JSON document against a Target
+    JSON document and automatically produce a clean, minimal RFC 6902 patch array—complete with
+    round-trip verification. Switch to <strong>Apply Patch</strong> mode to execute all six RFC
+    6902 operations in sequence against any JSON payload with a live step-by-step PASS/FAIL trace.
+  </p>
+
+  <h2>All 6 RFC 6902 JSON Patch Operations</h2>
+  <p>
+    Every JSON Patch document is a JSON array whose elements are operation objects containing an{' '}
+    <code>op</code> member and an RFC 6901 <code>path</code> pointer:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Operation</th>
+        <th>Required Members</th>
+        <th>Behavior &amp; Spec Rules</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>add</code></td>
+        <td><code>path</code>, <code>value</code></td>
+        <td>
+          Adds or replaces an object member, inserts into an array at index <code>0..length</code>,
+          or appends to the end of an array with <code>/-</code>.
+        </td>
+      </tr>
+      <tr>
+        <td><code>remove</code></td>
+        <td><code>path</code></td>
+        <td>
+          Deletes an existing object key or array element. Fails if the target path does not exist.
+        </td>
+      </tr>
+      <tr>
+        <td><code>replace</code></td>
+        <td><code>path</code>, <code>value</code></td>
+        <td>
+          Replaces an existing value at <code>path</code>. Unlike <code>add</code>, the target
+          location MUST already exist.
+        </td>
+      </tr>
+      <tr>
+        <td><code>move</code></td>
+        <td><code>from</code>, <code>path</code></td>
+        <td>
+          Removes the value at <code>from</code> and adds it at <code>path</code>. RFC 6902 §4.4
+          forbids moving a location into one of its own children.
+        </td>
+      </tr>
+      <tr>
+        <td><code>copy</code></td>
+        <td><code>from</code>, <code>path</code></td>
+        <td>
+          Deep-clones the value at <code>from</code> and inserts it at <code>path</code> without
+          modifying the original location.
+        </td>
+      </tr>
+      <tr>
+        <td><code>test</code></td>
+        <td><code>path</code>, <code>value</code></td>
+        <td>
+          Asserts deep JSON equality at <code>path</code>. If it fails, the entire patch aborts
+          atomically with zero partial writes.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <pre><code>{allOpsExample}</code></pre>
+
+  <h2>JSON Pointer (RFC 6901) Escaping Rules</h2>
+  <p>
+    RFC 6902 identifies every target using an <strong>RFC 6901 JSON Pointer</strong>—a string of{' '}
+    <code>/</code>-prefixed reference tokens (with the empty string <code>""</code> pointing to the
+    root document). Because <code>/</code> delimits path segments and <code>~</code> starts an
+    escape sequence, keys containing those characters must be escaped carefully:
+  </p>
+  <ul>
+    <li>
+      Replace every literal <code>~</code> with <code>~0</code> <strong>first</strong>.
+    </li>
+    <li>
+      Replace every literal <code>/</code> with <code>~1</code> <strong>second</strong>.
+    </li>
+    <li>
+      When decoding a pointer back into keys, reverse the order: replace <code>~1</code> with{' '}
+      <code>/</code> first, then <code>~0</code> with <code>~</code>.
+    </li>
+    <li>
+      Array indices must be non-negative base-10 integers without leading zeros (<code>0</code>,{' '}
+      <code>1</code>, <code>12</code>)—or <code>-</code> exclusively when appending with{' '}
+      <code>add</code>.
+    </li>
+  </ul>
+  <pre><code>{pointerEscapeExample}</code></pre>
+  <p>
+    Load the <strong>Profile Update</strong> preset above to see <code>theme/mode</code> and{' '}
+    <code>tilde~key</code> automatically escaped to <code>theme~1mode</code> and{' '}
+    <code>tilde~0key</code> during diff generation and resolved cleanly during patch application.
+  </p>
+
+  <h2>HTTP PATCH vs. PUT &amp; Optimistic Concurrency</h2>
+  <p>
+    In REST APIs, <code>PUT</code> replaces a resource in full: if two clients read version 2 and
+    each sends a full <code>PUT</code>, the second write silently overwrites the first client&apos;s
+    changes. An HTTP <code>PATCH</code> request using media type{' '}
+    <code>application/json-patch+json</code> transmits only the exact mutations—and pairs naturally
+    with a leading <code>test</code> operation for optimistic concurrency control:
+  </p>
+  <pre><code>{httpPatchExample}</code></pre>
+  <p>
+    If another request already bumped <code>/version</code> from <code>2</code> to <code>3</code>,
+    the <code>test</code> operation fails immediately, the server returns{' '}
+    <code>409 Conflict</code> or <code>412 Precondition Failed</code>, and none of the subsequent{' '}
+    <code>replace</code> operations take effect. Try the <strong>Failed Test Op</strong> preset
+    above to inspect atomic rollback in action.
+  </p>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>What is RFC 6902 JSON Patch and how does it differ from JSON Merge Patch (RFC 7396)?</h3>
+  <p>
+    RFC 6902 expresses mutations as an explicit array of operations (<code>add</code>,{' '}
+    <code>remove</code>, <code>replace</code>, <code>move</code>, <code>copy</code>,{' '}
+    <code>test</code>) using RFC 6901 JSON Pointers. RFC 7396 Merge Patch sends a partial object
+    that cannot safely distinguish between setting a field to <code>null</code> and removing it,
+    and replaces arrays wholesale rather than patching individual array indices.
+  </p>
+
+  <h3>What happens if a test operation or path fails halfway through a JSON Patch?</h3>
+  <p>
+    Per RFC 6902 Section 5, patch evaluation is strictly atomic: if any operation fails, the target
+    document must not be partially updated. This tool evaluates patches against an immutable clone
+    and lists every operation as PASS, FAIL (with the exact reason), or SKIPPED.
+  </p>
+
+  <h3>How do you escape slashes and tildes in RFC 6901 JSON Pointers?</h3>
+  <p>
+    Escape <code>~</code> as <code>~0</code> first, then <code>/</code> as <code>~1</code>. When
+    decoding, unescape <code>~1</code> before <code>~0</code> so a key containing literal{' '}
+    <code>~1</code> is never corrupted into a slash.
+  </p>
+
+  <h3>Does this JSON Patch tool send my API documents to a server?</h3>
+  <p>
+    No. Both diff generation and patch execution run 100% locally in your browser. Your source
+    documents and patches are never transmitted over the network.
+  </p>
+
+  <h2>Related Tools &amp; Guides</h2>
+  <ul>
+    <li>
+      <a href="/json-patch">JSON Patch Complete Guide</a> — Deep dive into RFC 6902 specification,
+      HTTP status codes, and library integrations
+    </li>
+    <li>
+      <a href="/json-diff">JSON Compare &amp; Diff</a> — Visually compare two JSON documents side by
+      side with line-level highlights
+    </li>
+    <li>
+      <a href="/json-path">JSONPath Query Tool</a> — Query and extract nested values from complex
+      JSON payloads
+    </li>
+    <li>
+      <a href="/">JSON Validator</a> — Validate and format JSON before building or testing patches
+    </li>
+  </ul>
+</ToolLayout>

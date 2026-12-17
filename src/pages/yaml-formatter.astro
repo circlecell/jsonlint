@@ -1,0 +1,202 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { YamlValidator } from '@/components/tools/YamlValidator';
+
+const faqs = [
+  {
+    question: 'Does the YAML Formatter send my Kubernetes or CI files to a server?',
+    answer:
+      'Never. Formatting, syntax validation, key sorting, and JSON preview run 100% locally in your browser using a client-side YAML 1.2 parser and serializer. Secrets, cluster manifests, and environment configs stay on your machine.',
+  },
+  {
+    question: 'What happens to inline # comments when I beautify YAML?',
+    answer:
+      'AST-based YAML formatting parses your file into structured data and re-serializes it with clean block style, consistent indentation, and optional alphabetical key sorting. Because comments are excluded from the YAML data model, inline # comments are removed during re-serialization—the tool displays a notice whenever comments are detected.',
+  },
+  {
+    question: 'Should I choose single quotes or double quotes in formatted YAML?',
+    answer:
+      'Double quotes ("...") are widely used in Kubernetes manifests and JSON-compatible configs because they support escape sequences like \\n and \\t. Single quotes (\'...\') are preferred in Ansible and shell-heavy CI files because backslashes are treated literally without extra escaping.',
+  },
+  {
+    question: 'How does the Line Width option affect long YAML strings?',
+    answer:
+      'Setting Line Width to 80, 100, or 120 characters folds long descriptive strings across multiple lines so files stay readable in split diffs and terminals. Choosing No wrap keeps every string on a single line, which is helpful for long URLs, SQL snippets, or CI shell commands.',
+  },
+  {
+    question: 'Does formatting preserve multi-document YAML files separated by ---?',
+    answer:
+      'Yes. Multi-document streams (such as a Kubernetes Deployment bundled with a Service and ConfigMap) are parsed and formatted document by document, preserving the --- separator between every manifest.',
+  },
+];
+
+const messyYamlExample = `spec: {replicas: 2, template: {spec: {containers: [{image: "nginx:1.27", name: "web", ports: [{containerPort: 80}]}]}}}
+metadata: {namespace: prod, name: frontend}
+kind: Deployment
+apiVersion: apps/v1`;
+
+const beautifiedYamlExample = `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: prod
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - image: nginx:1.27
+          name: web
+          ports:
+            - containerPort: 80`;
+
+const cliYamlExample = `# Format and sort YAML keys with yq (v4)
+yq -P 'sort_keys(..)' raw.yaml > formatted.yaml
+
+# Pretty print YAML with Prettier
+npx prettier --write --tab-width 2 deployment.yaml`;
+---
+
+<ToolLayout
+  title="YAML Formatter & Beautifier — Pretty Print YAML"
+  description="Format and beautify YAML 1.2 online with 2- or 4-space indentation, key sorting, line width wrapping, and quote style controls. 100% client-side."
+  canonicalPath="/yaml-formatter"
+  heading="YAML Formatter & Beautifier"
+  subtitle="Pretty print messy YAML with 2- or 4-space indentation, alphabetical key sorting, line width wrapping, and quote style controls:"
+  keywords={[
+    'yaml formatter',
+    'yaml beautifier',
+    'pretty print yaml',
+    'format yaml online',
+    'yaml key sorter',
+    'kubernetes yaml formatter',
+    'docker compose formatter',
+  ]}
+  faqs={faqs}
+>
+  <YamlValidator mode="format" client:load slot="tool" />
+
+  <h2>Beautify &amp; Standardize YAML 1.2 Instantly</h2>
+  <p>
+    Generated Helm outputs, copied Kubernetes manifests, and hand-edited{' '}
+    <code>docker-compose.yml</code> files frequently accumulate mixed flow syntax (
+    <code>{'{'}a: 1, b: [2, 3]{'}'}</code>), inconsistent indentation, unsorted mapping keys, and
+    awkward line wraps. Even when a file is syntactically valid, messy formatting obscures config
+    drift during pull request reviews.
+  </p>
+  <p>
+    The <strong>JSONLint YAML Formatter &amp; Beautifier</strong> converts compact flow mappings
+    and uneven indentation into clean, idiomatic block-style YAML 1.2 right in your browser. Choose{' '}
+    <strong>2-space</strong> or <strong>4-space</strong> indentation, control{' '}
+    <strong>line width</strong> wrapping, toggle <strong>double vs. single quotes</strong> for
+    ambiguous strings, sort keys alphabetically, validate syntax automatically, or inspect the
+    parsed payload as JSON side by side.
+  </p>
+
+  <h2>Before &amp; After YAML Beautification</h2>
+  <p>
+    Expanding inline flow collections into structured block indentation and sorting keys turns an
+    unreadable one-line spec into a diff-friendly manifest:
+  </p>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        Compact / Unsorted Flow YAML:
+      </p>
+      <pre><code>{messyYamlExample}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        Beautified (2 Spaces, Sorted Keys):
+      </p>
+      <pre><code>{beautifiedYamlExample}</code></pre>
+    </div>
+  </div>
+
+  <h2>Formatting Controls Explained</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Option</th>
+        <th>Recommended Default</th>
+        <th>When to Change It</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Indentation</strong></td>
+        <td>2 spaces</td>
+        <td>Switch to 4 spaces for Python/Ansible repos or wide-indent team style guides</td>
+      </tr>
+      <tr>
+        <td><strong>Line Width</strong></td>
+        <td>80 characters</td>
+        <td>Pick 100–120 for modern widescreen editors, or <em>No wrap</em> for long URLs and shell commands</td>
+      </tr>
+      <tr>
+        <td><strong>Quote Style</strong></td>
+        <td>Double quotes (<code>"</code>)</td>
+        <td>Choose single quotes (<code>'</code>) for regexes, Windows paths, or backslash-heavy strings</td>
+      </tr>
+      <tr>
+        <td><strong>Sort Keys</strong></td>
+        <td>Off (preserve order)</td>
+        <td>Enable before diffing two environments or normalizing Helm/Kustomize outputs</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Best Practices for Clean YAML Configs</h2>
+
+  <h3>Safe Quoting for YAML 1.1 &amp; 1.2 Compatibility</h3>
+  <p>
+    Although our parser validates against the strict YAML 1.2 Core Schema (plus merge keys{' '}
+    <code>&lt;&lt;</code>), our serializer quotes strings that older YAML 1.1 tools could misread
+    as booleans or numbers—such as <code>"on"</code>, <code>"no"</code>, <code>"yes"</code>, port
+    pairs, or strings containing <code>: </code>. Toggling between double and single quotes lets
+    you match your repository's linter rules (such as <code>yamllint</code> or Prettier) without
+    breaking downstream parsers.
+  </p>
+
+  <h3>Sorting Keys for Noise-Free Git Diffs</h3>
+  <p>
+    When exporting manifests from Kubernetes or converting JSON objects into YAML, key order can
+    shift unpredictably between runs. Enabling <strong>Sort Keys</strong> canonicalizes every
+    mapping level alphabetically so Git diffs highlight genuine value changes instead of rearranged
+    fields.
+  </p>
+
+  <h3>Validating Before Formatting</h3>
+  <p>
+    Because whitespace defines structure in YAML, a single tab character or misaligned list hyphen
+    makes formatting ambiguous. The editor runs continuous validation in the background—surfacing
+    exact line, column, caret snippets, and tab warnings so you can fix broken syntax before
+    beautifying. For dedicated syntax linting and troubleshooting guides, see our{' '}
+    <a href="/yaml-validator">YAML Validator</a>.
+  </p>
+
+  <h2>Automating YAML Formatting in CI</h2>
+  <p>
+    To enforce identical formatting across pull requests locally or in CI workflows, pair this
+    browser formatter with command-line tools like <code>yq</code> or Prettier:
+  </p>
+  <pre><code>{cliYamlExample}</code></pre>
+
+  <h2>Related YAML &amp; Formatting Tools</h2>
+  <ul>
+    <li><a href="/yaml-validator">YAML Validator</a> — Lint YAML 1.2 syntax with line/column diagnostics and tab detection</li>
+    <li><a href="/yaml-to-xml">YAML to XML Converter</a> — Transform YAML configs into formatted XML with custom root tags</li>
+    <li><a href="/json-to-yaml">JSON to YAML Converter</a> — Convert JSON payloads directly into readable YAML</li>
+    <li><a href="/yaml-to-json">YAML to JSON Converter</a> — Turn YAML manifests into strict JSON objects</li>
+    <li><a href="/xml-formatter">XML Formatter &amp; Beautifier</a> — Pretty print and minify XML documents</li>
+    <li><a href="/sql-formatter">SQL Formatter &amp; Beautifier</a> — Beautify and minify multi-dialect SQL queries</li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
+</ToolLayout>

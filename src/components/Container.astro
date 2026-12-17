@@ -1,0 +1,13 @@
+---
+interface Props {
+  class?: string;
+  padding?: boolean;
+}
+
+const { class: className = '', padding = true } = Astro.props;
+const paddingClass = padding ? 'px-4 sm:px-6 lg:px-8' : '';
+---
+
+<div class={`jl-container ${paddingClass} ${className}`.trim()}>
+  <slot />
+</div>

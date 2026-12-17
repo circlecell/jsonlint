@@ -1,0 +1,74 @@
+---
+import type { HeadingItem } from '@/lib/markdown';
+
+interface Props {
+  headings: HeadingItem[];
+}
+
+const { headings } = Astro.props;
+---
+
+{headings.length >= 3 && (
+  <nav class="hidden xl:block shrink-0" aria-label="On this page" data-toc>
+    <div
+      class="sticky top-20 p-4 rounded-lg border max-h-[calc(100vh-120px)] overflow-y-auto"
+      style="background: var(--bg-secondary); border-color: var(--border-primary);"
+    >
+      <h4 class="font-semibold text-sm mb-3" style="color: var(--text-primary);">
+        On this page
+      </h4>
+      <ul class="space-y-2 text-sm">
+        {headings.map((heading) => (
+          <li style={heading.level === 3 ? 'padding-left: 12px;' : undefined}>
+            <a
+              href={`#${heading.id}`}
+              data-toc-link={heading.id}
+              class="block transition-colors hover:text-[var(--text-primary)] break-words leading-snug"
+              style="color: var(--text-muted);"
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </nav>
+)}
+
+<script is:inline>
+  (function () {
+    var toc = document.querySelector('[data-toc]');
+    if (!toc) return;
+    var links = Array.from(toc.querySelectorAll('[data-toc-link]'));
+    if (!links.length) return;
+
+    function setActive(id) {
+      links.forEach(function (link) {
+        var active = link.getAttribute('data-toc-link') === id;
+        link.classList.toggle('font-medium', active);
+        link.style.color = active ? 'var(--accent-blue)' : 'var(--text-muted)';
+      });
+    }
+
+    var observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: '-80px 0px -80% 0px' }
+    );
+
+    links.forEach(function (link) {
+      var id = link.getAttribute('data-toc-link');
+      var el = id ? document.getElementById(id) : null;
+      if (el) observer.observe(el);
+      link.addEventListener('click', function (e) {
+        if (el) {
+          e.preventDefault();
+          el.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+  })();
+</script>

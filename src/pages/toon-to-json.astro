@@ -1,0 +1,197 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { ToonToJsonConverter } from '@/components/tools/ToonToJsonConverter';
+
+const keywords = [
+  'toon to json',
+  'decode toon online',
+  'toon parser',
+  'token-oriented object notation to json',
+  'toon format decoder',
+  'llm toon output to json',
+  'convert toon to json',
+];
+
+const faqs = [
+  {
+    question: 'How does the TOON to JSON converter decode tabular arrays?',
+    answer:
+      'When the parser encounters a tabular header such as users[3]{id,name,role}:, it extracts the column names and declared delimiter, reads the indented rows below it, splits each row while respecting quoted strings and escapes, and reconstructs typed JSON objects with numbers, booleans, nulls, and strings preserved.',
+  },
+  {
+    question: 'What does the Strict array lengths option check?',
+    answer:
+      'TOON array headers include an explicit element count such as items[5] to help LLMs avoid truncating rows. With Strict array lengths enabled, the decoder verifies that the actual number of rows or items matches the header count and flags mismatches with the exact line number.',
+  },
+  {
+    question: 'Can I decode TOON payloads that use tab or pipe delimiters?',
+    answer:
+      'Yes. Array headers that embed an explicit delimiter marker such as rows[4|] or rows[4\\t] are auto-detected immediately. You can also choose Comma, Tab, or Pipe in the toolbar to set the fallback delimiter for headers without an explicit marker.',
+  },
+  {
+    question: 'Why do numbers, booleans, and quoted strings round-trip accurately?',
+    answer:
+      'Unquoted tokens matching true, false, null, or valid JSON numbers decode into their native JSON primitive types, while double-quoted tokens like "007", "true", or "hello, world" always decode strictly as strings with full JSON escape sequence support.',
+  },
+  {
+    question: 'Is my TOON input sent to a backend server during decoding?',
+    answer:
+      'No. Parsing, validation, JSON formatting, and tiktoken token comparison execute 100% locally in your browser so sensitive LLM responses and application data stay private.',
+  },
+];
+
+const sampleInputToon = `results[2]{docId,title,score}:
+  doc_881,API Rate Limits,0.96
+  doc_412,"Retries, Backoff & Quotas",0.93`;
+
+const sampleOutputJson = `{
+  "results": [
+    {
+      "docId": "doc_881",
+      "title": "API Rate Limits",
+      "score": 0.96
+    },
+    {
+      "docId": "doc_412",
+      "title": "Retries, Backoff & Quotas",
+      "score": 0.93
+    }
+  ]
+}`;
+---
+
+<ToolLayout
+  title="TOON to JSON Converter — Decode TOON Online"
+  description="Convert TOON (Token-Oriented Object Notation) back to valid, formatted JSON online. Supports tabular arrays, comma/tab/pipe delimiters, and live token stats."
+  canonicalPath="/toon-to-json"
+  heading="TOON to JSON Converter"
+  subtitle="Decode Token-Oriented Object Notation (TOON) back into valid pretty-printed or minified JSON with line-level error checks:"
+  keywords={keywords}
+  faqs={faqs}
+>
+  <ToonToJsonConverter client:load slot="tool" />
+
+  <h2>Decode TOON Payloads Back Into Strict JSON</h2>
+  <p>
+    When your AI workflows prompt a model to return compact <strong>TOON (Token-Oriented Object
+    Notation)</strong> output—or when you inspect TOON prompt fixtures captured from production
+    logs—your downstream REST APIs, databases, and TypeScript clients still expect strict RFC 8259
+    JSON. This <strong>TOON to JSON Converter</strong> parses TOON in real time, validates
+    indentation, quoting, and array lengths, and outputs clean JSON ready to copy or download.
+  </p>
+  <p>
+    Going the other direction? Use our{' '}
+    <a href="/json-to-toon">JSON to TOON Converter</a> to compress JSON payloads before sending
+    them into GPT-4o, Claude, or Gemini prompts.
+  </p>
+
+  <h2>Supported TOON Constructs &amp; Type Reconstruction</h2>
+  <p>
+    Every standard TOON feature maps cleanly back to its exact JSON value:
+  </p>
+  <pre><code>{sampleInputToon}</code></pre>
+  <p>Decoded into formatted JSON with 2-space indentation:</p>
+  <pre><code>{sampleOutputJson}</code></pre>
+
+  <h3>Type Inference and Escaping Rules</h3>
+  <ul>
+    <li>
+      <strong>Tabular object arrays</strong> — Headers like <code>{`users[2]{id,name,role}:`}</code>
+      automatically map each delimited row into an object keyed by column order, preserving quoted
+      values that contain commas, colons, or escaped quotes.
+    </li>
+    <li>
+      <strong>Inline primitive arrays</strong> — Single-line arrays such as{' '}
+      <code>tags[3]: api,llm,toon</code> expand into standard JSON arrays with typed primitives.
+    </li>
+    <li>
+      <strong>Nested objects and mixed lists</strong> — Indented key-value blocks and hyphenated
+      list items (<code>- id: 1</code>) reconstruct arbitrary object hierarchies, nested arrays of
+      arrays, and empty objects (<code>key:</code> or bare <code>-</code>).
+    </li>
+    <li>
+      <strong>Exact primitive typing</strong> — Unquoted <code>true</code>, <code>false</code>,{' '}
+      <code>null</code>, integers, and decimals convert back to native JSON booleans, nulls, and
+      numbers, while quoted strings such as <code>"42"</code> or <code>"null"</code> remain
+      strings.
+    </li>
+  </ul>
+
+  <h3>Catching LLM Truncation with Strict Length Validation</h3>
+  <p>
+    One major advantage of TOON over raw CSV or YAML in agent pipelines is the explicit length tag
+    in every array header (<code>[N]</code>). When an LLM stops generating mid-array due to
+    <code>max_tokens</code> or drops a column in a tabular row, leaving{' '}
+    <strong>Strict array lengths</strong> enabled immediately highlights the mismatched header or
+    offending line number. If you are debugging partial or hand-edited TOON snippets, uncheck strict
+    mode to recover as much valid JSON as possible.
+  </p>
+
+  <h2>Verify Token Savings Before Switching Formats</h2>
+  <p>
+    The built-in <strong>Live Token Savings Meter</strong> computes exact <code>o200k_base</code>{' '}
+    and <code>cl100k_base</code> token counts via <code>js-tiktoken</code> across your TOON input,
+    minified JSON, and pretty-printed JSON. For deeper guidance on where TOON beats JSON (and where
+    plain JSON still wins), read our{' '}
+    <a href="/json-vs-toon-llm-token-benchmarks">JSON vs. TOON LLM Token Benchmarks</a> or analyze
+    standalone JSON payloads in the <a href="/json-token-counter">JSON Token Counter</a>.
+  </p>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>How does the TOON to JSON converter decode tabular arrays?</h3>
+  <p>
+    When the parser encounters a tabular header such as <code>{`users[3]{id,name,role}:`}</code>,
+    it extracts the column names and declared delimiter, reads the indented rows below it, splits
+    each row while respecting quoted strings and escapes, and reconstructs typed JSON objects with
+    numbers, booleans, nulls, and strings preserved.
+  </p>
+
+  <h3>What does the Strict array lengths option check?</h3>
+  <p>
+    TOON array headers include an explicit element count such as <code>items[5]</code> to help LLMs
+    avoid truncating rows. With <strong>Strict array lengths</strong> enabled, the decoder verifies
+    that the actual number of rows or items matches the header count and flags mismatches with the
+    exact line number.
+  </p>
+
+  <h3>Can I decode TOON payloads that use tab or pipe delimiters?</h3>
+  <p>
+    Yes. Array headers that embed an explicit delimiter marker such as <code>rows[4|]</code> or{' '}
+    <code>rows[4\t]</code> are auto-detected immediately. You can also choose Comma, Tab, or Pipe
+    in the toolbar to set the fallback delimiter for headers without an explicit marker.
+  </p>
+
+  <h3>Why do numbers, booleans, and quoted strings round-trip accurately?</h3>
+  <p>
+    Unquoted tokens matching <code>true</code>, <code>false</code>, <code>null</code>, or valid
+    JSON numbers decode into their native JSON primitive types, while double-quoted tokens like{' '}
+    <code>"007"</code>, <code>"true"</code>, or <code>"hello, world"</code> always decode strictly
+    as strings with full JSON escape sequence support.
+  </p>
+
+  <h3>Is my TOON input sent to a backend server during decoding?</h3>
+  <p>
+    No. Parsing, validation, JSON formatting, and tiktoken token comparison execute 100% locally in
+    your browser so sensitive LLM responses and application data stay private.
+  </p>
+
+  <h2>Related Tools &amp; Benchmarks</h2>
+  <ul>
+    <li>
+      <a href="/json-to-toon">JSON to TOON Converter</a> — Encode JSON into token-efficient TOON
+      with comma, tab, or pipe delimiters
+    </li>
+    <li>
+      <a href="/json-token-counter">JSON Token Counter</a> — Measure GPT and Claude token counts
+      and estimated API costs for JSON payloads
+    </li>
+    <li>
+      <a href="/json-vs-toon-llm-token-benchmarks">JSON vs. TOON LLM Token Benchmarks</a> — See how
+      TOON compares to pretty and minified JSON across real-world datasets
+    </li>
+    <li>
+      <a href="/">JSON Validator &amp; Formatter</a> — Lint and beautify decoded JSON payloads
+    </li>
+  </ul>
+</ToolLayout>

@@ -1,0 +1,276 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonMockGenerator } from '@/components/tools/JsonMockGenerator';
+
+const faqs = [
+  {
+    question: 'How do deterministic seeds work in this JSON mock generator?',
+    answer:
+      'The generator uses a Mulberry32 pseudo-random number generator initialized from your seed string or number. With Seeded PRNG enabled, the same template (or JSON Schema), record count, and seed always produce byte-for-byte identical fake JSON—making fixtures reproducible across CI runs and snapshot tests.',
+  },
+  {
+    question: 'Do numeric and boolean tokens like int, float, and bool output real JSON numbers and booleans?',
+    answer:
+      'Yes. When an entire string value in your JSON template is a single typed token such as {{int(18,65)}}, {{float(10,999,2)}}, {{bool}}, or {{id}}, the generator emits a native JSON number or boolean rather than a quoted string. When embedded inside longer text like "SKU-{{int(1000,9999)}}", it interpolates cleanly as a string.',
+  },
+  {
+    question: 'Which JSON Schema keywords are supported in From JSON Schema mode?',
+    answer:
+      'From JSON Schema mode supports Draft 7 and Draft 2020-12 keywords including type (including nullable type arrays), properties, required, enum, const, minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, minLength, maxLength, minItems, maxItems, uniqueItems, items, prefixItems, $defs/$ref, allOf, anyOf, oneOf, and standard formats like email, uuid, date-time, uri, and ipv4.',
+  },
+  {
+    question: 'Is my JSON template or schema sent to any server?',
+    answer:
+      'No. All template parsing, schema traversal, random generation, and JSON or JSONL export execute 100% locally in your browser with zero network requests.',
+  },
+];
+
+const templateExample = `{
+  "id": "{{id}}",
+  "uuid": "{{uuid}}",
+  "customer": "{{fullName}}",
+  "email": "{{email}}",
+  "plan": "{{enum(starter,pro,enterprise)}}",
+  "monthlySpend": "{{float(29,499,2)}}",
+  "seats": "{{int(1,25)}}",
+  "active": "{{bool}}",
+  "signedUpAt": "{{isoDate}}"
+}`;
+
+const schemaMockExample = `{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["id", "email", "tier", "score"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "email": { "type": "string", "format": "email" },
+    "tier": { "type": "string", "enum": ["free", "pro", "enterprise"] },
+    "score": { "type": "number", "minimum": 0, "maximum": 100 }
+  }
+}`;
+
+const jsonlSample = `{"id":1,"email":"elena.vance@northstar.io","plan":"pro","active":true}
+{"id":2,"email":"marcus.chen@cloudforge.dev","plan":"enterprise","active":false}
+{"id":3,"email":"priya.patel@helios.app","plan":"starter","active":true}`;
+---
+
+<ToolLayout
+  title="JSON Mock Generator — Fake Test Data Online"
+  description="Generate realistic fake JSON test data from templates or JSON Schema in your browser. Supports UUIDs, names, emails, seeded output, and JSON/JSONL export."
+  canonicalPath="/json-mock-generator"
+  heading="JSON Mock Data Generator"
+  subtitle="Generate realistic fake JSON arrays or JSONL datasets from custom templates or JSON Schema—100% client-side:"
+  faqs={faqs}
+>
+  <JsonMockGenerator client:load slot="tool" />
+
+  <h2>Generate Realistic Fake JSON &amp; JSONL Datasets in Seconds</h2>
+  <p>
+    Building frontend tables, pagination controls, API contract tests, or ETL ingestion pipelines
+    requires realistic test payloads—not three hand-typed objects copy-pasted with{' '}
+    <code>"test1"</code> and <code>"foo"</code>. Hardcoding synthetic fixtures wastes engineering
+    time, while copying production data into staging environments risks leaking PII.
+  </p>
+  <p>
+    The <strong>JSONLint Mock Data Generator</strong> builds between 1 and 500 realistic mock
+    records directly inside your browser using a fast, zero-dependency generator. Author a custom
+    JSON template with placeholder tokens or paste an existing <strong>JSON Schema</strong> (Draft 7
+    or 2020-12), lock a deterministic seed for reproducible test runs, and export as pretty JSON,
+    minified JSON, or streaming <strong>JSONL (NDJSON)</strong>.
+  </p>
+
+  <h2>Template Mode Token Reference</h2>
+  <p>
+    Because placeholders sit inside valid JSON strings, your template stays syntax-highlighted and
+    parseable as you edit. When a property value consists of a single typed token—such as{' '}
+    <code>{'{{int(18,65)}}'}</code> or <code>{'{{bool}}'}</code>—the generator automatically
+    unwraps it into a native JSON number or boolean. You can also interpolate tokens inline inside
+    longer strings like <code>{'SKU-{{int(10000,99999)}}'}</code>.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Token</th>
+        <th>Output Type</th>
+        <th>Example Value</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>{'{{uuid}}'}</code></td>
+        <td>string</td>
+        <td><code>"550e8400-e29b-41d4-a716-446655440000"</code></td>
+      </tr>
+      <tr>
+        <td><code>{'{{id}}'}</code></td>
+        <td>number</td>
+        <td><code>1</code>, <code>2</code>, <code>3</code> (1-based sequence)</td>
+      </tr>
+      <tr>
+        <td><code>{'{{fullName}}'}</code> / <code>{'{{firstName}}'}</code> / <code>{'{{lastName}}'}</code></td>
+        <td>string</td>
+        <td><code>"Elena Vance"</code>, <code>"Elena"</code>, <code>"Vance"</code></td>
+      </tr>
+      <tr>
+        <td><code>{'{{email}}'}</code></td>
+        <td>string</td>
+        <td><code>"elena.vance@northstar.io"</code> (matches record name)</td>
+      </tr>
+      <tr>
+        <td><code>{'{{username}}'}</code></td>
+        <td>string</td>
+        <td><code>"evance42"</code></td>
+      </tr>
+      <tr>
+        <td><code>{'{{phone}}'}</code></td>
+        <td>string</td>
+        <td><code>"+1-415-555-0194"</code></td>
+      </tr>
+      <tr>
+        <td><code>{'{{company}}'}</code> / <code>{'{{jobTitle}}'}</code></td>
+        <td>string</td>
+        <td><code>"Northstar Labs"</code>, <code>"Staff Software Engineer"</code></td>
+      </tr>
+      <tr>
+        <td><code>{'{{city}}'}</code> / <code>{'{{country}}'}</code></td>
+        <td>string</td>
+        <td><code>"Austin"</code>, <code>"United States"</code></td>
+      </tr>
+      <tr>
+        <td><code>{'{{url}}'}</code> / <code>{'{{ip}}'}</code></td>
+        <td>string</td>
+        <td><code>"https://northstarlabs.dev/docs"</code>, <code>"198.51.100.42"</code></td>
+      </tr>
+      <tr>
+        <td><code>{'{{int(18,65)}}'}</code></td>
+        <td>number</td>
+        <td><code>37</code> (inclusive integer range)</td>
+      </tr>
+      <tr>
+        <td><code>{'{{float(10,999,2)}}'}</code></td>
+        <td>number</td>
+        <td><code>248.75</code> (range + decimal precision)</td>
+      </tr>
+      <tr>
+        <td><code>{'{{bool}}'}</code></td>
+        <td>boolean</td>
+        <td><code>true</code> or <code>false</code></td>
+      </tr>
+      <tr>
+        <td><code>{'{{isoDate}}'}</code></td>
+        <td>string</td>
+        <td><code>"2026-08-14T16:22:09.000Z"</code></td>
+      </tr>
+      <tr>
+        <td><code>{'{{enum(admin,editor,viewer)}}'}</code></td>
+        <td>string</td>
+        <td><code>"editor"</code> (uniform choice from list)</td>
+      </tr>
+      <tr>
+        <td><code>{'{{lorem}}'}</code></td>
+        <td>string</td>
+        <td>Realistic engineering or product status sentence</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>Example template combining typed primitives, enums, and coherent identity fields:</p>
+  <pre><code>{templateExample}</code></pre>
+
+  <h2>Schema-Driven Mocking (Draft 7 &amp; 2020-12)</h2>
+  <p>
+    Already have an API contract? Switch to <strong>From JSON Schema</strong> mode and paste your
+    schema directly. The generator walks <code>properties</code>, enforces every key listed in{' '}
+    <code>required</code>, respects <code>enum</code>, <code>const</code>, numeric bounds (
+    <code>minimum</code> / <code>maximum</code> / <code>multipleOf</code>), array length bounds (
+    <code>minItems</code> / <code>maxItems</code> / <code>uniqueItems</code>), local{' '}
+    <code>$ref</code> pointers into <code>$defs</code> or <code>definitions</code>, and string
+    formats (<code>uuid</code>, <code>email</code>, <code>uri</code>, <code>date-time</code>,{' '}
+    <code>ipv4</code>).
+  </p>
+  <pre><code>{schemaMockExample}</code></pre>
+  <p>
+    Even when a string property omits an explicit <code>format</code>, context-aware heuristics
+    inspect property names such as <code>city</code>, <code>phone</code>, <code>company</code>, or{' '}
+    <code>createdAt</code> to produce realistic values instead of placeholder gibberish. If you
+    only have a sample payload right now, generate a schema first using our{' '}
+    <a href="/json-schema-generator">JSON Schema Generator</a> and feed it straight back here.
+  </p>
+
+  <h2>Deterministic Seeds for Reliable CI &amp; Snapshot Tests</h2>
+  <p>
+    Non-deterministic mocks cause flaky end-to-end tests and noisy Git diffs whenever fixtures are
+    regenerated. This tool drives every choice—names, UUIDs, timestamps, numeric ranges, and
+    optional schema keys—through a deterministic <strong>Mulberry32 PRNG</strong> seeded from the{' '}
+    <strong>Seed</strong> input (accepting either integers like <code>42</code> or descriptive
+    strings like <code>checkout-e2e-v2</code>). Leave <strong>Seeded PRNG</strong> checked to
+    reproduce the exact same dataset across teammates and CI pipelines, or click{' '}
+    <strong>Regenerate</strong> whenever you want a fresh draw.
+  </p>
+
+  <h2>Exporting JSON Arrays vs. JSONL (NDJSON)</h2>
+  <p>
+    Choose <strong>JSON Array (Pretty)</strong> for human-readable frontend fixtures,{' '}
+    <strong>JSON Array (Minified)</strong> for compact HTTP mock bodies, or{' '}
+    <strong>JSONL (NDJSON)</strong> when testing streaming pipelines, log shippers, BigQuery loads,
+    or LLM batch files where every line is an independent JSON object:
+  </p>
+  <pre><code>{jsonlSample}</code></pre>
+  <p>
+    You can inspect or convert exported line-delimited files in our{' '}
+    <a href="/jsonl-validator">JSONL / NDJSON Validator &amp; Converter</a>, or verify any custom
+    payload in the <a href="/">JSON Validator</a>.
+  </p>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>How do deterministic seeds work in this JSON mock generator?</h3>
+  <p>
+    All randomness comes from a client-side Mulberry32 PRNG initialized from your seed. With{' '}
+    <strong>Seeded PRNG</strong> enabled, entering the same seed, template or schema, and record
+    count always yields the exact same output—ideal for reproducible QA and CI fixtures.
+  </p>
+
+  <h3>Do numeric and boolean tokens output real JSON numbers and booleans?</h3>
+  <p>
+    Yes. Standalone tokens such as <code>{'{{int(18,65)}}'}</code>,{' '}
+    <code>{'{{float(10,999,2)}}'}</code>, <code>{'{{bool}}'}</code>, and <code>{'{{id}}'}</code>{' '}
+    resolve to native JSON numbers and booleans, while tokens mixed with surrounding text
+    interpolate into strings.
+  </p>
+
+  <h3>Which JSON Schema keywords are supported in From JSON Schema mode?</h3>
+  <p>
+    It honors <code>type</code> (including nullable arrays), <code>properties</code>,{' '}
+    <code>required</code>, <code>enum</code>, <code>const</code>, <code>minimum</code>,{' '}
+    <code>maximum</code>, <code>minItems</code>, <code>maxItems</code>, <code>uniqueItems</code>,{' '}
+    <code>$defs</code>/<code>$ref</code>, <code>allOf</code>/<code>oneOf</code>/<code>anyOf</code>,
+    and standard <code>format</code> annotations (<code>email</code>, <code>uuid</code>,{' '}
+    <code>date-time</code>, <code>uri</code>, <code>ipv4</code>).
+  </p>
+
+  <h3>Is my JSON template or schema sent to any server?</h3>
+  <p>
+    No. Everything runs locally inside your browser with zero server calls, so internal schemas and
+    staging fixtures stay completely private.
+  </p>
+
+  <h2>Related Tools &amp; Resources</h2>
+  <ul>
+    <li>
+      <a href="/datasets">Sample JSON Datasets</a> — Ready-made realistic JSON fixtures for testing
+      and demos
+    </li>
+    <li>
+      <a href="/json-schema-generator">JSON Schema Generator</a> — Infer Draft 2020-12 schemas from
+      sample JSON
+    </li>
+    <li>
+      <a href="/jsonl-validator">JSONL / NDJSON Validator &amp; Converter</a> — Validate and convert
+      newline-delimited JSON files
+    </li>
+    <li>
+      <a href="/">JSON Validator</a> — Lint, validate, and format any JSON document
+    </li>
+  </ul>
+</ToolLayout>

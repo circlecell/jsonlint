@@ -8,19 +8,33 @@ JSONLint.com is a free web-based JSON validator and formatter. It helps develope
 
 - [JSON Validator](https://jsonlint.com/) - Validate JSON syntax with detailed error messages and duplicate key detection
 - [JSON Formatter](https://jsonlint.com/json-formatter) - Format and beautify JSON with customizable indentation
+- [JSON Parser](https://jsonlint.com/json-parser) - Parse raw or double-stringified JSON, inspect data types and JSON paths, and catch syntax errors
+- [JSON Editor](https://jsonlint.com/json-editor) - Edit JSON in code or interactive tree mode with real-time validation and search
+- [JSON Viewer & Tree](https://jsonlint.com/json-tree) - Visualize and inspect JSON as an interactive collapsible tree structure
 - [JSON Diff](https://jsonlint.com/json-diff) - Compare two JSON documents and highlight differences
+- [JSON Merge](https://jsonlint.com/json-merge) - Deep merge 2–3 JSON documents or apply RFC 7396 JSON Merge Patch
+- [jq Playground](https://jsonlint.com/jq-playground) - Filter, transform, group, and query JSON interactively with jq expressions
 - [JSON Path](https://jsonlint.com/json-path) - Query JSON using JSONPath expressions
-- [JSON Tree](https://jsonlint.com/json-tree) - Visualize JSON as an interactive tree structure
 - [JSON Search](https://jsonlint.com/json-search) - Search for keys and values within JSON
 - [JSON Repair](https://jsonlint.com/json-repair) - Automatically fix common JSON syntax errors
 - [JSON Error Analyzer](https://jsonlint.com/json-error-analyzer) - Get detailed explanations for JSON parsing errors
+- [JSONL / NDJSON Validator & Converter](https://jsonlint.com/jsonl-validator) - Validate JSON Lines line by line and convert between JSONL, JSON arrays, and CSV
+- [YAML Validator](https://jsonlint.com/yaml-validator) - Validate, lint, and format YAML 1.2 with line and column diagnostics
+- [YAML Formatter & Beautifier](https://jsonlint.com/yaml-formatter) - Format, beautify, sort keys, and normalize YAML 1.2 configs
+- [XML Validator](https://jsonlint.com/xml-validator) - Check XML well-formedness, pretty print, minify, or convert XML to JSON
+- [XML Formatter & Beautifier](https://jsonlint.com/xml-formatter) - Format, beautify, pretty print, and minify XML with custom indentation
+- [TOML Validator & Linter](https://jsonlint.com/toml-validator) - Validate and lint TOML 1.0 configs (Cargo.toml, pyproject.toml, wrangler.toml) with line/column errors
+- [SQL Formatter & Beautifier](https://jsonlint.com/sql-formatter) - Format, beautify, and minify PostgreSQL, MySQL, SQLite, BigQuery, and T-SQL queries
 
-## Code Generators
+## Code & Schema Generators
 
-Convert JSON to typed code in various programming languages:
+Convert JSON to typed code and runtime validation schemas in various languages:
 
+- [JSON to Zod & Valibot](https://jsonlint.com/json-to-zod) - Generate type-safe Zod and Valibot runtime validation schemas with inferred TypeScript types
+- [JSON Schema to TypeScript](https://jsonlint.com/json-schema-to-typescript) - Compile JSON Schema Draft-07/2020-12 & OpenAPI schemas to TypeScript interfaces and types
+- [JSON Schema Diff](https://jsonlint.com/json-schema-diff) - Compare two JSON Schemas to detect breaking vs non-breaking API contract changes
 - [JSON to TypeScript](https://jsonlint.com/json-to-typescript) - Generate TypeScript interfaces from JSON
-- [JSON to Python](https://jsonlint.com/json-to-python) - Generate Python dataclasses from JSON
+- [JSON to Python](https://jsonlint.com/json-to-python) - Generate Python Pydantic v2 models, dataclasses, and TypedDict classes from JSON
 - [JSON to Go](https://jsonlint.com/json-to-go) - Generate Go structs from JSON
 - [JSON to Java](https://jsonlint.com/json-to-java) - Generate Java classes from JSON
 - [JSON to Kotlin](https://jsonlint.com/json-to-kotlin) - Generate Kotlin data classes from JSON
@@ -35,16 +49,27 @@ Convert JSON to typed code in various programming languages:
 Convert between JSON and other data formats:
 
 - [JSON to CSV](https://jsonlint.com/json-to-csv) / [CSV to JSON](https://jsonlint.com/csv-to-json)
+- [JSON to TOON](https://jsonlint.com/json-to-toon) / [TOON to JSON](https://jsonlint.com/toon-to-json) - Token-Oriented Object Notation converter with live tiktoken LLM token savings meter
 - [JSON to YAML](https://jsonlint.com/json-to-yaml) / [YAML to JSON](https://jsonlint.com/yaml-to-json)
+- [YAML to XML](https://jsonlint.com/yaml-to-xml) / [XML to YAML](https://jsonlint.com/xml-to-yaml)
+- [JSON to TOML](https://jsonlint.com/json-to-toml) / [TOML to JSON](https://jsonlint.com/toml-to-json)
 - [JSON to XML](https://jsonlint.com/json-to-xml) / [XML to JSON](https://jsonlint.com/xml-to-json)
 - [JSON to Excel](https://jsonlint.com/json-to-excel) / [Excel to JSON](https://jsonlint.com/excel-to-json)
+- [.env to JSON](https://jsonlint.com/env-to-json) - Convert .env files to JSON, wrangler.jsonc vars, or Docker environment blocks
+- [Query String to JSON](https://jsonlint.com/query-string-to-json) - Parse URL query strings and form data into JSON and back
+- [JSON to PDF](https://jsonlint.com/json-to-pdf) - Export JSON arrays and objects to formatted PDF reports and tables
+- [Text to JSON](https://jsonlint.com/txt-to-json) - Convert plain text lines, delimited tables, key-value pairs, or regex captures to JSON
 - [JSON to Markdown](https://jsonlint.com/json-to-markdown) - Convert JSON to Markdown tables
 - [JSON to Table](https://jsonlint.com/json-to-table) - Display JSON as HTML tables
 - [SQL to JSON](https://jsonlint.com/sql-to-json) - Convert SQL results to JSON
 - [JSONC to JSON](https://jsonlint.com/jsonc-to-json) - Strip comments from JSONC
 
-## Utility Tools
+## Developer & Utility Tools
 
+- [JSON Mock Data Generator](https://jsonlint.com/json-mock-generator) - Generate realistic fake JSON or JSONL test data from templates or JSON Schema
+- [JSON Patch Builder & Tester](https://jsonlint.com/json-patch-builder) - Generate RFC 6902 JSON Patch arrays from diffs or test-apply patch operations step by step
+- [JSON-in-Logs Extractor](https://jsonlint.com/json-log-extractor) - Extract, filter, and export valid JSON payloads from noisy server, Kubernetes, Docker, and CloudWatch logs
+- [i18n / Translation JSON Diff](https://jsonlint.com/json-i18n-diff) - Compare localization JSON files to find missing keys, untranslated strings, and broken placeholders
 - [JSON Minify](https://jsonlint.com/json-minify) - Compress JSON by removing whitespace
 - [JSON Pretty Print](https://jsonlint.com/json-pretty-print) - Format JSON with readable indentation
 - [JSON Sort](https://jsonlint.com/json-sort) - Sort JSON keys alphabetically
@@ -58,16 +83,25 @@ Convert between JSON and other data formats:
 - [JSON Schema Validator](https://jsonlint.com/json-schema) - Validate JSON against a schema
 - [JWT Decoder](https://jsonlint.com/jwt-decoder) - Decode and inspect JWT tokens
 
-## Resources
+## Guides & Resources
 
-- [Learn JSON](https://jsonlint.com/learn) - Tutorial on JSON syntax and best practices
-- [All Tools](https://jsonlint.com/tools) - Complete list of all JSONLint tools
-- [Sample Datasets](https://jsonlint.com/datasets) - Example JSON datasets for testing
+- [Learn JSON](https://jsonlint.com/learn) - Tutorials and guides on JSON syntax, troubleshooting, and best practices
+- [Error Code Reference](https://jsonlint.com/errors) - Complete reference for every JSON validation error and warning code with examples and fixes
+- [Fix JSON.parse Unexpected Character Errors](https://jsonlint.com/json-parse-unexpected-character) - Debug Firefox line 1 column 1 and Safari HTML/BOM/quote JSON parse errors
+- [Trailing Commas & Single Quotes in JSON](https://jsonlint.com/trailing-commas-single-quotes-json) - Compare RFC 8259 JSON, JSONC, and JSON5 rules and auto-repair invalid configs
+- [JSON vs TOON: LLM Token Benchmarks](https://jsonlint.com/json-vs-toon-llm-token-benchmarks) - Real tiktoken benchmarks comparing JSON and TOON across GPT, Claude, and Gemini payloads
+- [Validating JSON Schema & OpenAPI in CI/CD](https://jsonlint.com/validating-json-schema-openapi-ci-cd) - Automate schema validation and breaking-change checks in GitHub Actions
+- [Fix Python JSONDecodeError: Expecting Value](https://jsonlint.com/python-jsondecodeerror-expecting-value) - Diagnose empty responses, HTML error pages, UTF-8 BOMs, and invalid JSON in Python
+- [Fix "[object Object]" Is Not Valid JSON](https://jsonlint.com/object-object-not-valid-json) - Fix JavaScript, React, and Node.js JSON.parse object-coercion errors
+- [JSON Schema for LLM Structured Outputs](https://jsonlint.com/json-schema-llm-structured-outputs) - Design reliable JSON Schemas for OpenAI Structured Outputs, Claude tool use, and Gemini responseSchema
+- [JSONL Guide for LLM Batch & Fine-Tuning APIs](https://jsonlint.com/jsonl-llm-batch-fine-tuning) - Format and validate JSONL datasets for OpenAI Batch API, fine-tuning, and Anthropic Message Batches
+- [All Tools](https://jsonlint.com/tools) - Complete list of all 70+ JSONLint tools
+- [Sample Datasets](https://jsonlint.com/datasets) - 52 open-source JSON datasets including LLM models, HTTP headers, MIME types, cloud regions, and cron expressions
 - [About](https://jsonlint.com/about) - About JSONLint
 
 ## Mac App
 
-[JSONLint Pro](https://apps.apple.com/us/app/jsonlint-pro/id6757896437?mt=12) - Native Mac app with offline validation, no ads, and all the power of JSONLint on your desktop. Available on the Mac App Store for $6.99.
+[JSONLint Pro](https://jsonlint.com/pro) ([Mac App Store](https://apps.apple.com/us/app/jsonlint-pro/id6757896437?mt=12)) - Native Mac app with offline validation, no ads, and all the power of JSONLint on your desktop. Available on the Mac App Store for $6.99.
 
 ## Technical Details
 

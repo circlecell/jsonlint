@@ -1,0 +1,225 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonEditorTool } from '@/components/tools/JsonEditorTool';
+
+const faqs = [
+  {
+    question: 'Is my JSON data private when using the online JSON Editor?',
+    answer:
+      'Yes. All parsing, real-time validation, tree editing, formatting, auto-repair, and file export run 100% client-side in your browser. Your JSON is never uploaded to a server or stored remotely.',
+  },
+  {
+    question: 'How does the Split Code and Tree Editor stay in sync?',
+    answer:
+      'Both panes share a single live document state. Editing a value, renaming a key, adding a property, or deleting an array item in the Tree pane immediately updates and formats the raw JSON in the Code pane—and typing valid JSON in the Code pane updates the interactive tree in real time.',
+  },
+  {
+    question: 'Can the JSON Editor fix broken JSON automatically?',
+    answer:
+      'Yes. Click Auto-Repair in the toolbar to automatically fix common syntax problems such as trailing commas, single quotes, unquoted object keys, comments, and Markdown code-block wrappers using our built-in repair engine.',
+  },
+  {
+    question: 'What is the difference between the JSON Editor, JSON Validator, and JSON Viewer?',
+    answer:
+      'The JSON Editor combines full code and visual tree editing with search, inline type switching, undo, and file import/export. The JSON Validator focuses on fast syntax checking and error analysis, while the JSON Viewer provides a streamlined read-only collapsible tree for inspecting payloads.',
+  },
+];
+
+const samplePayload = `{
+  "service": "checkout-api",
+  "timeoutMs": 3500,
+  "retries": 3,
+  "features": {
+    "applePay": true,
+    "webhooks": ["order.created", "payment.settled"]
+  }
+}`;
+
+const repairedBefore = `{
+  // Staging config
+  name: 'checkout-api',
+  retries: 3,
+}`;
+
+const repairedAfter = `{
+  "name": "checkout-api",
+  "retries": 3
+}`;
+---
+
+<ToolLayout
+  title="JSON Editor Online — Code & Tree Editor"
+  description="Edit, validate, format, and inspect JSON online with our split-pane code and interactive tree editor. Search keys, fix errors, and export—100% in your browser."
+  canonicalPath="/json-editor"
+  heading="JSON Editor Online"
+  subtitle="Edit JSON in code or interactive tree mode with real-time validation, search, and instant formatting:"
+  faqs={faqs}
+>
+  <JsonEditorTool client:load slot="tool" />
+
+  <h2>Split-Pane Code &amp; Interactive Tree JSON Editor</h2>
+  <p>
+    Editing deeply nested JSON by hand in a plain text box is slow and error-prone: one missing
+    comma or mismatched quote breaks the entire payload. The <strong>JSONLint JSON Editor</strong>{' '}
+    pairs a full-featured code editor with a live, bidirectional <strong>Interactive Tree Editor</strong>{' '}
+    side by side so you can write raw JSON when you want speed and edit structured fields visually
+    when you want safety.
+  </p>
+  <p>
+    Switch freely between <strong>Split</strong>, <strong>Code</strong>, and <strong>Tree</strong>{' '}
+    views at any time. Every change you make—whether modifying a boolean flag in the tree, renaming
+    a deeply nested property key, sorting keys alphabetically, or pasting a 50 KB API response into
+    the code editor—validates instantaneously in your browser with zero server round-trips.
+  </p>
+
+  <h2>What You Can Do in This JSON Editor</h2>
+  <ul>
+    <li>
+      <strong>Edit Values &amp; Types Inline</strong> — Click any primitive value in the tree to edit
+      its text or switch its JSON type between <code>string</code>, <code>number</code>,{' '}
+      <code>boolean</code>, and <code>null</code> without worrying about escaping quotes manually.
+    </li>
+    <li>
+      <strong>Rename Keys, Add Properties &amp; Modify Arrays</strong> — Click any object property
+      name to rename it in place while preserving key order. Hover any object or array node to add
+      new keys, push array items (including nested objects <code>{'{}'}</code> or arrays{' '}
+      <code>[]</code>), or delete nodes cleanly.
+    </li>
+    <li>
+      <strong>Real-Time Multi-Error Diagnostics</strong> — Powered by <code>@jsonlint/core</code>,
+      the editor highlights exact error lines, reports multiple syntax errors and warnings (like
+      duplicate keys or number precision loss) in a single pass, and links every code to our{' '}
+      <a href="/errors">JSON Error Code Reference</a>.
+    </li>
+    <li>
+      <strong>Search Keys &amp; Values Instantly</strong> — Type any substring into the tree search
+      bar to highlight matching keys or leaf values and automatically expand ancestor branches, even
+      inside deeply nested objects and arrays.
+    </li>
+    <li>
+      <strong>Format, Minify, Sort &amp; Auto-Repair</strong> — Choose 2 spaces, 4 spaces, or tabs;
+      compress JSON for production payloads; sort object keys alphabetically for clean diffs; or run
+      one-click <strong>Auto-Repair</strong> to fix malformed JSON from logs, JavaScript objects, or
+      LLM outputs.
+    </li>
+    <li>
+      <strong>Upload, Export &amp; Live Document Stats</strong> — Drag and drop local{' '}
+      <code>.json</code> files directly onto the editor, track live UTF-8 byte size, line count, key
+      count, nesting depth, objects, and arrays, then copy or download your edited{' '}
+      <code>.json</code> file in one click.
+    </li>
+  </ul>
+
+  <h2>Auto-Repairing Malformed JSON Before Editing</h2>
+  <p>
+    When you paste broken JSON—such as a config snippet containing JavaScript comments, single
+    quotes, unquoted keys, or trailing commas—the Tree Editor safely pauses and shows the exact
+    syntax error line. Clicking <strong>Auto-Repair</strong> cleans the payload and unlocks tree
+    editing immediately:
+  </p>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">Before Auto-Repair:</p>
+      <pre><code>{repairedBefore}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">After Auto-Repair:</p>
+      <pre><code>{repairedAfter}</code></pre>
+    </div>
+  </div>
+
+  <h2>JSON Editor vs. Validator, Formatter &amp; Viewer</h2>
+  <p>
+    JSONLint offers focused tools for different stages of working with JSON. Here is how the online
+    JSON Editor compares with our core sibling tools:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Tool</th>
+        <th>Best For</th>
+        <th>Tree Editing</th>
+        <th>Real-Time Diagnostics</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>JSON Editor</strong> (this page)</td>
+        <td>Creating, editing, searching &amp; refactoring JSON payloads</td>
+        <td>Yes (bidirectional)</td>
+        <td>Yes (code + tree sync)</td>
+      </tr>
+      <tr>
+        <td><a href="/">JSON Validator</a></td>
+        <td>Quick syntax linting, URL validation &amp; deep error codes</td>
+        <td>No</td>
+        <td>Yes (<code>@jsonlint/core</code>)</td>
+      </tr>
+      <tr>
+        <td><a href="/json-formatter">JSON Formatter</a></td>
+        <td>Fast prettifying, indentation switching &amp; minification</td>
+        <td>No</td>
+        <td>Yes</td>
+      </tr>
+      <tr>
+        <td><a href="/json-tree">JSON Viewer</a></td>
+        <td>Read-only visual inspection of large nested payloads</td>
+        <td>View only</td>
+        <td>Basic syntax check</td>
+      </tr>
+      <tr>
+        <td><a href="/json-diff">JSON Compare &amp; Diff</a></td>
+        <td>Comparing two JSON files side by side for changes</td>
+        <td>Diff view</td>
+        <td>Both inputs validated</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Keyboard Shortcuts &amp; Editing Tips</h2>
+  <ul>
+    <li>
+      <strong>Format immediately</strong> — Press <code>Ctrl/Cmd + Shift + F</code> anywhere on the
+      page to format valid JSON using your currently selected indentation style.
+    </li>
+    <li>
+      <strong>Fast tree edits</strong> — While editing a key or leaf value in Tree mode, press{' '}
+      <code>Enter</code> to commit immediately or <code>Escape</code> to cancel without modifying
+      the document.
+    </li>
+    <li>
+      <strong>Safe refactoring with Undo</strong> — Structural operations (Format, Minify, Sort Keys,
+      Auto-Repair, and Tree mutations) automatically save snapshots so clicking <strong>Undo</strong>{' '}
+      steps cleanly back through your edits.
+    </li>
+    <li>
+      <strong>Clean Git diffs</strong> — Run <strong>Sort Keys</strong> before downloading config
+      files so pull requests only highlight actual value changes instead of shuffled keys.
+    </li>
+  </ul>
+
+  <h2>Example Structured Payload</h2>
+  <p>
+    Try pasting a configuration object like this into the editor, switching to Split view, and
+    toggling boolean flags or adding new webhook events directly in the tree:
+  </p>
+  <pre><code>{samplePayload}</code></pre>
+
+  <h2>Related JSON Tools</h2>
+  <ul>
+    <li><a href="/">JSON Validator</a> — Fast strict JSON validation with detailed error diagnostics</li>
+    <li><a href="/json-formatter">JSON Formatter &amp; Beautifier</a> — Format and indent JSON with 2 spaces, 4 spaces, or tabs</li>
+    <li><a href="/json-tree">JSON Viewer &amp; Tree Visualizer</a> — Lightweight read-only collapsible tree view</li>
+    <li><a href="/json-diff">JSON Compare &amp; Diff</a> — Diff two JSON documents side by side</li>
+    <li><a href="/json-repair">JSON Repair</a> — Dedicated repair tool with detailed list of fixes applied</li>
+    <li><a href="/json-schema">JSON Schema Validator</a> — Validate JSON payloads against Draft 7 or 2020-12 schemas</li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
+</ToolLayout>

@@ -1,0 +1,216 @@
+---
+import { getRelatedToolsForPath } from '@/lib/tool-graph';
+
+interface Props {
+  canonicalPath: string;
+}
+
+const { canonicalPath } = Astro.props;
+const { current, inverse, relatedTools, relatedGuides } =
+  getRelatedToolsForPath(canonicalPath);
+
+const hasContent = Boolean(inverse || relatedTools.length > 0 || relatedGuides.length > 0);
+---
+
+{hasContent && (
+  <section
+    class="jl-related-tools not-prose mt-10 pt-8 border-t"
+    style="border-color: var(--border-primary);"
+    aria-labelledby="related-developer-tools-heading"
+  >
+    {/* Reverse / Paired Tool Highlight Banner */}
+    {inverse && (
+      <div
+        class="jl-inverse-banner mb-8 p-4 sm:p-5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        style="background: var(--bg-secondary); border-color: var(--border-primary);"
+      >
+        <div class="flex items-start gap-3.5 min-w-0">
+          <div
+            class="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center mt-0.5"
+            style="background: var(--bg-tertiary); color: var(--accent-blue);"
+            aria-hidden="true"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="w-5 h-5"
+              aria-hidden="true"
+            >
+              <polyline points="17 1 21 5 17 9" />
+              <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+              <polyline points="7 23 3 19 7 15" />
+              <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <span
+              class="block text-xs font-semibold uppercase tracking-wider mb-1"
+              style="color: var(--accent-blue);"
+            >
+              Reverse / Paired Tool
+            </span>
+            <p
+              class="jl-card-text text-sm leading-snug"
+              style="color: var(--text-primary);"
+            >
+              Looking to go the other way?{' '}
+              <span style="color: var(--text-secondary);">{inverse.shortDesc}</span>
+            </p>
+          </div>
+        </div>
+
+        <a
+          href={inverse.href}
+          class="jl-inverse-cta shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold border transition-colors hover:border-[var(--accent-blue)]"
+          style="background: var(--bg-tertiary); border-color: var(--border-secondary); color: var(--accent-blue);"
+        >
+          <span>Switch to {inverse.name}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    )}
+
+    {/* Related Developer Tools Grid */}
+    {relatedTools.length > 0 && (
+      <div>
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+          <h2
+            id="related-developer-tools-heading"
+            class="jl-section-heading text-xl font-semibold"
+            style="color: var(--text-primary);"
+          >
+            Related Developer Tools
+          </h2>
+          {current && (
+            <a
+              href={current.categoryAnchor}
+              class="jl-hub-link text-sm font-medium inline-flex items-center gap-1 hover:underline"
+              style="color: var(--accent-blue);"
+            >
+              <span>All {current.categoryLabel}</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          )}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {relatedTools.map((tool) => (
+            <a
+              href={tool.href}
+              class="jl-tool-card group flex flex-col justify-between p-4 rounded-lg border transition-all hover:border-[var(--accent-blue)] hover:shadow-md"
+              style="background: var(--bg-secondary); border-color: var(--border-primary);"
+            >
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-1.5">
+                  <h3
+                    class="jl-card-title text-sm font-semibold group-hover:text-[var(--accent-blue)] transition-colors"
+                    style="color: var(--text-primary);"
+                  >
+                    {tool.name}
+                  </h3>
+                  <span
+                    class="text-xs shrink-0 transition-transform group-hover:translate-x-0.5"
+                    style="color: var(--text-muted);"
+                    aria-hidden="true"
+                  >
+                    &rarr;
+                  </span>
+                </div>
+                <p
+                  class="jl-card-desc text-xs leading-relaxed"
+                  style="color: var(--text-muted);"
+                >
+                  {tool.shortDesc}
+                </p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {/* Related Guides & References */}
+    {relatedGuides.length > 0 && (
+      <div class="mt-6 pt-6 border-t" style="border-color: var(--border-hairline);">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3
+            class="jl-guides-heading text-sm font-semibold uppercase tracking-wider"
+            style="color: var(--text-muted);"
+          >
+            Related Guides &amp; References
+          </h3>
+          <a
+            href="/learn"
+            class="jl-hub-link text-xs font-medium hover:underline"
+            style="color: var(--accent-blue);"
+          >
+            Browse all guides &rarr;
+          </a>
+        </div>
+
+        <ul class="jl-guides-list flex flex-wrap gap-2.5 list-none p-0 m-0">
+          {relatedGuides.map((guide) => (
+            <li class="m-0">
+              <a
+                href={guide.href}
+                class="jl-guide-pill group inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border text-sm transition-colors hover:border-[var(--accent-blue)]"
+                style="background: var(--bg-secondary); border-color: var(--border-primary); color: var(--text-secondary);"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="w-3.5 h-3.5 shrink-0"
+                  style="color: var(--accent-blue);"
+                  aria-hidden="true"
+                >
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+                <span class="group-hover:text-[var(--accent-blue)] transition-colors">
+                  {guide.title}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </section>
+)}
+
+<style>
+  .jl-related-tools .jl-section-heading {
+    margin: 0;
+  }
+  .jl-related-tools .jl-card-title {
+    margin: 0;
+  }
+  .jl-related-tools .jl-card-desc,
+  .jl-related-tools .jl-card-text {
+    margin: 0;
+  }
+  .jl-related-tools .jl-guides-heading {
+    margin: 0;
+  }
+  .jl-related-tools .jl-guides-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .jl-related-tools .jl-tool-card,
+  .jl-related-tools .jl-inverse-cta,
+  .jl-related-tools .jl-guide-pill {
+    text-decoration: none;
+  }
+  .jl-related-tools .jl-inverse-banner {
+    border-left: 3px solid var(--accent-blue);
+  }
+</style>

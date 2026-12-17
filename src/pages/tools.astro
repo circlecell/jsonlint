@@ -1,0 +1,289 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/Container.astro';
+import { SITE_URL } from '@/lib/seo';
+import { ALL_TOOLS, TOOL_CATEGORIES, type ToolCategory } from '@/lib/tool-graph';
+
+const categoryStyles: Record<ToolCategory, { icon: 'check' | 'search' | 'arrows' | 'code' | 'wrench'; color: string }> = {
+  validators: { icon: 'check', color: 'var(--accent-green)' },
+  'view-query': { icon: 'search', color: 'var(--accent-blue)' },
+  converters: { icon: 'arrows', color: 'var(--accent-amber)' },
+  'code-generators': { icon: 'code', color: 'var(--accent-purple)' },
+  workflows: { icon: 'wrench', color: 'var(--accent-red)' },
+};
+
+const categoryOrder: ToolCategory[] = [
+  'validators',
+  'view-query',
+  'converters',
+  'code-generators',
+  'workflows',
+];
+
+const toolCategories = categoryOrder.map((id) => {
+  const meta = TOOL_CATEGORIES[id];
+  const style = categoryStyles[id];
+  return {
+    id,
+    name: meta.label,
+    description: meta.description,
+    icon: style.icon,
+    color: style.color,
+    tools: ALL_TOOLS.filter((tool) => tool.category === id).map((tool) => ({
+      name: tool.name,
+      href: tool.href,
+      description: tool.shortDesc,
+    })),
+  };
+});
+
+const allTools = toolCategories.flatMap((cat) => cat.tools);
+const totalTools = allTools.length;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: 'All JSON Tools',
+      description:
+        'Complete collection of 70+ free developer tools to validate, parse, edit, format, query, diff, merge, generate, and convert JSON, JSONL, YAML, XML, TOML, SQL, and TOON online.',
+      url: `${SITE_URL}/tools`,
+      isPartOf: {
+        '@type': 'WebSite',
+        name: 'JSONLint',
+        url: `${SITE_URL}/`,
+      },
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: totalTools,
+        itemListElement: allTools.map((tool, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: tool.name,
+          url: tool.href === '/' ? `${SITE_URL}/` : `${SITE_URL}${tool.href}`,
+        })),
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'JSONLint',
+          item: `${SITE_URL}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'All Tools',
+          item: `${SITE_URL}/tools`,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="All JSON Tools - 70+ Free Developer Tools"
+  description="Browse 70+ free developer tools to validate, format, query with jq, diff, merge, and convert JSON, YAML, XML, TOML, SQL, and TOON locally in your browser."
+  ogTitle="All JSON Tools"
+  ogDescription="Complete collection of 70+ free JSON, JSONL, YAML, XML, TOML, SQL, and TOON developer tools."
+  canonicalPath="/tools"
+  jsonLd={structuredData}
+>
+  <div class="py-8 px-4 sm:px-6 lg:px-8" style="background: var(--bg-primary);">
+    <Container padding={false}>
+      <!-- Header -->
+      <header class="text-center mb-12">
+        <h1
+          class="text-4xl sm:text-5xl font-bold mb-4"
+          style="color: var(--text-primary);"
+        >
+          All JSON Tools
+        </h1>
+        <p
+          class="text-lg max-w-2xl mx-auto mb-4"
+          style="color: var(--text-secondary);"
+        >
+          {totalTools} free tools to validate, parse, edit, format, query, and convert JSON, JSONL, YAML, XML, TOML, SQL, and TOON data.
+          No signup required.
+        </p>
+        <div class="flex flex-wrap justify-center gap-2 mb-5" role="navigation" aria-label="Tool categories">
+          {toolCategories.map((category) => (
+            <a
+              href={`#${category.id}`}
+              class="px-3 py-1 rounded-full text-xs font-medium border transition-colors hover:border-[var(--accent-blue)]"
+              style="background: var(--bg-secondary); border-color: var(--border-primary); color: var(--text-secondary);"
+            >
+              {category.name} ({category.tools.length})
+            </a>
+          ))}
+        </div>
+        <div class="flex flex-wrap justify-center gap-3">
+          <a href="/" class="btn btn-primary">
+            Open Validator
+          </a>
+          <a href="/learn" class="btn btn-secondary">
+            Learn JSON
+          </a>
+        </div>
+      </header>
+
+      <!-- Tool Categories -->
+      <div class="space-y-12">
+        {toolCategories.map((category) => (
+          <section id={category.id} class="scroll-mt-20">
+            <div class="flex items-center gap-3 mb-6">
+              <div
+                class="w-10 h-10 rounded-lg flex items-center justify-center"
+                style="background: var(--bg-tertiary);"
+              >
+                {category.icon === 'check' && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" style={`color: ${category.color};`} aria-hidden="true">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                    <polyline points="22 4 12 14.01 9 11.01" />
+                  </svg>
+                )}
+                {category.icon === 'search' && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" style={`color: ${category.color};`} aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                )}
+                {category.icon === 'arrows' && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" style={`color: ${category.color};`} aria-hidden="true">
+                    <polyline points="17 1 21 5 17 9" />
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                    <polyline points="7 23 3 19 7 15" />
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                  </svg>
+                )}
+                {category.icon === 'code' && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" style={`color: ${category.color};`} aria-hidden="true">
+                    <polyline points="16 18 22 12 16 6" />
+                    <polyline points="8 6 2 12 8 18" />
+                  </svg>
+                )}
+                {category.icon === 'wrench' && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" style={`color: ${category.color};`} aria-hidden="true">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                  </svg>
+                )}
+              </div>
+              <div>
+                <h2
+                  class="text-xl font-semibold"
+                  style="color: var(--text-primary);"
+                >
+                  {category.name}
+                </h2>
+                <p class="text-sm" style="color: var(--text-muted);">
+                  {category.description}
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {category.tools.map((tool) => (
+                <a
+                  href={tool.href}
+                  class="group p-4 rounded-lg border transition-all hover:border-[var(--accent-blue)] hover:shadow-lg"
+                  style="background: var(--bg-secondary); border-color: var(--border-primary);"
+                >
+                  <h3
+                    class="font-medium mb-1 group-hover:text-[var(--accent-blue)] transition-colors"
+                    style="color: var(--text-primary);"
+                  >
+                    {tool.name}
+                  </h3>
+                  <p class="text-sm" style="color: var(--text-muted);">
+                    {tool.description}
+                  </p>
+                </a>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <!-- References & Desktop App Callouts -->
+      <section class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-4" aria-label="Additional resources">
+        <a
+          href="/errors"
+          class="group p-6 rounded-xl border transition-all hover:border-[var(--accent-blue)] hover:shadow-lg flex items-start gap-4"
+          style="background: var(--bg-secondary); border-color: var(--border-primary);"
+        >
+          <div
+            class="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center"
+            style="background: var(--bg-tertiary);"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" style="color: var(--accent-red);" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h2
+              class="text-lg font-semibold mb-1 group-hover:text-[var(--accent-blue)] transition-colors"
+              style="color: var(--text-primary);"
+            >
+              Error Code Reference →
+            </h2>
+            <p class="text-sm" style="color: var(--text-muted);">
+              Look up every JSON validation error and warning code with plain-English explanations, examples, and fixes.
+            </p>
+          </div>
+        </a>
+
+        <a
+          href="/pro"
+          class="group p-6 rounded-xl border transition-all hover:border-[var(--accent-blue)] hover:shadow-lg flex items-start gap-4"
+          style="background: var(--bg-secondary); border-color: var(--border-primary);"
+        >
+          <div
+            class="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center"
+            style="background: var(--bg-tertiary);"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" style="color: var(--accent-blue);" aria-hidden="true">
+              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h2
+              class="text-lg font-semibold mb-1 group-hover:text-[var(--accent-blue)] transition-colors"
+              style="color: var(--text-primary);"
+            >
+              JSONLint Pro Mac App →
+            </h2>
+            <p class="text-sm" style="color: var(--text-muted);">
+              Native macOS app for offline JSON validation, formatting, and diffing with zero ads and instant speed.
+            </p>
+          </div>
+        </a>
+      </section>
+
+      <!-- Bottom CTA -->
+      <section
+        class="mt-16 p-8 rounded-xl border text-center"
+        style="background: var(--bg-secondary); border-color: var(--border-primary);"
+      >
+        <h2
+          class="text-2xl font-bold mb-3"
+          style="color: var(--text-primary);"
+        >
+          Need JSON data to test with?
+        </h2>
+        <p class="mb-6" style="color: var(--text-secondary);">
+          Browse our collection of free JSON datasets for testing and learning.
+        </p>
+        <a href="/datasets" class="btn btn-primary">
+          Browse Datasets
+        </a>
+      </section>
+    </Container>
+  </div>
+</BaseLayout>

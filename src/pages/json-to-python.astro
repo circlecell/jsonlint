@@ -1,0 +1,252 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonToPythonConverter } from '@/components/tools/JsonToPythonConverter';
+
+const keywords = [
+  'json to python',
+  'json to pydantic v2',
+  'json to python dataclass',
+  'json to typeddict',
+  'pydantic model generator',
+  'fastapi pydantic v2',
+  'python type hints generator',
+];
+
+const faqs = [
+  {
+    question: 'What is the difference between Pydantic v2 and Pydantic v1 output?',
+    answer:
+      'Pydantic v2 uses modern Python 3.10+ built-in generics (list[T] and T | None), model_config = ConfigDict(populate_by_name=True) instead of a nested class Config, and Field(alias="...") or Field(default=None, alias="..."). Choose Pydantic v1 only if you maintain a legacy Python 3.8/3.9 codebase pinned to pydantic < 2.0.',
+  },
+  {
+    question: 'Should I choose Pydantic v2, dataclass, or TypedDict?',
+    answer:
+      'Choose Pydantic v2 for FastAPI endpoints, OpenAI/Anthropic structured outputs, and any untrusted JSON boundary that requires runtime validation and camelCase alias parsing. Choose dataclass for zero-dependency internal Python models, and TypedDict when you want static mypy/pyright checking on raw dicts with zero runtime overhead.',
+  },
+  {
+    question: 'How does the converter handle optional keys and null values inside arrays?',
+    answer:
+      'The inference engine merges every object across an entire JSON array rather than inspecting only the first item. Keys missing from some array elements or paired with null automatically emit T | None = None (or NotRequired[T] in TypedDict), and integers mixed with decimals widen safely to float.',
+  },
+  {
+    question: 'How does snake_case conversion preserve camelCase JSON compatibility?',
+    answer:
+      'In Pydantic v2 and v1, converting a camelCase key such as userName into user_name automatically attaches Field(alias="userName") and enables populate_by_name=True so your model accepts both JSON camelCase payloads and Python snake_case keyword arguments.',
+  },
+  {
+    question: 'Does this JSON to Python converter send my payloads to a remote server?',
+    answer:
+      'No. All JSON parsing, recursive type inference, and Python code generation run 100% client-side in your browser so proprietary API responses and schemas never leave your machine.',
+  },
+];
+
+const pydanticV2Example = `from pydantic import BaseModel, ConfigDict, Field
+
+class Profile(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    first_name: str = Field(alias="firstName")
+    last_name: str = Field(alias="lastName")
+    age: int
+
+class UserProfile(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: int
+    user_name: str = Field(alias="userName")
+    email: str
+    tags: list[str]
+    avatar_url: str | None = Field(default=None, alias="avatarUrl")
+    profile: Profile`;
+
+const dataclassExample = `from dataclasses import dataclass
+
+@dataclass
+class UserProfile:
+    id: int
+    user_name: str
+    email: str
+    tags: list[str]
+    avatar_url: str | None = None`;
+
+const typedDictExample = `from typing import NotRequired, TypedDict
+
+class UserProfile(TypedDict):
+    id: int
+    user_name: str
+    email: str
+    tags: list[str]
+    avatar_url: NotRequired[str | None]`;
+
+const pydanticUsageExample = `# Validate raw JSON bytes or str directly with Rust-powered pydantic-core
+user = UserProfile.model_validate_json(raw_json)
+
+# Serialize back to original camelCase JSON keys
+payload = user.model_dump_json(by_alias=True)`;
+---
+
+<ToolLayout
+  title="JSON to Python — Pydantic v2, Dataclass & TypedDict"
+  description="Convert JSON to Python Pydantic v2 models, dataclasses, TypedDict, or Pydantic v1 classes online with modern Python 3.10+ type hints and snake_case aliases."
+  canonicalPath="/json-to-python"
+  heading="JSON to Python Converter"
+  subtitle="Generate modern Python Pydantic v2 models, dataclasses, TypedDicts, or legacy Pydantic v1 classes from JSON in real time:"
+  keywords={keywords}
+  faqs={faqs}
+>
+  <JsonToPythonConverter client:load slot="tool" />
+
+  <h2>Generate Modern Python Models from Any JSON Payload</h2>
+  <p>
+    Hand-writing Python models for deeply nested API responses, webhook envelopes, and LLM tool
+    outputs is repetitive and error-prone. This upgraded <strong>JSON to Python Converter</strong>{' '}
+    recursively inspects every object and array element in your JSON payload and generates clean,
+    type-checked Python classes for <strong>Pydantic v2</strong>, standard-library{' '}
+    <strong>dataclasses</strong>, <strong>TypedDict</strong>, or legacy{' '}
+    <strong>Pydantic v1</strong>—all live in your browser.
+  </p>
+
+  <h2>Comparing Pydantic v2, Dataclass, and TypedDict</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Format</th>
+        <th>Typing Syntax</th>
+        <th>Runtime Validation</th>
+        <th>Best Use Case</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Pydantic v2</strong></td>
+        <td><code>list[T]</code>, <code>T | None</code>, <code>ConfigDict</code></td>
+        <td>Full (Rust <code>pydantic-core</code>)</td>
+        <td>FastAPI, OpenAI SDK, API boundaries</td>
+      </tr>
+      <tr>
+        <td><strong>dataclass</strong></td>
+        <td><code>list[T]</code>, <code>T | None</code></td>
+        <td>None (standard library)</td>
+        <td>Internal domain objects, zero deps</td>
+      </tr>
+      <tr>
+        <td><strong>TypedDict</strong></td>
+        <td><code>TypedDict</code>, <code>NotRequired[T]</code></td>
+        <td>None (static mypy/pyright)</td>
+        <td>Raw dict payloads, minimal overhead</td>
+      </tr>
+      <tr>
+        <td><strong>Pydantic v1</strong></td>
+        <td><code>List[T]</code>, <code>Optional[T]</code>, <code>class Config</code></td>
+        <td>Full (Python validator)</td>
+        <td>Legacy projects pinned to Pydantic 1.x</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Pydantic v2 (Default — Python 3.10+)</h3>
+  <p>
+    Pydantic v2 replaces legacy <code>List</code>/<code>Optional</code> imports and nested{' '}
+    <code>class Config</code> blocks with native PEP 604 unions (<code>T | None</code>), built-in
+    generic syntax (<code>list[T]</code>), and <code>model_config = ConfigDict(populate_by_name=True)</code>:
+  </p>
+  <pre><code>{pydanticV2Example}</code></pre>
+  <p>
+    Validate incoming JSON strings and export camelCase API responses in two lines:
+  </p>
+  <pre><code>{pydanticUsageExample}</code></pre>
+
+  <h3>Standard Library dataclass &amp; TypedDict</h3>
+  <p>
+    For zero-dependency scripts, <strong>dataclass</strong> automatically places required fields
+    before defaulted <code>= None</code> fields so Python never raises a{' '}
+    <code>non-default argument follows default argument</code> error:
+  </p>
+  <pre><code>{dataclassExample}</code></pre>
+  <p>
+    When you work directly with dictionaries returned by <code>json.loads()</code>, switch to{' '}
+    <strong>TypedDict</strong> for static IDE autocomplete and <code>NotRequired</code> optional
+    key support:
+  </p>
+  <pre><code>{typedDictExample}</code></pre>
+
+  <h2>Smart Array Merging, Reserved Keywords, and Strict Mode</h2>
+  <p>
+    Rather than inspecting only the first item in a JSON array, the converter merges object shapes
+    across every element so partially present fields become optional and nullable values become{' '}
+    <code>T | None</code>. Python reserved keywords (such as <code>from</code> or <code>class</code>)
+    are sanitized automatically with a trailing underscore and mapped back to their original JSON
+    name via <code>Field(alias=...)</code>. Toggle <strong>Forbid extra keys</strong> in Pydantic
+    mode to emit <code>extra=&quot;forbid&quot;</code> for strict API or LLM structured-output
+    contracts.
+  </p>
+  <p>
+    For a complete walkthrough of parsing, serializing, and debugging JSON in Python, read our{' '}
+    <a href="/python-json">Python JSON Guide</a>.
+  </p>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>What is the difference between Pydantic v2 and Pydantic v1 output?</h3>
+  <p>
+    Pydantic v2 uses modern Python 3.10+ built-in generics (<code>list[T]</code> and{' '}
+    <code>T | None</code>), <code>model_config = ConfigDict(populate_by_name=True)</code> instead
+    of a nested <code>class Config</code>, and <code>Field(alias=&quot;...&quot;)</code> or{' '}
+    <code>Field(default=None, alias=&quot;...&quot;)</code>. Choose Pydantic v1 only if you
+    maintain a legacy Python 3.8/3.9 codebase pinned to <code>pydantic &lt; 2.0</code>.
+  </p>
+
+  <h3>Should I choose Pydantic v2, dataclass, or TypedDict?</h3>
+  <p>
+    Choose <strong>Pydantic v2</strong> for FastAPI endpoints, OpenAI/Anthropic structured outputs,
+    and any untrusted JSON boundary that requires runtime validation and camelCase alias parsing.
+    Choose <strong>dataclass</strong> for zero-dependency internal Python models, and{' '}
+    <strong>TypedDict</strong> when you want static mypy/pyright checking on raw dicts with zero
+    runtime overhead.
+  </p>
+
+  <h3>How does the converter handle optional keys and null values inside arrays?</h3>
+  <p>
+    The inference engine merges every object across an entire JSON array rather than inspecting
+    only the first item. Keys missing from some array elements or paired with <code>null</code>{' '}
+    automatically emit <code>T | None = None</code> (or <code>NotRequired[T]</code> in TypedDict),
+    and integers mixed with decimals widen safely to <code>float</code>.
+  </p>
+
+  <h3>How does snake_case conversion preserve camelCase JSON compatibility?</h3>
+  <p>
+    In Pydantic v2 and v1, converting a camelCase key such as <code>userName</code> into{' '}
+    <code>user_name</code> automatically attaches <code>Field(alias=&quot;userName&quot;)</code>{' '}
+    and enables <code>populate_by_name=True</code> so your model accepts both JSON camelCase
+    payloads and Python snake_case keyword arguments.
+  </p>
+
+  <h3>Does this JSON to Python converter send my payloads to a remote server?</h3>
+  <p>
+    No. All JSON parsing, recursive type inference, and Python code generation run 100% client-side
+    in your browser so proprietary API responses and schemas never leave your machine.
+  </p>
+
+  <h2>Related Tools &amp; Guides</h2>
+  <ul>
+    <li>
+      <a href="/python-json">Python JSON Guide</a> — Complete guide to parsing, serializing, and
+      validating JSON in Python
+    </li>
+    <li>
+      <a href="/json-to-zod">JSON to Zod Schema Generator</a> — Generate TypeScript Zod &amp;
+      Valibot runtime schemas from JSON
+    </li>
+    <li>
+      <a href="/json-schema-to-typescript">JSON Schema to TypeScript</a> — Compile JSON Schema and
+      OpenAPI definitions into TypeScript types
+    </li>
+    <li>
+      <a href="/json-schema-generator">JSON Schema Generator</a> — Generate Draft 2020-12 JSON
+      Schema documents from sample payloads
+    </li>
+    <li>
+      <a href="/">JSON Validator &amp; Formatter</a> — Lint and beautify JSON before generating code
+    </li>
+  </ul>
+</ToolLayout>

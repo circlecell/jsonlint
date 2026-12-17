@@ -1,0 +1,186 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { YamlXmlConverter } from '@/components/tools/YamlXmlConverter';
+
+const faqs = [
+  {
+    question: 'Is my XML sent to a backend server during XML to YAML conversion?',
+    answer:
+      'Never. XML validation, parsing, and YAML 1.2 serialization happen 100% locally in your browser. Maven POMs, Spring XML files, SAML payloads, and proprietary configs never leave your device.',
+  },
+  {
+    question: 'How are XML attributes represented in the generated YAML?',
+    answer:
+      'By default, XML attributes are preserved as YAML keys prefixed with @_ (for example, <server port="8443"> becomes "@_port": "8443"). You can switch the prefix to @ or -, or choose Ignore attributes if you want element values only.',
+  },
+  {
+    question: 'How does the converter handle repeated XML elements and single-item lists?',
+    answer:
+      'Repeated sibling tags with the same name (such as multiple <dependency> or <item> tags) are automatically grouped into a YAML sequence (- item). A single element with no duplicate sibling becomes a YAML mapping or scalar, matching standard XML-to-object semantics.',
+  },
+  {
+    question: 'What happens to XML declarations, comments, and CDATA sections?',
+    answer:
+      'The <?xml version="1.0"?> declaration and XML comments are omitted from the YAML data output so your configuration stays clean. Raw <![CDATA[...]]> blocks are preserved under a #cdata key, and mixed text alongside attributes is stored under #text.',
+  },
+  {
+    question: 'Can I convert the resulting YAML back into XML?',
+    answer:
+      'Yes. Click the Swap button in the toolbar to move the generated YAML into the input editor and switch to YAML → XML mode, or open the dedicated YAML to XML Converter to customize root tags and formatting.',
+  },
+];
+
+const xmlInputExample = `<server host="0.0.0.0" port="8443">
+  <tls>true</tls>
+  <allowedOrigins>https://jsonlint.com</allowedOrigins>
+  <allowedOrigins>https://docs.jsonlint.com</allowedOrigins>
+</server>`;
+
+const yamlOutputExample = `server:
+  tls: true
+  allowedOrigins:
+    - https://jsonlint.com
+    - https://docs.jsonlint.com
+  '@_host': 0.0.0.0
+  '@_port': '8443'`;
+
+const cliXmlToYamlExample = `# Convert XML to YAML on the command line with yq (v4)
+yq -p=xml -o=yaml pom.xml > pom.yaml`;
+---
+
+<ToolLayout
+  title="XML to YAML Converter — Convert XML to YAML"
+  description="Convert XML to clean YAML 1.2 online in your browser. Preserves attributes with configurable prefixes, nested elements, and repeated tags as YAML sequences."
+  canonicalPath="/xml-to-yaml"
+  heading="XML to YAML Converter"
+  subtitle="Convert Maven POMs, RSS feeds, Spring configs, and XML payloads into clean YAML 1.2 with live well-formedness checks:"
+  keywords={[
+    'xml to yaml',
+    'xml to yaml converter',
+    'convert xml to yaml online',
+    'maven xml to yaml',
+    'spring xml to yaml',
+    'xml yaml parser',
+  ]}
+  faqs={faqs}
+>
+  <YamlXmlConverter mode="xml-to-yaml" client:load slot="tool" />
+
+  <h2>Transform Verbose XML into Readable YAML 1.2</h2>
+  <p>
+    Verbose closing tags, nested namespaces, and boilerplate angle brackets make XML hard to scan
+    when migrating legacy Spring configs, inspecting Maven <code>pom.xml</code> dependencies, or
+    auditing RSS/Atom feeds and SOAP responses. Converting XML into <strong>YAML 1.2</strong> cuts
+    visual clutter dramatically—often reducing line noise by 40% while preserving the full
+    hierarchical structure.
+  </p>
+  <p>
+    The <strong>JSONLint XML to YAML Converter</strong> validates XML 1.0 well-formedness live as
+    you paste or upload a file, pinpointing any unclosed tag or invalid entity by exact line,
+    column, and caret snippet. Valid XML converts immediately into cleanly indented 2- or 4-space
+    YAML with configurable attribute prefixes (<code>@_</code>, <code>@</code>, <code>-</code>, or
+    stripped) and one-click copy, download, or round-trip <strong>Swap</strong>.
+  </p>
+
+  <h2>How XML Elements, Attributes &amp; Lists Convert to YAML</h2>
+  <p>
+    Tag hierarchy becomes indented YAML mappings, repeated sibling tags become block sequences, and
+    attributes stay cleanly separated from child elements via your chosen prefix:
+  </p>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">XML Input:</p>
+      <pre><code>{xmlInputExample}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        YAML Output (2 Spaces, <code>@_</code> Prefix):
+      </p>
+      <pre><code>{yamlOutputExample}</code></pre>
+    </div>
+  </div>
+
+  <h2>Key Conversion Rules &amp; Data Types</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>XML Feature</th>
+        <th>YAML Output</th>
+        <th>Behavior Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Nested elements</strong></td>
+        <td>Indented YAML mappings</td>
+        <td>Preserves exact hierarchy with 2- or 4-space indentation</td>
+      </tr>
+      <tr>
+        <td><strong>Repeated sibling tags</strong></td>
+        <td>YAML block sequence (<code>-</code>)</td>
+        <td>Multiple <code>&lt;item&gt;</code> tags merge into one array</td>
+      </tr>
+      <tr>
+        <td><strong>Attributes</strong></td>
+        <td>Prefixed keys (<code>@_attr</code>)</td>
+        <td>Kept as strings so values like <code>version="1.0"</code> or zip codes never lose formatting</td>
+      </tr>
+      <tr>
+        <td><strong>Numbers &amp; booleans</strong></td>
+        <td>Native YAML scalars</td>
+        <td>Tag text like <code>true</code> or <code>8080</code> parses cleanly; leading zeros stay strings</td>
+      </tr>
+      <tr>
+        <td><strong>Text + attributes</strong></td>
+        <td><code>#text</code> + prefixed attributes</td>
+        <td>Prevents data loss when a tag carries both attributes and inner text</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Tips for Migrating XML Configs to YAML</h2>
+
+  <h3>Choosing the Right Attribute Prefix</h3>
+  <p>
+    If you plan to convert YAML back into XML later (round-tripping via{' '}
+    <a href="/yaml-to-xml">YAML to XML</a>), keep the default <code>@_</code> or <code>@</code>{' '}
+    prefix so attributes remain distinguishable from child tags. When migrating legacy Spring XML or
+    Maven metadata into a new YAML-native schema where attributes will become ordinary fields, you
+    can inspect the clean structure first or strip unused attributes with{' '}
+    <strong>Ignore attributes</strong>.
+  </p>
+
+  <h3>Preserving Leading Zeros &amp; Version Strings</h3>
+  <p>
+    A common pitfall when converting XML to YAML or JSON is silent numeric coercion—turning postal
+    codes like <code>01234</code> into octal/integers or version numbers like <code>"1.0"</code>{' '}
+    into <code>1</code>. Our parser disables hex and leading-zero number coercion and preserves
+    attribute values as strings so version identifiers, IDs, and flags stay accurate.
+  </p>
+
+  <h3>Command-Line XML to YAML Conversion</h3>
+  <p>
+    Need to batch-convert dozens of XML config files in a repository or CI pipeline? Run{' '}
+    <code>yq</code> locally for comparable output:
+  </p>
+  <pre><code>{cliXmlToYamlExample}</code></pre>
+
+  <h2>Related XML &amp; YAML Tools</h2>
+  <ul>
+    <li><a href="/yaml-to-xml">YAML to XML Converter</a> — Convert YAML configs back into formatted or compact XML</li>
+    <li><a href="/xml-validator">XML Validator</a> — Validate XML 1.0 well-formedness with detailed error diagnostics</li>
+    <li><a href="/xml-formatter">XML Formatter &amp; Beautifier</a> — Pretty print and minify XML files</li>
+    <li><a href="/xml-to-json">XML to JSON Converter</a> — Convert XML payloads directly into JSON objects</li>
+    <li><a href="/yaml-validator">YAML Validator</a> — Lint converted YAML 1.2 for indentation and syntax rules</li>
+    <li><a href="/yaml-formatter">YAML Formatter &amp; Beautifier</a> — Sort keys, adjust line width, and style YAML quotes</li>
+    <li><a href="/json-to-yaml">JSON to YAML Converter</a> — Transform JSON API responses into YAML</li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
+</ToolLayout>

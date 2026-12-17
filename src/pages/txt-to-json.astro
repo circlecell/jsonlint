@@ -1,0 +1,192 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { TxtToJsonConverter } from '@/components/tools/TxtToJsonConverter';
+
+const faqs = [
+  {
+    question: 'Which plain text formats can I convert to JSON with this tool?',
+    answer:
+      'You can convert line-delimited lists (.txt), tab- or pipe-separated tables (.tsv, .txt), key-value configuration files (.ini, .conf, .properties), blank-line-separated paragraph blocks, and structured server log files (.log) using JavaScript regular expression capture groups.',
+  },
+  {
+    question: 'How does Regex Capture Groups mode build JSON objects?',
+    answer:
+      'Write a JavaScript regular expression with named capture groups such as (?<timestamp>\\S+)\\s+\\[(?<level>\\w+)\\]\\s+(?<message>.+). Each matching line produces a JSON object whose keys match your named groups. If you use numbered groups like (\\w+), keys default to group1, group2, and so on.',
+  },
+  {
+    question: 'What happens if the same key appears twice in Key-Value Pairs mode?',
+    answer:
+      'When a key appears multiple times—for example tag: production followed by tag: pci-dss—the parser automatically promotes that property into a JSON array (["production", "pci-dss"]) instead of silently discarding earlier values.',
+  },
+  {
+    question: 'Can I keep numeric IDs like "00421" as strings instead of numbers?',
+    answer:
+      'Yes. Uncheck "Auto-detect numbers, booleans & null" to preserve every value as a raw JSON string. Even with auto-detect enabled, strings with leading zeros such as "00421" are preserved as strings so postal codes and identifiers are never altered.',
+  },
+  {
+    question: 'Are uploaded .txt, .log, or .tsv files sent to a server?',
+    answer:
+      'No. File reading, delimiter splitting, regex matching, and JSON serialization run 100% locally in your browser with zero uploads.',
+  },
+];
+
+const regexExample = `# Input .log line:
+2026-04-14T09:12:09Z [ERROR] billing-worker: Upstream Stripe timeout
+
+# Regex pattern with named capture groups:
+^(?<timestamp>\\S+)\\s+\\[(?<level>\\w+)\\]\\s+(?<service>[^:]+):\\s+(?<message>.+)$
+
+# Output JSON object:
+{
+  "timestamp": "2026-04-14T09:12:09Z",
+  "level": "ERROR",
+  "service": "billing-worker",
+  "message": "Upstream Stripe timeout"
+}`;
+---
+
+<ToolLayout
+  title="TXT to JSON Converter — Plain Text to JSON Online"
+  description="Convert plain text (.txt, .log, .tsv) files to JSON online. Parse lines, delimited tables, key-value pairs, paragraph blocks, or regex capture groups."
+  canonicalPath="/txt-to-json"
+  heading="TXT to JSON Converter"
+  subtitle="Convert plain text files into structured JSON arrays or objects using lines, tables, key-values, paragraphs, or regex:"
+  keywords={[
+    'txt to json',
+    'text to json converter',
+    'convert txt file to json online',
+    'tsv to json',
+    'log to json regex',
+    'plain text to json array',
+  ]}
+  faqs={faqs}
+>
+  <TxtToJsonConverter client:load slot="tool" />
+
+  <h2>Turn Plain Text Files into Structured JSON in Seconds</h2>
+  <p>
+    Real-world data rarely starts out in clean JSON. You might receive a tab-separated inventory
+    export (<code>.tsv</code>), a pipe-delimited database dump, a flat list of AWS regions, an{' '}
+    <code>.ini</code> configuration snippet, or a raw server <code>.log</code> file that needs to be
+    loaded into an API test fixture or JavaScript script.
+  </p>
+  <p>
+    This client-side <strong>TXT to JSON Converter</strong> gives you five dedicated parsing modes
+    so you can convert virtually any plain-text structure into valid, pretty-printed or minified
+    JSON without writing a throwaway Python or Node.js script.
+  </p>
+
+  <h2>Five Smart Text-to-JSON Parsing Modes</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Mode</th>
+        <th>Input Shape</th>
+        <th>Generated JSON</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Lines &rarr; Array</strong></td>
+        <td>One item per line (regions, hostnames, IDs).</td>
+        <td>Flat JSON array of strings or auto-typed values.</td>
+      </tr>
+      <tr>
+        <td><strong>Delimited Table</strong></td>
+        <td>Tab, pipe (<code>|</code>), semicolon, comma, whitespace, or custom separator.</td>
+        <td>Array of objects (with header row) or 2D array of arrays.</td>
+      </tr>
+      <tr>
+        <td><strong>Key-Value Pairs</strong></td>
+        <td><code>key: value</code> or <code>key=value</code> config files.</td>
+        <td>JSON object (duplicate keys promote automatically to arrays).</td>
+      </tr>
+      <tr>
+        <td><strong>Paragraph Blocks</strong></td>
+        <td>Multi-line notes or articles separated by blank lines.</td>
+        <td>Array of paragraph strings or <code>{'{ index, title, body }'}</code> objects.</td>
+      </tr>
+      <tr>
+        <td><strong>Regex Groups</strong></td>
+        <td>Semi-structured <code>.log</code> lines or custom formats.</td>
+        <td>Array of JSON objects built from named or numbered capture groups.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Parsing Server Logs with Named Regex Capture Groups</h3>
+  <p>
+    When plain text does not use a single delimiter—such as Nginx access logs, application logs, or
+    contact lists like <code>Ada Lovelace &lt;ada@example.com&gt;</code>—switch to{' '}
+    <strong>Regex Groups</strong> mode. Named capture groups (<code>(?&lt;name&gt;...)</code>)
+    become the exact JSON property names on each output object:
+  </p>
+  <pre><code>{regexExample}</code></pre>
+
+  <h3>Type Detection, Whitespace Cleanup &amp; File Upload</h3>
+  <p>
+    Drag and drop any <code>.txt</code>, <code>.log</code>, or <code>.tsv</code> file directly into
+    the left pane—or click <strong>Upload File</strong>. Combine <strong>Trim whitespace</strong>,{' '}
+    <strong>Skip empty lines</strong>, and <strong>Auto-detect numbers, booleans &amp; null</strong>{' '}
+    to turn messy text exports into clean typed JSON ready for your application or API.
+  </p>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>Which plain text formats can I convert to JSON with this tool?</h3>
+  <p>
+    You can convert line-delimited lists (<code>.txt</code>), tab- or pipe-separated tables (
+    <code>.tsv</code>, <code>.txt</code>), key-value configuration files (<code>.ini</code>,{' '}
+    <code>.conf</code>, <code>.properties</code>), blank-line-separated paragraph blocks, and
+    structured server log files (<code>.log</code>) using JavaScript regular expression capture
+    groups.
+  </p>
+
+  <h3>How does Regex Capture Groups mode build JSON objects?</h3>
+  <p>
+    Write a JavaScript regular expression with named capture groups such as{' '}
+    <code>(?&lt;timestamp&gt;\S+)\s+\[(?&lt;level&gt;\w+)\]\s+(?&lt;message&gt;.+)</code>. Each
+    matching line produces a JSON object whose keys match your named groups. If you use numbered
+    groups like <code>(\w+)</code>, keys default to <code>group1</code>, <code>group2</code>, and so
+    on.
+  </p>
+
+  <h3>What happens if the same key appears twice in Key-Value Pairs mode?</h3>
+  <p>
+    When a key appears multiple times—for example <code>tag: production</code> followed by{' '}
+    <code>tag: pci-dss</code>—the parser automatically promotes that property into a JSON array (
+    <code>["production", "pci-dss"]</code>) instead of silently discarding earlier values.
+  </p>
+
+  <h3>Can I keep numeric IDs like &ldquo;00421&rdquo; as strings instead of numbers?</h3>
+  <p>
+    Yes. Uncheck <strong>Auto-detect numbers, booleans &amp; null</strong> to preserve every value
+    as a raw JSON string. Even with auto-detect enabled, strings with leading zeros such as{' '}
+    <code>00421</code> are preserved as strings so postal codes and identifiers are never altered.
+  </p>
+
+  <h3>Are uploaded .txt, .log, or .tsv files sent to a server?</h3>
+  <p>
+    No. File reading, delimiter splitting, regex matching, and JSON serialization run 100% locally
+    in your browser with zero uploads.
+  </p>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li>
+      <a href="/csv-to-json">CSV to JSON Converter</a> — Dedicated RFC 4180 CSV parser for
+      spreadsheet exports
+    </li>
+    <li>
+      <a href="/json-log-extractor">JSON-in-Logs Extractor</a> — Extract embedded JSON objects from
+      mixed Kubernetes, Docker, and CloudWatch logs
+    </li>
+    <li>
+      <a href="/env-to-json">.env to JSON Converter</a> — Convert <code>.env</code> environment files
+      into JSON, Wrangler vars, or Docker Compose
+    </li>
+    <li>
+      <a href="/">JSON Validator &amp; Formatter</a> — Validate and pretty-print your converted JSON
+    </li>
+  </ul>
+</ToolLayout>

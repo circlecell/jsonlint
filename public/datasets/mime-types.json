@@ -1,0 +1,364 @@
+{
+  "mime_types": [
+    {
+      "mime_type": "application/json",
+      "category": "application",
+      "extensions": [".json"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "Standard RFC 8259 JavaScript Object Notation data interchange format."
+    },
+    {
+      "mime_type": "application/problem+json",
+      "category": "application",
+      "extensions": [".json"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "Structured HTTP API error payloads defined by RFC 9457 Problem Details."
+    },
+    {
+      "mime_type": "application/json-patch+json",
+      "category": "application",
+      "extensions": [".json"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "RFC 6902 JSON Patch document describing atomic modifications to a JSON resource."
+    },
+    {
+      "mime_type": "application/merge-patch+json",
+      "category": "application",
+      "extensions": [".json"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "RFC 7396 JSON Merge Patch document for partial object updates via HTTP PATCH."
+    },
+    {
+      "mime_type": "application/ld+json",
+      "category": "application",
+      "extensions": [".jsonld"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "JSON-LD linked data format used for Schema.org structured data and semantic graphs."
+    },
+    {
+      "mime_type": "application/x-ndjson",
+      "category": "application",
+      "extensions": [".ndjson", ".jsonl"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "Newline-delimited JSON stream (JSONL) with one valid JSON record per line."
+    },
+    {
+      "mime_type": "application/schema+json",
+      "category": "application",
+      "extensions": [".schema.json"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "JSON Schema document defining validation constraints for JSON instances."
+    },
+    {
+      "mime_type": "application/geo+json",
+      "category": "application",
+      "extensions": [".geojson"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "RFC 7946 GeoJSON format for encoding geographic points, polygons, and features."
+    },
+    {
+      "mime_type": "application/yaml",
+      "category": "application",
+      "extensions": [".yaml", ".yml"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "Official RFC 9512 media type for YAML configuration and OpenAPI specifications."
+    },
+    {
+      "mime_type": "application/toml",
+      "category": "application",
+      "extensions": [".toml"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "TOML configuration file format used by Rust Cargo, Python pyproject.toml, and Hugo."
+    },
+    {
+      "mime_type": "application/xml",
+      "category": "application",
+      "extensions": [".xml"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "Extensible Markup Language payload for APIs, sitemaps, and SOAP feeds."
+    },
+    {
+      "mime_type": "application/xhtml+xml",
+      "category": "application",
+      "extensions": [".xhtml"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "XML-serialized HTML document requiring strict well-formed markup."
+    },
+    {
+      "mime_type": "application/rss+xml",
+      "category": "application",
+      "extensions": [".rss"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "RSS syndication XML feed for blogs, changelogs, and podcasts."
+    },
+    {
+      "mime_type": "application/atom+xml",
+      "category": "application",
+      "extensions": [".atom"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "Atom syndication XML feed defined by RFC 4287."
+    },
+    {
+      "mime_type": "application/graphql-response+json",
+      "category": "application",
+      "extensions": [],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "Standard GraphQL over HTTP JSON response containing data and errors keys."
+    },
+    {
+      "mime_type": "application/x-www-form-urlencoded",
+      "category": "application",
+      "extensions": [],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "Percent-encoded key=value pairs submitted by HTML forms and OAuth token endpoints."
+    },
+    {
+      "mime_type": "application/octet-stream",
+      "category": "application",
+      "extensions": [".bin"],
+      "compressible": false,
+      "charset_utf8": false,
+      "description": "Arbitrary binary byte stream used as the fallback when a file type is unknown."
+    },
+    {
+      "mime_type": "application/pdf",
+      "category": "application",
+      "extensions": [".pdf"],
+      "compressible": false,
+      "charset_utf8": false,
+      "description": "Portable Document Format for printable, fixed-layout documents."
+    },
+    {
+      "mime_type": "application/zip",
+      "category": "application",
+      "extensions": [".zip"],
+      "compressible": false,
+      "charset_utf8": false,
+      "description": "Compressed ZIP archive bundle containing one or more files."
+    },
+    {
+      "mime_type": "application/gzip",
+      "category": "application",
+      "extensions": [".gz"],
+      "compressible": false,
+      "charset_utf8": false,
+      "description": "GNU zip compressed file archive."
+    },
+    {
+      "mime_type": "application/wasm",
+      "category": "application",
+      "extensions": [".wasm"],
+      "compressible": true,
+      "charset_utf8": false,
+      "description": "WebAssembly binary bytecode module executed by browsers and edge runtimes."
+    },
+    {
+      "mime_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "category": "application",
+      "extensions": [".xlsx"],
+      "compressible": false,
+      "charset_utf8": false,
+      "description": "Microsoft Excel Open XML workbook spreadsheet file."
+    },
+    {
+      "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "category": "application",
+      "extensions": [".docx"],
+      "compressible": false,
+      "charset_utf8": false,
+      "description": "Microsoft Word Open XML document file."
+    },
+    {
+      "mime_type": "application/sql",
+      "category": "application",
+      "extensions": [".sql"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "Structured Query Language script containing DDL or DML statements."
+    },
+    {
+      "mime_type": "text/plain",
+      "category": "text",
+      "extensions": [".txt", ".log", ".env"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "Unformatted plain text without markup or binary framing."
+    },
+    {
+      "mime_type": "text/html",
+      "category": "text",
+      "extensions": [".html", ".htm"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "HyperText Markup Language document rendered by web browsers."
+    },
+    {
+      "mime_type": "text/css",
+      "category": "text",
+      "extensions": [".css"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "Cascading Style Sheets file defining visual layout and styling rules."
+    },
+    {
+      "mime_type": "text/javascript",
+      "category": "text",
+      "extensions": [".js", ".mjs", ".cjs"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "Official RFC 9239 media type for JavaScript source code and ES modules."
+    },
+    {
+      "mime_type": "text/csv",
+      "category": "text",
+      "extensions": [".csv"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "Comma-Separated Values tabular data defined by RFC 4180."
+    },
+    {
+      "mime_type": "text/tab-separated-values",
+      "category": "text",
+      "extensions": [".tsv"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "Tab-delimited tabular text file commonly used in bioinformatics and ETL."
+    },
+    {
+      "mime_type": "text/markdown",
+      "category": "text",
+      "extensions": [".md", ".markdown"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "Lightweight Markdown plain-text formatting syntax registered in RFC 7763."
+    },
+    {
+      "mime_type": "text/event-stream",
+      "category": "text",
+      "extensions": [],
+      "compressible": false,
+      "charset_utf8": true,
+      "description": "Server-Sent Events (SSE) unidirectional stream used for live updates and LLM token streaming."
+    },
+    {
+      "mime_type": "text/calendar",
+      "category": "text",
+      "extensions": [".ics"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "iCalendar schedule and event exchange format defined by RFC 5545."
+    },
+    {
+      "mime_type": "image/png",
+      "category": "image",
+      "extensions": [".png"],
+      "compressible": false,
+      "charset_utf8": false,
+      "description": "Lossless raster image format supporting alpha transparency."
+    },
+    {
+      "mime_type": "image/jpeg",
+      "category": "image",
+      "extensions": [".jpg", ".jpeg"],
+      "compressible": false,
+      "charset_utf8": false,
+      "description": "Lossy raster image format widely used for photographs."
+    },
+    {
+      "mime_type": "image/webp",
+      "category": "image",
+      "extensions": [".webp"],
+      "compressible": false,
+      "charset_utf8": false,
+      "description": "Modern web image format supporting both lossy and lossless compression with transparency."
+    },
+    {
+      "mime_type": "image/avif",
+      "category": "image",
+      "extensions": [".avif"],
+      "compressible": false,
+      "charset_utf8": false,
+      "description": "AV1-based raster image format delivering high compression efficiency for the web."
+    },
+    {
+      "mime_type": "image/svg+xml",
+      "category": "image",
+      "extensions": [".svg"],
+      "compressible": true,
+      "charset_utf8": true,
+      "description": "Scalable Vector Graphics XML markup for resolution-independent icons and diagrams."
+    },
+    {
+      "mime_type": "image/gif",
+      "category": "image",
+      "extensions": [".gif"],
+      "compressible": false,
+      "charset_utf8": false,
+      "description": "Graphics Interchange Format supporting 256-color palettes and simple frame animation."
+    },
+    {
+      "mime_type": "audio/mpeg",
+      "category": "audio",
+      "extensions": [".mp3"],
+      "compressible": false,
+      "charset_utf8": false,
+      "description": "MP3 lossy compressed audio stream."
+    },
+    {
+      "mime_type": "audio/wav",
+      "category": "audio",
+      "extensions": [".wav"],
+      "compressible": true,
+      "charset_utf8": false,
+      "description": "Uncompressed PCM Waveform Audio container format."
+    },
+    {
+      "mime_type": "video/mp4",
+      "category": "video",
+      "extensions": [".mp4"],
+      "compressible": false,
+      "charset_utf8": false,
+      "description": "MPEG-4 multimedia video container format."
+    },
+    {
+      "mime_type": "video/webm",
+      "category": "video",
+      "extensions": [".webm"],
+      "compressible": false,
+      "charset_utf8": false,
+      "description": "Open web video format built on VP8, VP9, or AV1 codecs."
+    },
+    {
+      "mime_type": "font/woff2",
+      "category": "font",
+      "extensions": [".woff2"],
+      "compressible": false,
+      "charset_utf8": false,
+      "description": "Web Open Font Format 2 with built-in Brotli compression for fast web typography."
+    },
+    {
+      "mime_type": "multipart/form-data",
+      "category": "multipart",
+      "extensions": [],
+      "compressible": false,
+      "charset_utf8": false,
+      "description": "Boundary-delimited multipart payload used for HTML file uploads and binary form submissions."
+    }
+  ]
+}

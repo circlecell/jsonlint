@@ -1,5 +1,5 @@
 ---
-title: "JSON Date Format: ISO 8601 Examples and Best Practices"
+title: "JSON Date Format: ISO 8601 Guide & Examples"
 description: "JSON has no date type. Learn how to represent dates and timestamps with ISO 8601 strings, UTC offsets, Unix time, and JSON Schema."
 category: foundations
 priority: 40

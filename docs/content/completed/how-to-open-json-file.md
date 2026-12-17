@@ -1,5 +1,5 @@
 ---
-title: "How to Open a JSON File on Windows, macOS, Linux, and the Web"
+title: "How to Open a JSON File on Any OS"
 description: "Open, view, format, and edit JSON files using a browser, code editor, command line, or JSONLint on Windows, macOS, and Linux."
 category: foundations
 priority: 20

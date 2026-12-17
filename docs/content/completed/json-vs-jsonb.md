@@ -1,5 +1,5 @@
 ---
-title: "JSON vs JSONB in PostgreSQL: Differences, Performance, and Indexing"
+title: "JSON vs JSONB in PostgreSQL: Differences & Speed"
 description: "Compare PostgreSQL json and jsonb storage, indexing, query performance, duplicate keys, and the cases where each data type fits."
 category: comparisons
 priority: 30

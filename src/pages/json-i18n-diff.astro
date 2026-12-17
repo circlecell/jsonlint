@@ -1,0 +1,263 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonI18nDiff } from '@/components/tools/JsonI18nDiff';
+
+const faqs = [
+  {
+    question: 'Which i18n frameworks and JSON formats does this localization checker support?',
+    answer:
+      'It works with any nested or flat JSON translation file used by i18next, react-i18next, next-intl, react-intl, FormatJS, vue-i18n, Angular ngx-translate, and custom localization pipelines. Nested objects are flattened to dot-notation paths for auditing and reconstructed accurately when exporting.',
+  },
+  {
+    question: 'What placeholder syntaxes are checked for mismatches?',
+    answer:
+      'The placeholder validator automatically detects and compares single-brace ICU tokens ({name}, {count, plural, ...}), double-brace i18next/Mustache tokens ({{count}}), JavaScript template variables (${var}), Ruby/Polyglot tokens (%{var}), and printf format specifiers (%s, %d, %1$s).',
+  },
+  {
+    question: 'How does Download Synced Target JSON handle missing and orphan keys?',
+    answer:
+      'Synced Target JSON rebuilds your target locale in the exact key order of your base locale while keeping every existing translation intact. You can choose whether missing keys are stubbed with base locale text or empty strings (""), and toggle whether deprecated extra/orphan keys should be dropped.',
+  },
+  {
+    question: 'Is my unreleased product copy kept private?',
+    answer:
+      'Yes. All JSON parsing, flattening, placeholder validation, CSV generation, and file downloads happen 100% client-side in your browser. Your localization files never touch a remote server.',
+  },
+];
+---
+
+<ToolLayout
+  title="i18n JSON Diff — Find Missing Translation Keys"
+  description="Compare localization JSON files online. Find missing keys, extra keys, untranslated strings, and broken {var} placeholders, then export CSV or synced JSON."
+  canonicalPath="/json-i18n-diff"
+  heading="i18n / Translation JSON Diff"
+  subtitle="Compare base and target locale JSON files to find missing keys, untranslated strings, and broken placeholders:"
+  keywords={[
+    'i18n json diff',
+    'compare translation json',
+    'find missing translation keys',
+    'json localization checker',
+    'i18next missing keys',
+    'next-intl translation diff',
+    'placeholder mismatch checker',
+  ]}
+  faqs={faqs}
+>
+  <JsonI18nDiff client:load slot="tool" />
+
+  <h2>Why a Dedicated i18n JSON Diff Beats Generic Diff Tools</h2>
+  <p>
+    A standard <a href="/json-diff">JSON diff</a> highlights every single line as changed
+    when comparing <code>en.json</code> against <code>es.json</code> because the translated
+    strings are supposed to be different. What localization engineers and frontend teams
+    actually need is a structural and semantic audit: which keys were added to English but
+    forgotten in Spanish, which deprecated keys are still bloating your bundles, which
+    values were accidentally left untranslated, and—most critically—whether a translator
+    broke an interpolation variable.
+  </p>
+  <p>
+    This i18n JSON comparison tool flattens both nested and flat locale files into
+    dot-notation key paths (for example, <code>auth.login.title</code>) and runs a
+    five-category localization check instantly in your browser.
+  </p>
+
+  <h2>The 5 Localization Checks Explained</h2>
+  <ul>
+    <li>
+      <strong>Missing Keys</strong> — Keys that exist in your base locale
+      (<code>en.json</code>) but are absent from the target locale. Missing keys cause raw
+      key paths like <code>billing.invoice.downloadPdf</code> to leak into production UI or
+      silently fall back to English.
+    </li>
+    <li>
+      <strong>Placeholder Mismatches</strong> — Detects missing, renamed, or mistyped
+      interpolation tokens between base and target strings. A translator changing{' '}
+      <code>{'{name}'}</code> to <code>{'{nombre}'}</code> or dropping{' '}
+      <code>{'{{folder}}'}</code> can throw runtime formatting exceptions in{' '}
+      <code>react-intl</code>, <code>next-intl</code>, and ICU message formatters.
+    </li>
+    <li>
+      <strong>Untranslated Values</strong> — Flags non-empty strings whose target value is
+      character-for-character identical to the base locale—a common sign of copy-pasted
+      placeholders that slipped past review.
+    </li>
+    <li>
+      <strong>Extra / Orphan Keys</strong> — Keys present in the target locale that no
+      longer exist in the base locale, typically left behind after removing deprecated
+      screens or renaming namespaces.
+    </li>
+    <li>
+      <strong>Empty Values</strong> — Keys that exist in the target file with an empty
+      string (<code>""</code>) where the base locale has real copy, which causes blank
+      buttons or missing error messages in production.
+    </li>
+  </ul>
+
+  <h2>Catching Broken Placeholders Before Deploy</h2>
+  <p>
+    Placeholder corruption is the #1 cause of localization-related production crashes in
+    React, Next.js, and Vue apps. Human translators and machine translation tools often
+    translate variable names inside braces or drop a second specifier when reordering a
+    sentence. This checker compares token counts across all major interpolation syntaxes:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Syntax</th>
+        <th>Common Frameworks</th>
+        <th>Example Caught Bug</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>{'{var}'}</code> &amp; ICU</td>
+        <td>react-intl, next-intl, FormatJS, vue-i18n</td>
+        <td><code>{'{name}'}</code> translated into <code>{'{nombre}'}</code></td>
+      </tr>
+      <tr>
+        <td><code>{'{{var}}'}</code></td>
+        <td>i18next, react-i18next, Mustache</td>
+        <td><code>{'{{folder}}'}</code> omitted from translated sentence</td>
+      </tr>
+      <tr>
+        <td><code>%s</code>, <code>%d</code>, <code>%1$s</code></td>
+        <td>Android, iOS, gettext, sprintf</td>
+        <td><code>%d</code> replaced with <code>%s</code> or second arg dropped</td>
+      </tr>
+      <tr>
+        <td><code>{'${var}'}</code> / <code>{'%{var}'}</code></td>
+        <td>JS/TS templates, Rails i18n, Polyglot</td>
+        <td>Mismatched token name or missing sigil</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Example: Spot Issues Across Nested Locale Files</h2>
+  <p>
+    Even small nested files hide subtle bugs that are easy to miss during code review:
+  </p>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        Base locale (en.json):
+      </p>
+      <pre class="text-sm"><code>{`{
+  "auth": {
+    "welcome": "Welcome back, {name}!",
+    "ssoButton": "Sign in with SSO"
+  },
+  "errors": {
+    "timeout": "Request timed out."
+  }
+}`}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        Target locale (es.json):
+      </p>
+      <pre class="text-sm"><code>{`{
+  "auth": {
+    "welcome": "¡Bienvenido, {nombre}!"
+  },
+  "errors": {
+    "timeout": ""
+  },
+  "legacy": {
+    "banner": "Plan antiguo"
+  }
+}`}</code></pre>
+    </div>
+  </div>
+  <p>
+    In one glance, the audit flags <code>auth.welcome</code> as a placeholder mismatch
+    (missing <code>{'{name}'}</code>, unexpected <code>{'{nombre}'}</code>),{' '}
+    <code>auth.ssoButton</code> as missing, <code>errors.timeout</code> as empty, and{' '}
+    <code>legacy.banner</code> as an extra orphan key.
+  </p>
+
+  <h2>Translator Handoff: CSV, Nested JSON &amp; Synced Locale Export</h2>
+  <p>
+    Finding gaps is only half the workflow—getting clean files to translators and back
+    into Git is where teams lose hours every release sprint:
+  </p>
+  <ul>
+    <li>
+      <strong>Copy Missing Keys (Nested JSON)</strong> — Extracts only missing keys into a
+      valid nested JSON object matching your exact original hierarchy, ready to send to a
+      localization vendor or translation review tool.
+    </li>
+    <li>
+      <strong>Download Missing Keys for Translators (CSV)</strong> — Generates a UTF-8
+      BOM CSV spreadsheet with <code>key</code>, <code>status</code>,{' '}
+      <code>base_value</code>, blank <code>target_translation</code>, and required{' '}
+      <code>placeholders</code> columns so translators can open it directly in Excel or
+      Google Sheets without encoding glitches on accented or CJK characters.
+    </li>
+    <li>
+      <strong>Download Synced Target JSON</strong> — Rebuilds your target file in the same
+      key order as your base locale, preserving existing translations, optionally pruning
+      orphan keys, and stubbing missing keys with either the base source text or empty
+      strings (<code>""</code>) for clean Git pull requests.
+    </li>
+  </ul>
+
+  <h2>Common Questions</h2>
+
+  <h3>Which i18n frameworks and JSON formats does this localization checker support?</h3>
+  <p>
+    It works with any nested or flat JSON translation file used by <code>i18next</code>,{' '}
+    <code>react-i18next</code>, <code>next-intl</code>, <code>react-intl</code>,
+    FormatJS, <code>vue-i18n</code>, Angular <code>ngx-translate</code>, and custom
+    localization pipelines. Nested objects are flattened to dot-notation paths for auditing
+    and reconstructed accurately when exporting.
+  </p>
+
+  <h3>What placeholder syntaxes are checked for mismatches?</h3>
+  <p>
+    The placeholder validator automatically detects and compares single-brace ICU tokens
+    (<code>{'{name}'}</code>, <code>{'{count, plural, ...}'}</code>), double-brace{' '}
+    <code>i18next</code>/Mustache tokens (<code>{'{{count}}'}</code>), JavaScript template
+    variables (<code>{'${var}'}</code>), Ruby/Polyglot tokens (<code>{'%{var}'}</code>),
+    and <code>printf</code> format specifiers (<code>%s</code>, <code>%d</code>,{' '}
+    <code>%1$s</code>).
+  </p>
+
+  <h3>How does Download Synced Target JSON handle missing and orphan keys?</h3>
+  <p>
+    Synced Target JSON rebuilds your target locale in the exact key order of your base
+    locale while keeping every existing translation intact. You can choose whether missing
+    keys are stubbed with base locale text or empty strings (<code>""</code>), and toggle
+    whether deprecated extra/orphan keys should be dropped.
+  </p>
+
+  <h3>Is my unreleased product copy kept private?</h3>
+  <p>
+    Yes. All JSON parsing, flattening, placeholder validation, CSV generation, and file
+    downloads happen 100% client-side in your browser. Your localization files never touch
+    a remote server.
+  </p>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li>
+      <a href="/json-diff">JSON Compare &amp; Diff</a> — General-purpose structural diff
+      for API responses and config files
+    </li>
+    <li>
+      <a href="/json-flatten">JSON Flatten &amp; Unflatten</a> — Convert between nested
+      JSON hierarchies and flat dot-notation keys
+    </li>
+    <li>
+      <a href="/json-sort">JSON Sorter</a> — Alphabetically sort translation keys for
+      cleaner Git diffs
+    </li>
+    <li>
+      <a href="/json-to-csv">JSON to CSV Converter</a> — Convert structured JSON datasets
+      into spreadsheet-ready CSV
+    </li>
+    <li>
+      <a href="/">JSON Validator</a> — Validate locale JSON syntax and catch trailing
+      commas or unescaped quotes
+    </li>
+  </ul>
+</ToolLayout>

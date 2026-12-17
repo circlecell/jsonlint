@@ -1,5 +1,5 @@
 ---
-title: "Read and Write JSON Files in Python: load, loads, dump, and dumps"
+title: "Python JSON Guide: load, loads, dump & dumps"
 description: "Read, write, parse, and serialize JSON in Python with json.load, loads, dump, and dumps, plus error handling and practical file examples."
 category: languages
 priority: 10
@@ -501,7 +501,7 @@ state.set('processed_count', 42)
 - [JSON to CSV](/json-to-csv) — Convert JSON to spreadsheet format
 - [JSON to YAML](/json-to-yaml) — Convert to YAML for config files
 
-### Learn More
+### Further Python JSON Resources
 
 - [JSON Parse Error Guide](/json-parse-error) — Fix common parsing errors
 - [JSON Parse Error Guide](/json-parse-error) — Diagnose invalid syntax

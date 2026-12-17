@@ -1,0 +1,218 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonToSwiftConverter } from '@/components/tools/JsonToSwiftConverter';
+
+const jsonInputExample = `{
+  "id": 42,
+  "user_name": "grace_hopper",
+  "is_active": true,
+  "created_at": "2026-03-15T10:30:00Z",
+  "profile": {
+    "first_name": "Grace",
+    "avatar_url": null
+  }
+}`;
+
+const swiftOutputExample = `import Foundation
+
+struct Profile: Codable {
+    let firstName: String
+    let avatarUrl: String?
+
+    enum CodingKeys: String, CodingKey {
+        case firstName = "first_name"
+        case avatarUrl = "avatar_url"
+    }
+}
+
+struct User: Codable {
+    let id: Int
+    let userName: String
+    let isActive: Bool
+    let createdAt: String
+    let profile: Profile
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case userName = "user_name"
+        case isActive = "is_active"
+        case createdAt = "created_at"
+        case profile
+    }
+}`;
+
+const swiftDecodeExample = `let jsonData = Data(jsonString.utf8)
+let decoder = JSONDecoder()
+
+// Optional: decode ISO-8601 strings directly into Date properties
+decoder.dateDecodingStrategy = .iso8601
+
+let user = try decoder.decode(User.self, from: jsonData)
+print(user.userName, user.profile.firstName)`;
+
+const faqs = [
+  {
+    question: 'Should I use CodingKeys or JSONDecoder.keyDecodingStrategy = .convertFromSnakeCase?',
+    answer:
+      'Explicit CodingKeys give you compile-time control over irregular keys (like "userID", "url_2x", or "kebab-case") and avoid subtle bugs with acronyms. If every key in an API follows strict snake_case, you can uncheck CodingKeys and set decoder.keyDecodingStrategy = .convertFromSnakeCase instead.',
+  },
+  {
+    question: 'When should I choose struct vs. class in Swift Codable models?',
+    answer:
+      'Prefer struct for almost all API models—structs are value types, automatically synthesize Codable initializers, and work cleanly with SwiftUI and Swift Concurrency (Sendable). Use class only when you need reference semantics, inheritance, or Objective-C interoperability.',
+  },
+  {
+    question: 'Why does JSONDecoder throw keyNotFound or valueNotFound?',
+    answer:
+      'Those errors happen when a non-optional property is missing or null in the JSON payload. Toggle the Optionals checkbox to generate optional properties (T?) for fields that an API may omit.',
+  },
+  {
+    question: 'Does this converter send my JSON to an external server?',
+    answer:
+      'No. All parsing and Swift code generation run completely client-side in your browser, so unreleased API schemas and production payloads stay private.',
+  },
+];
+---
+
+<ToolLayout
+  title="JSON to Swift Converter — Codable Structs"
+  description="Convert JSON to Swift Codable structs with automatic CodingKeys for snake_case to camelCase mapping. Free browser-based Swift model generator."
+  canonicalPath="/json-to-swift"
+  heading="JSON to Swift Converter"
+  subtitle="Generate Swift Codable structs and CodingKeys from JSON. Paste your JSON:"
+  faqs={faqs}
+>
+  <JsonToSwiftConverter client:load slot="tool" />
+
+  <h2>Generate Swift Codable Structs from JSON</h2>
+  <p>
+    Convert any REST API response or configuration file into clean, type-safe Swift{' '}
+    <code>Codable</code> models ready for iOS, macOS, watchOS, and server-side Swift.
+    The generator recursively creates nested structs in dependency order, converts{' '}
+    <code>snake_case</code> and <code>kebab-case</code> keys to camelCase Swift
+    properties, and synthesizes <code>CodingKeys</code> enums automatically.
+  </p>
+
+  <h2>Practical Example</h2>
+  <p>Given a JSON payload with nested objects, nulls, and snake_case keys:</p>
+  <pre><code>{jsonInputExample}</code></pre>
+
+  <p>The converter outputs Foundation-ready Swift code:</p>
+  <pre><code>{swiftOutputExample}</code></pre>
+
+  <h2>Using Generated Code with JSONDecoder</h2>
+  <p>
+    Pass your raw UTF-8 <code>Data</code> straight into Swift&apos;s built-in{' '}
+    <code>JSONDecoder</code>:
+  </p>
+  <pre><code>{swiftDecodeExample}</code></pre>
+
+  <h2>Converter Options Explained</h2>
+  <ul>
+    <li>
+      <strong>Name</strong> — Sets the root Swift type name (for example,{' '}
+      <code>UserResponse</code>); nested objects derive PascalCase names from their JSON key.
+    </li>
+    <li>
+      <strong>Codable</strong> — Conforms every generated type to Swift&apos;s{' '}
+      <code>Codable</code> protocol (<code>Encodable &amp; Decodable</code>).
+    </li>
+    <li>
+      <strong>CodingKeys</strong> — Emits a <code>CodingKeys: String, CodingKey</code>{' '}
+      enum whenever any JSON key differs from its camelCase Swift property name.
+    </li>
+    <li>
+      <strong>Use class</strong> — Generates mutable <code>class</code> declarations
+      with <code>var</code> properties instead of immutable <code>struct</code> types
+      with <code>let</code> constants.
+    </li>
+    <li>
+      <strong>Optionals</strong> — Marks all fields optional (<code>T?</code>) so
+      decoding succeeds even when optional fields are omitted or <code>null</code>.
+    </li>
+  </ul>
+
+  <h2>Type Mapping</h2>
+  <table>
+    <thead>
+      <tr><th>JSON</th><th>Swift</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>string</td><td><code>String</code></td></tr>
+      <tr><td>integer</td><td><code>Int</code></td></tr>
+      <tr><td>decimal</td><td><code>Double</code></td></tr>
+      <tr><td>boolean</td><td><code>Bool</code></td></tr>
+      <tr><td>null</td><td><code>String?</code></td></tr>
+      <tr><td>array</td><td><code>[T]</code> (<code>[Any]</code> if empty)</td></tr>
+      <tr><td>object</td><td>Nested <code>struct</code> or <code>class</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Common Pitfalls in Swift JSON Decoding</h2>
+  <ul>
+    <li>
+      <strong>Incomplete CodingKeys enums</strong> — Once you declare a{' '}
+      <code>CodingKeys</code> enum, Swift requires every stored property you want decoded
+      to appear as a case, even if its JSON key matches the property name.
+    </li>
+    <li>
+      <strong>Double vs. Int mismatches</strong> — If a price field is <code>10</code>{' '}
+      in your sample JSON but <code>10.99</code> in production, decoding as{' '}
+      <code>Int</code> will throw <code>typeMismatch</code>. Change monetary or
+      decimal fields to <code>Double</code> or <code>Decimal</code>.
+    </li>
+    <li>
+      <strong>ISO-8601 date strings</strong> — JSON has no native date type, so timestamps
+      infer as <code>String</code>. Change them to <code>Date</code> and set{' '}
+      <code>decoder.dateDecodingStrategy = .iso8601</code> when you want typed dates.
+    </li>
+    <li>
+      <strong>Swift 6 concurrency</strong> — Generated <code>struct</code> models with
+      value-type properties can adopt <code>Sendable</code> cleanly across actors and async tasks.
+    </li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>Should I use CodingKeys or JSONDecoder.keyDecodingStrategy = .convertFromSnakeCase?</h3>
+  <p>
+    Explicit <code>CodingKeys</code> give you compile-time control over irregular keys
+    (like <code>"userID"</code>, <code>"url_2x"</code>, or <code>"kebab-case"</code>)
+    and avoid subtle bugs with acronyms. If every key in an API follows strict
+    snake_case, you can uncheck <strong>CodingKeys</strong> and set{' '}
+    <code>decoder.keyDecodingStrategy = .convertFromSnakeCase</code> instead.
+  </p>
+
+  <h3>When should I choose struct vs. class in Swift Codable models?</h3>
+  <p>
+    Prefer <code>struct</code> for almost all API models—structs are value types,
+    automatically synthesize <code>Codable</code> initializers, and work cleanly with
+    SwiftUI and Swift Concurrency (<code>Sendable</code>). Use <code>class</code> only
+    when you need reference semantics, inheritance, or Objective-C interoperability.
+  </p>
+
+  <h3>Why does JSONDecoder throw keyNotFound or valueNotFound?</h3>
+  <p>
+    Those errors happen when a non-optional property is missing or <code>null</code> in
+    the JSON payload. Toggle the <strong>Optionals</strong> checkbox to generate
+    optional properties (<code>T?</code>) for fields that an API may omit.
+  </p>
+
+  <h3>Does this converter send my JSON to an external server?</h3>
+  <p>
+    No. All parsing and Swift code generation run completely client-side in your
+    browser, so unreleased API schemas and production payloads stay private.
+  </p>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li><a href="/json-to-kotlin">JSON to Kotlin</a> — Generate Kotlin data classes for Android</li>
+    <li><a href="/json-to-typescript">JSON to TypeScript</a> — Generate TypeScript interfaces</li>
+    <li><a href="/json-editor">JSON Editor Online</a> — Edit sample payloads in code or tree view</li>
+    <li><a href="/json-search">JSON Search</a> — Inspect nested fields inside large API responses</li>
+    <li><a href="/json-size-analyzer">JSON Size Analyzer</a> — Measure payload size and nesting depth</li>
+    <li><a href="/json-escape">JSON Escape</a> — Escape JSON fixtures for XCTest and Swift Testing</li>
+    <li><a href="/">JSON Validator</a> — Validate JSON syntax first</li>
+    <li><a href="/pro">JSONLint Pro for Mac</a> — Native offline macOS app for Swift &amp; Apple developers</li>
+  </ul>
+</ToolLayout>

@@ -1,0 +1,229 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonStringifier } from '@/components/tools/JsonStringifier';
+
+const faqs = [
+  {
+    question: 'What is the difference between JSON Stringify and JSON Escape?',
+    answer:
+      'JSON Stringify serializes a complete JSON object, array, or value into a quoted string representation ready to embed in code, databases, or nested JSON payloads. JSON Escape escapes raw plain text strings (such as multi-line notes or Windows paths) into valid JSON string literals.',
+  },
+  {
+    question: 'How do I serialize a JavaScript object with JSON.stringify() spacing or replacers?',
+    answer:
+      'In JavaScript, pass a replacer array or function as the second argument to filter keys, and an indent number or string as the third argument—for example, JSON.stringify(obj, ["id", "name"], 2).',
+  },
+  {
+    question: 'How do I reverse a stringified JSON payload back into an object?',
+    answer:
+      'Use our JSON Unescape tool online, or call JSON.parse() in JavaScript (twice if the JSON object was stringified into an embedded string).',
+  },
+  {
+    question: 'Why do I see double backslashes in stringified output?',
+    answer:
+      'Double backslashes such as \\\\n occur when text that was already escaped gets stringified a second time. Unescape one layer first or pass the parsed object directly to JSON.stringify().',
+  },
+];
+---
+
+<ToolLayout
+  title="JSON Stringify Online — Convert Object to String"
+  description="Convert JSON objects and values into serialized strings with JSON.stringify() online. Supports custom replacers, spacing, and instant browser copy."
+  canonicalPath="/json-stringify"
+  heading="JSON Stringify"
+  subtitle="Serialize JSON objects and values into quoted strings for embedding in code, databases, or API payloads:"
+  faqs={faqs}
+>
+  <JsonStringifier client:load slot="tool" />
+
+  <div
+    class="not-prose mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg px-4 py-3 text-sm"
+    style="background: var(--bg-secondary); border: 1px solid var(--border-primary);"
+  >
+    <span style="color: var(--text-secondary);">Escaping plain text instead of a JSON object?</span>
+    <a href="/json-escape" class="font-medium hover:underline" style="color: var(--accent-blue);">
+      Use JSON Escape →
+    </a>
+    <span aria-hidden="true" style="color: var(--text-muted);">·</span>
+    <a href="/json-unescape" class="hover:underline" style="color: var(--accent-blue);">
+      Reverse with JSON Unescape →
+    </a>
+  </div>
+
+  <h2>What is JSON Stringify?</h2>
+  <p>
+    JSON Stringify converts a JSON object into an escaped string. The result
+    can be safely embedded inside another string—in code, databases, or even
+    nested within other JSON. All quotes, newlines, and special characters
+    get escaped so they don't break the containing context.
+  </p>
+
+  <h2>Before and After</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        Original JSON:
+      </p>
+      <pre><code>{`{
+  "message": "Hello, World!",
+  "count": 42
+}`}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        Stringified:
+      </p>
+      <pre><code>{`"{\\"message\\": \\"Hello, World!\\", \\"count\\": 42}"`}</code></pre>
+    </div>
+  </div>
+
+  <h2>When You Need This</h2>
+
+  <h3>Embedding JSON in JavaScript strings</h3>
+  <pre><code>{`const jsonTemplate = "{\\"name\\": \\"$name\\", \\"id\\": $id}";
+// Later: replace $name and $id with actual values`}</code></pre>
+
+  <h3>Storing JSON in a database text field</h3>
+  <p>
+    Some databases or ORMs expect a plain string. Stringifying ensures quotes
+    and special chars don't corrupt the data.
+  </p>
+
+  <h3>Nesting JSON inside JSON</h3>
+  <pre><code>{`{
+  "type": "log",
+  "payload": "{\\"level\\":\\"error\\",\\"msg\\":\\"Something failed\\"}"
+}`}</code></pre>
+  <p>
+    The inner JSON is a string value, not a nested object. This pattern is
+    common in logging systems and message queues.
+  </p>
+
+  <h3>Sending JSON in URL parameters</h3>
+  <p>
+    While URL encoding is usually better, sometimes you need to pass JSON
+    as a query parameter. Stringifying is the first step.
+  </p>
+
+  <h2>Characters That Get Escaped</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Character</th>
+        <th>Escaped As</th>
+        <th>Why</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>"</code></td>
+        <td><code>\"</code></td>
+        <td>Would end the string</td>
+      </tr>
+      <tr>
+        <td><code>\</code></td>
+        <td><code>\\</code></td>
+        <td>Escape character itself</td>
+      </tr>
+      <tr>
+        <td>Newline</td>
+        <td><code>\n</code></td>
+        <td>Invalid in JSON strings</td>
+      </tr>
+      <tr>
+        <td>Tab</td>
+        <td><code>\t</code></td>
+        <td>Control character</td>
+      </tr>
+      <tr>
+        <td>Carriage return</td>
+        <td><code>\r</code></td>
+        <td>Control character</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Stringify vs. Serialize</h2>
+  <p>
+    These terms are often used interchangeably, but technically:
+  </p>
+  <ul>
+    <li>
+      <strong>JSON.stringify()</strong> — Converts a JavaScript object to a JSON string
+    </li>
+    <li>
+      <strong>This tool</strong> — Takes JSON (already a string) and escapes it for embedding
+    </li>
+  </ul>
+  <p>
+    If you have a JavaScript object and want JSON, use <code>JSON.stringify(obj)</code>.
+    If you have JSON text and need it escaped, use this tool.
+  </p>
+
+  <h2>Programmatic Usage</h2>
+  <p>In JavaScript, double-stringify to get the escaped version:</p>
+  <pre><code>{`const obj = { message: "Hello" };
+const json = JSON.stringify(obj);        // '{"message":"Hello"}'
+const escaped = JSON.stringify(json);    // '"{\\"message\\":\\"Hello\\"}"'`}</code></pre>
+
+  <p>To reverse (unescape):</p>
+  <pre><code>{`const escaped = '"{\\"message\\":\\"Hello\\"}"';
+const json = JSON.parse(escaped);        // '{"message":"Hello"}'
+const obj = JSON.parse(json);            // { message: "Hello" }`}</code></pre>
+
+  <h2>Pro Tips</h2>
+  <ul>
+    <li>
+      💡 <strong>Check for double-escaping</strong> — If you see <code>\\n</code> instead
+      of <code>\n</code>, you've stringified twice
+    </li>
+    <li>
+      💡 <strong>Validate after unescaping</strong> — Use the <a href="/">JSON Validator</a> to
+      confirm you got valid JSON back
+    </li>
+    <li>
+      💡 <strong>Watch for encoding issues</strong> — Non-ASCII characters might need
+      additional handling depending on your system
+    </li>
+  </ul>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li><a href="/json-escape">JSON Escape Online</a> — Escape plain text strings, quotes, and newlines for JSON</li>
+    <li><a href="/json-unescape">JSON Unescape</a> — Convert stringified or escaped JSON back to readable JSON</li>
+    <li><a href="/">JSON Validator</a> — Validate and lint JSON syntax</li>
+    <li><a href="/json-formatter">JSON Formatter &amp; Beautifier</a> — Pretty-print JSON with custom indentation</li>
+    <li><a href="/json-diff">JSON Diff</a> — Compare two JSON documents side by side</li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>What is the difference between JSON Stringify and JSON Escape?</h3>
+  <p>
+    JSON Stringify serializes a complete JSON object, array, or value into a quoted
+    string representation ready to embed in code, databases, or nested JSON payloads.
+    If you only need to escape raw plain text (such as multi-line notes or Windows
+    file paths) into a JSON string value, use <a href="/json-escape">JSON Escape</a> instead.
+  </p>
+
+  <h3>How do I serialize a JavaScript object with JSON.stringify() spacing or replacers?</h3>
+  <p>
+    In JavaScript, pass a replacer array or function as the second argument to filter
+    keys, and an indent number or string as the third argument—for example,{' '}
+    <code>JSON.stringify(obj, ["id", "name"], 2)</code>.
+  </p>
+
+  <h3>How do I reverse a stringified JSON payload back into an object?</h3>
+  <p>
+    Use our <a href="/json-unescape">JSON Unescape</a> tool online, or call{' '}
+    <code>JSON.parse()</code> in JavaScript (twice if the JSON object was stringified
+    into an embedded string).
+  </p>
+
+  <h3>Why do I see double backslashes in stringified output?</h3>
+  <p>
+    Double backslashes such as <code>\\n</code> occur when text that was already
+    escaped gets stringified a second time. Unescape one layer first or pass the
+    parsed object directly to <code>JSON.stringify()</code>.
+  </p>
+</ToolLayout>

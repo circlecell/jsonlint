@@ -1,14 +1,16 @@
 ---
-title: "JSON Lines (JSONL) and NDJSON: Format, Examples, and Use Cases"
-description: "Learn how JSON Lines and NDJSON store one JSON value per line for streaming, logs, data pipelines, and large files."
+title: "JSON Lines (JSONL) & NDJSON Format Guide"
+description: "Learn how JSON Lines (JSONL) and NDJSON store one JSON value per line for streaming, logs, LLM batch files, and data pipelines, with validation examples."
 category: foundations
 priority: 10
-updated: "2026-08-14"
+updated: "2026-12-16"
 ---
 
 # JSON Lines (JSONL) and NDJSON: Format, Examples, and Use Cases
 
 JSON Lines—usually called **JSONL**—stores one complete JSON value on each line. **NDJSON** (newline-delimited JSON) describes the same practical format. It is useful when you need to process records one at a time instead of loading one large JSON array into memory.
+
+> **Try it live:** Validate every line of a `.jsonl` or `.ndjson` file—and convert between JSONL and JSON arrays in one click—with our interactive [JSONL / NDJSON Validator & Converter](/jsonl-validator). Building OpenAI or Anthropic batch files? Read our [JSONL LLM Batch & Fine-Tuning Guide](/jsonl-llm-batch-fine-tuning).
 
 ```json
 {"id":1,"event":"signup","active":true}
@@ -161,9 +163,9 @@ JSONL files also compress well. Files such as `events.jsonl.gz` can be decompres
 
 ## How to validate a JSONL file
 
-Because the complete file is not one JSON document, validate each non-empty line separately. When a line fails, report its line number and preserve the original record for debugging.
+Because the complete file is not one JSON document, validate each non-empty line separately. Paste your entire `.jsonl` or `.ndjson` sample directly into our [JSONL / NDJSON Validator & Converter](/jsonl-validator) to pinpoint invalid line numbers instantly or convert records to a standard JSON array.
 
-For a short sample, paste one line at a time into the [JSON validator](/). If the parser error is unclear, the [JSON error analyzer](/json-error-analyzer) explains common syntax failures. For standard JSON syntax and data types, see the [JSON format guide](/mastering-json-format).
+To inspect a single record in detail, paste it into the [JSON Validator](/) or check the [JSON Error Analyzer](/json-error-analyzer). For standard JSON syntax and data types, see the [JSON format guide](/mastering-json-format).
 
 ## Frequently asked questions
 
@@ -179,8 +181,12 @@ A JSON string can contain the escaped characters `\n`, but not a literal unescap
 
 Not on the whole file. Parse each line independently, or first convert the records into a valid JSON array.
 
-## References
+## Related Tools and Guides
 
+- [JSONL / NDJSON Validator & Converter](/jsonl-validator) — Validate every JSONL line and convert between JSONL and JSON arrays
+- [JSONL LLM Batch & Fine-Tuning Guide](/jsonl-llm-batch-fine-tuning) — Exact JSONL schemas for OpenAI Batch API, fine-tuning, and Anthropic Message Batches
+- [JSON Escape](/json-escape) — Escape multiline strings safely before writing JSONL records
+- [JSON Validator](/) — Validate and format individual JSON objects
 - [JSON Lines format documentation](https://jsonlines.org/)
 - [JSON specification (RFC 8259)](https://www.rfc-editor.org/rfc/rfc8259)
 

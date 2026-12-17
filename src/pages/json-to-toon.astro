@@ -1,0 +1,194 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonToToonConverter } from '@/components/tools/JsonToToonConverter';
+
+const keywords = [
+  'json to toon',
+  'token-oriented object notation',
+  'toon converter',
+  'reduce llm tokens',
+  'json token optimizer',
+  'gpt-4o token savings',
+  'claude prompt compression',
+  'toon format online',
+];
+
+const faqs = [
+  {
+    question: 'What is TOON (Token-Oriented Object Notation)?',
+    answer:
+      'TOON (Token-Oriented Object Notation) is a compact, human-readable, lossless serialization format designed specifically for Large Language Model prompts. It combines YAML-like indentation for nested objects with CSV-like tabular headers for uniform arrays of objects, eliminating repeated JSON keys, braces, and quotes.',
+  },
+  {
+    question: 'How many LLM tokens does converting JSON to TOON actually save?',
+    answer:
+      'For payloads containing uniform arrays of objects—such as API user lists, product catalogs, or RAG retrieval results—TOON typically reduces token usage by 35% to 60% compared to pretty-printed JSON and 20% to 40% compared to minified JSON under o200k_base and cl100k_base tokenizers.',
+  },
+  {
+    question: 'Is JSON to TOON conversion lossless and reversible?',
+    answer:
+      'Yes. TOON preserves exact JSON data types—strings, numbers, booleans, null, arrays, and nested objects—using deterministic quoting whenever strings contain delimiters, colons, newlines, or look like numbers or keywords. You can decode TOON back into deep-equal JSON using our TOON to JSON Converter.',
+  },
+  {
+    question: 'When should I pick comma, tab, or pipe delimiters in TOON?',
+    answer:
+      'Comma is the compact default for general payloads. Switch to Tab or Pipe when your string fields frequently contain commas (such as street addresses, descriptions, or formatted numbers), because avoiding quote escapes saves additional tokens and improves readability.',
+  },
+  {
+    question: 'Does this JSON to TOON converter send my data to a server?',
+    answer:
+      'No. All JSON parsing, TOON encoding, and exact tiktoken token counting run 100% client-side inside your browser. Proprietary prompts, customer records, and tool outputs never leave your device.',
+  },
+];
+
+const sampleJson = `{
+  "users": [
+    { "id": 101, "name": "Ada Lovelace", "role": "admin", "active": true },
+    { "id": 102, "name": "Grace Hopper", "role": "engineer", "active": true }
+  ]
+}`;
+
+const sampleToon = `users[2]{id,name,role,active}:
+  101,Ada Lovelace,admin,true
+  102,Grace Hopper,engineer,true`;
+---
+
+<ToolLayout
+  title="JSON to TOON Converter — Cut LLM Tokens Online"
+  description="Convert JSON to TOON (Token-Oriented Object Notation) online with a live tiktoken savings meter. Shrink LLM prompt tokens by 30-60% for GPT-4o and Claude."
+  canonicalPath="/json-to-toon"
+  heading="JSON to TOON Converter"
+  subtitle="Convert JSON into compact Token-Oriented Object Notation (TOON) and measure exact tiktoken savings in real time:"
+  keywords={keywords}
+  faqs={faqs}
+>
+  <JsonToToonConverter client:load slot="tool" />
+
+  <h2>Why Convert JSON to TOON for LLM Prompts?</h2>
+  <p>
+    Standard JSON is verbose for Large Language Model tokenizers. Every object in an array repeats
+    the same field names, quotes, colons, braces, and indentation. When you pass database rows,
+    product catalogs, or RAG results into GPT-4o, Claude, or Gemini, structural punctuation often
+    consumes over half of your billed input tokens.
+  </p>
+  <p>
+    <strong>TOON (Token-Oriented Object Notation)</strong> removes that syntactic overhead while
+    staying 100% lossless and readable. By declaring shared column headers once per array and using
+    clean indentation for nested objects, TOON fits more context into every prompt at lower cost.
+  </p>
+
+  <h2>How TOON Syntax Works</h2>
+  <p>
+    Compare a standard JSON array of user records against its equivalent TOON representation:
+  </p>
+  <pre><code>{sampleJson}</code></pre>
+  <p>Encoded in TOON, the repeated keys collapse into a single tabular declaration:</p>
+  <pre><code>{sampleToon}</code></pre>
+
+  <h3>Tabular Arrays, Primitive Arrays, and Mixed Lists</h3>
+  <ul>
+    <li>
+      <strong>Uniform tabular arrays</strong> — Arrays of flat objects with matching keys emit a
+      single <code>{`key[N]{col1,col2}:`}</code> header followed by one delimited row per record.
+      This is where the steepest token savings occur.
+    </li>
+    <li>
+      <strong>Inline primitive arrays</strong> — Arrays of strings, numbers, booleans, or nulls
+      serialize onto one compact line such as <code>tags[3]: keyboards,audio,accessories</code>.
+    </li>
+    <li>
+      <strong>Mixed and nested arrays</strong> — Arrays containing heterogeneous types or deeply
+      nested objects fall back gracefully to YAML-style hyphenated list items (<code>- key: value</code>)
+      so arbitrary JSON structures round-trip without losing fidelity.
+    </li>
+    <li>
+      <strong>Smart minimal quoting</strong> — Strings are left unquoted unless they are empty,
+      have leading or trailing whitespace, match keywords (<code>true</code>, <code>false</code>,
+      <code>null</code>) or numeric patterns, or contain colons, newlines, or the active delimiter.
+    </li>
+  </ul>
+
+  <h3>Choosing the Right Delimiter</h3>
+  <p>
+    TOON supports comma (<code>,</code>), tab (<code>\t</code>), and pipe (<code>|</code>)
+    delimiters. Selecting Tab or Pipe embeds the delimiter inside the length bracket (such as{' '}
+    <code>products[5|]</code>) so compliant decoders detect it automatically. Tab delimiters often
+    achieve the lowest token counts on <code>o200k_base</code> because tabs avoid quoting strings
+    that contain commas.
+  </p>
+
+  <h2>Measuring Exact Savings with the Live Token Meter</h2>
+  <p>
+    The live meter above runs the real <code>js-tiktoken</code> BPE engine directly in your browser
+    for both <code>o200k_base</code> (GPT-4o, GPT-4.1, o3) and <code>cl100k_base</code> (GPT-4,
+    GPT-3.5). Rather than comparing TOON only against heavily indented JSON, it benchmarks
+    <strong>Pretty JSON</strong>, <strong>Minified JSON</strong>, and <strong>TOON</strong> side
+    by side so you can see exactly how much you save on top of standard minification.
+  </p>
+  <p>
+    Want deeper dataset numbers across flat tables, nested APIs, and tool calls? Read our{' '}
+    <a href="/json-vs-toon-llm-token-benchmarks">JSON vs. TOON LLM Token Benchmarks</a>, inspect
+    raw JSON costs in the <a href="/json-token-counter">JSON Token Counter</a>, or decode TOON
+    payloads back to JSON with the <a href="/toon-to-json">TOON to JSON Converter</a>.
+  </p>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>What is TOON (Token-Oriented Object Notation)?</h3>
+  <p>
+    TOON (Token-Oriented Object Notation) is a compact, human-readable, lossless serialization
+    format designed specifically for Large Language Model prompts. It combines YAML-like
+    indentation for nested objects with CSV-like tabular headers for uniform arrays of objects,
+    eliminating repeated JSON keys, braces, and quotes.
+  </p>
+
+  <h3>How many LLM tokens does converting JSON to TOON actually save?</h3>
+  <p>
+    For payloads containing uniform arrays of objects—such as API user lists, product catalogs, or
+    RAG retrieval results—TOON typically reduces token usage by 35% to 60% compared to
+    pretty-printed JSON and 20% to 40% compared to minified JSON under <code>o200k_base</code> and{' '}
+    <code>cl100k_base</code> tokenizers.
+  </p>
+
+  <h3>Is JSON to TOON conversion lossless and reversible?</h3>
+  <p>
+    Yes. TOON preserves exact JSON data types—strings, numbers, booleans, <code>null</code>,
+    arrays, and nested objects—using deterministic quoting whenever strings contain delimiters,
+    colons, newlines, or look like numbers or keywords. You can decode TOON back into deep-equal
+    JSON using our <a href="/toon-to-json">TOON to JSON Converter</a>.
+  </p>
+
+  <h3>When should I pick comma, tab, or pipe delimiters in TOON?</h3>
+  <p>
+    Comma is the compact default for general payloads. Switch to Tab or Pipe when your string
+    fields frequently contain commas (such as street addresses, descriptions, or formatted
+    numbers), because avoiding quote escapes saves additional tokens and improves readability.
+  </p>
+
+  <h3>Does this JSON to TOON converter send my data to a server?</h3>
+  <p>
+    No. All JSON parsing, TOON encoding, and exact tiktoken token counting run 100% client-side
+    inside your browser. Proprietary prompts, customer records, and tool outputs never leave your
+    device.
+  </p>
+
+  <h2>Related Tools &amp; Benchmarks</h2>
+  <ul>
+    <li>
+      <a href="/toon-to-json">TOON to JSON Converter</a> — Decode TOON documents back into
+      validated, pretty-printed or minified JSON
+    </li>
+    <li>
+      <a href="/json-token-counter">JSON Token Counter</a> — Count and estimate GPT and Claude
+      tokens and API prompt costs for JSON payloads
+    </li>
+    <li>
+      <a href="/json-vs-toon-llm-token-benchmarks">JSON vs. TOON LLM Token Benchmarks</a> — Detailed
+      token, latency, and retrieval-accuracy benchmarks comparing JSON and TOON
+    </li>
+    <li>
+      <a href="/json-minify">JSON Minify</a> — Strip whitespace from JSON payloads before sending
+      to APIs or models
+    </li>
+  </ul>
+</ToolLayout>

@@ -1,0 +1,214 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonToRustConverter } from '@/components/tools/JsonToRustConverter';
+
+const jsonInputExample = `{
+  "id": 9001,
+  "userName": "ferris",
+  "isActive": true,
+  "tags": ["rust", "serde"],
+  "profile": {
+    "displayName": "Ferris the Crab",
+    "bio": null
+  }
+}`;
+
+const rustOutputExample = `use serde::{Deserialize, Serialize};
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct Profile {
+    pub display_name: String,
+    pub bio: Option<String>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct User {
+    pub id: i32,
+    pub user_name: String,
+    pub is_active: bool,
+    pub tags: Vec<String>,
+    pub profile: Profile,
+}`;
+
+const rustUsageExample = `// Cargo.toml:
+// serde = { version = "1.0", features = ["derive"] }
+// serde_json = "1.0"
+
+fn main() -> Result<(), serde_json::Error> {
+    let payload = r#"{"id":1,"userName":"ferris","isActive":true,"tags":["rust"],"profile":{"displayName":"Ferris","bio":null}}"#;
+    let user: User = serde_json::from_str(payload)?;
+    println!("{:#?}", user);
+
+    let serialized = serde_json::to_string_pretty(&user)?;
+    println!("{}", serialized);
+    Ok(())
+}`;
+
+const faqs = [
+  {
+    question: 'How does #[serde(rename_all = "camelCase")] work?',
+    answer:
+      'Rust convention requires snake_case field names (user_name), while many JSON APIs use camelCase (userName). Adding #[serde(rename_all = "camelCase")] maps every Rust field automatically without repeating #[serde(rename = "...")] on each field.',
+  },
+  {
+    question: 'What happens if a JSON field is missing rather than null?',
+    answer:
+      'Serde accepts both missing keys and explicit null for Option<T> fields, and you can also add #[serde(default)] on non-optional fields (like Vec<T> or bool) so missing keys fall back to Default::default() instead of returning an error.',
+  },
+  {
+    question: 'How do I handle Rust reserved keywords like "type" or "match" in JSON keys?',
+    answer:
+      'Prefix the Rust field name with a raw identifier (pub r#type: String) or rename the field using #[serde(rename = "type")] pub kind: String so it compiles cleanly while still matching the JSON key.',
+  },
+  {
+    question: 'Does this converter send my JSON to a server?',
+    answer:
+      'No. All JSON parsing and Rust struct generation happen 100% locally in your browser—your API responses and data structures never leave your device.',
+  },
+];
+---
+
+<ToolLayout
+  title="JSON to Rust Converter - Generate Serde Structs Online"
+  description="Convert JSON to Rust structs with Serde derive macros. Generate type-safe Rust code with automatic field renaming."
+  canonicalPath="/json-to-rust"
+  heading="JSON to Rust Converter"
+  subtitle="Generate Rust structs from JSON. Paste your JSON:"
+  faqs={faqs}
+>
+  <JsonToRustConverter client:load slot="tool" />
+
+  <h2>Generate Rust Structs from JSON</h2>
+  <p>
+    Turn raw JSON API payloads, webhook bodies, or config files into idiomatic Rust{' '}
+    <code>struct</code> definitions with Serde <code>Serialize</code> and{' '}
+    <code>Deserialize</code> derive macros. The tool recursively generates nested
+    structs, converts camelCase or kebab-case keys into Rust <code>snake_case</code>{' '}
+    identifiers, and configures <code>#[serde(rename_all = ...)]</code> or per-field{' '}
+    <code>#[serde(rename = ...)]</code> attributes automatically.
+  </p>
+
+  <h2>Practical Example</h2>
+  <p>Given a nested camelCase JSON object:</p>
+  <pre><code>{jsonInputExample}</code></pre>
+
+  <p>The converter produces ready-to-compile Serde structs:</p>
+  <pre><code>{rustOutputExample}</code></pre>
+
+  <h2>Using Generated Code with serde_json</h2>
+  <p>
+    Add <code>serde</code> (with the <code>derive</code> feature) and{' '}
+    <code>serde_json</code> to <code>Cargo.toml</code>, then deserialize directly:
+  </p>
+  <pre><code>{rustUsageExample}</code></pre>
+
+  <h2>Converter Options Explained</h2>
+  <ul>
+    <li>
+      <strong>Name</strong> — Sets the root Rust struct name (defaults to{' '}
+      <code>Root</code>); nested objects become PascalCase sibling structs.
+    </li>
+    <li>
+      <strong>Serde</strong> — Adds <code>use serde::&#123;Deserialize, Serialize&#125;;</code>{' '}
+      and derives <code>Serialize, Deserialize</code> on every generated struct.
+    </li>
+    <li>
+      <strong>Debug &amp; Clone</strong> — Includes <code>Debug</code> (for{' '}
+      <code>println!("{`{:?}`}")</code> logging) and <code>Clone</code> in the derive list.
+    </li>
+    <li>
+      <strong>rename_all</strong> — Choose <code>camelCase</code>,{' '}
+      <code>snake_case</code>, or <code>None</code> (which emits individual{' '}
+      <code>#[serde(rename = "...")]</code> attributes only on keys that differ from
+      their Rust field name).
+    </li>
+  </ul>
+
+  <h2>Type Mapping</h2>
+  <table>
+    <thead>
+      <tr><th>JSON</th><th>Rust</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>string</td><td><code>String</code></td></tr>
+      <tr><td>integer</td><td><code>i32</code> / <code>i64</code> (outside 32-bit range)</td></tr>
+      <tr><td>decimal</td><td><code>f64</code></td></tr>
+      <tr><td>boolean</td><td><code>bool</code></td></tr>
+      <tr><td>null</td><td><code>Option&lt;String&gt;</code></td></tr>
+      <tr><td>array</td><td><code>Vec&lt;T&gt;</code> (<code>Vec&lt;serde_json::Value&gt;</code> if empty)</td></tr>
+      <tr><td>object</td><td>Nested <code>pub struct</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Common Pitfalls in Rust Serde Deserialization</h2>
+  <ul>
+    <li>
+      <strong>Integer width &amp; unsigned IDs</strong> — Small sample integers infer as{' '}
+      <code>i32</code>. Promote database IDs, timestamps, and non-negative counters to{' '}
+      <code>i64</code> or <code>u64</code> so large production values never fail to parse.
+    </li>
+    <li>
+      <strong>Reserved Rust keywords</strong> — JSON keys such as <code>type</code>,{' '}
+      <code>ref</code>, or <code>match</code> are reserved in Rust. Rename them with{' '}
+      <code>#[serde(rename = "type")]</code> or use raw identifiers like{' '}
+      <code>r#type</code>.
+    </li>
+    <li>
+      <strong>Mixed-type or dynamic JSON values</strong> — If a field can hold either a
+      string or an object (or an arbitrary map), switch its type to{' '}
+      <code>serde_json::Value</code> or a tagged Rust <code>enum</code>.
+    </li>
+    <li>
+      <strong>Strict vs. lenient unknown fields</strong> — Serde ignores extra JSON keys
+      by default. Add <code>#[serde(deny_unknown_fields)]</code> only for config files
+      where typos should fail fast.
+    </li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+
+  <h3>How does #[serde(rename_all = "camelCase")] work?</h3>
+  <p>
+    Rust convention requires <code>snake_case</code> field names (<code>user_name</code>),
+    while many JSON APIs use <code>camelCase</code> (<code>userName</code>). Adding{' '}
+    <code>#[serde(rename_all = "camelCase")]</code> maps every Rust field automatically
+    without repeating <code>#[serde(rename = "...")]</code> on each field.
+  </p>
+
+  <h3>What happens if a JSON field is missing rather than null?</h3>
+  <p>
+    Serde accepts both missing keys and explicit <code>null</code> for{' '}
+    <code>Option&lt;T&gt;</code> fields, and you can also add{' '}
+    <code>#[serde(default)]</code> on non-optional fields (like <code>Vec&lt;T&gt;</code>{' '}
+    or <code>bool</code>) so missing keys fall back to <code>Default::default()</code>{' '}
+    instead of returning an error.
+  </p>
+
+  <h3>How do I handle Rust reserved keywords like "type" or "match" in JSON keys?</h3>
+  <p>
+    Prefix the Rust field name with a raw identifier (<code>pub r#type: String</code>)
+    or rename the field using <code>#[serde(rename = "type")] pub kind: String</code> so
+    it compiles cleanly while still matching the JSON key.
+  </p>
+
+  <h3>Does this converter send my JSON to a server?</h3>
+  <p>
+    No. All JSON parsing and Rust struct generation happen 100% locally in your
+    browser—your API responses and data structures never leave your device.
+  </p>
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li><a href="/json-to-go">JSON to Go</a> — Generate Go structs with json tags</li>
+    <li><a href="/json-to-typescript">JSON to TypeScript</a> — Generate TypeScript interfaces</li>
+    <li><a href="/json-to-kotlin">JSON to Kotlin</a> — Generate Kotlin data classes</li>
+    <li><a href="/json-editor">JSON Editor Online</a> — Edit sample payloads in code or tree view</li>
+    <li><a href="/json-search">JSON Search</a> — Search nested keys across large JSON payloads</li>
+    <li><a href="/json-size-analyzer">JSON Size Analyzer</a> — Inspect payload byte size and nesting depth</li>
+    <li><a href="/json-escape">JSON Escape</a> — Escape JSON strings for Rust unit tests</li>
+    <li><a href="/">JSON Validator</a> — Validate JSON syntax before generating structs</li>
+    <li><a href="/pro">JSONLint Pro for Mac</a> — Native offline macOS JSON toolkit</li>
+  </ul>
+</ToolLayout>

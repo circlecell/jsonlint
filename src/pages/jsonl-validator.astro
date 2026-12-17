@@ -1,0 +1,196 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonlValidator } from '@/components/tools/JsonlValidator';
+
+const faqs = [
+  {
+    question: 'What is the difference between JSONL and NDJSON?',
+    answer:
+      'JSONL (JSON Lines) and NDJSON (Newline Delimited JSON) refer to the same line-oriented format: a UTF-8 text file where every line is a complete, standalone JSON value separated by a newline (\\n). The extensions .jsonl and .ndjson are interchangeable across OpenAI, Anthropic, BigQuery, DuckDB, and log pipelines.',
+  },
+  {
+    question: 'Does this JSONL validator upload my dataset or log files to a server?',
+    answer:
+      'No. Line-by-line validation with @jsonlint/core, JSON Array conversion, CSV export, and JSON-to-JSONL serialization all execute locally in your browser. Proprietary fine-tuning datasets, API batch payloads, and production logs never leave your device.',
+  },
+  {
+    question: 'Why does a regular JSON validator reject valid JSONL files?',
+    answer:
+      'Standard RFC 8259 JSON allows only a single root value per document. When two JSON objects appear on consecutive lines without surrounding brackets and commas, standard parsers report an E002 trailing content error. A JSONL validator parses each line independently and pinpoints exact line and column errors.',
+  },
+  {
+    question: 'How do I convert a JSON array into JSONL for OpenAI Batch API or fine-tuning?',
+    answer:
+      'Switch to the "JSON Array → JSONL" tab above, paste or upload your JSON array, and every element is automatically serialized onto its own compact line. Click Download .jsonl or open the output directly in the validator to double-check every line before uploading.',
+  },
+];
+
+const validJsonlExample = `{"custom_id":"req-1","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-4o-mini","messages":[{"role":"user","content":"Summarize RFC 8259."}]}}
+{"custom_id":"req-2","method":"POST","url":"/v1/chat/completions","body":{"model":"gpt-4o-mini","messages":[{"role":"user","content":"Explain NDJSON streaming."}]}}`;
+
+const badJsonlExample = `{
+  "id": 1,
+  "status": "ok"
+},
+{"id": 2, "status": "ok"}`;
+
+const goodJsonlExample = `{"id":1,"status":"ok"}
+{"id":2,"status":"ok"}`;
+---
+
+<ToolLayout
+  title="JSONL Validator & Converter — NDJSON Online"
+  description="Validate JSONL and NDJSON files line by line online with exact error diagnostics. Convert JSONL to JSON array or CSV for OpenAI Batch API and logs."
+  canonicalPath="/jsonl-validator"
+  heading="JSONL / NDJSON Validator & Converter"
+  subtitle="Validate JSON Lines line by line, inspect per-line syntax errors, and convert between JSONL, JSON arrays, and CSV:"
+  faqs={faqs}
+>
+  <JsonlValidator client:load slot="tool" />
+
+  <h2>Validate JSONL &amp; NDJSON Line by Line</h2>
+  <p>
+    <strong>JSON Lines (JSONL)</strong>—also known as <strong>Newline Delimited JSON (NDJSON)</strong>—has
+    become the default interchange format for LLM batch inference, fine-tuning datasets, structured
+    application logs, and streaming data warehouses. Unlike a monolithic JSON array that must be
+    loaded entirely into memory before parsing, JSONL places one independent JSON record on each
+    line so tools can stream, split, append, and process gigabytes of data row by row.
+  </p>
+  <p>
+    The catch is that a single malformed line—such as a trailing comma, unescaped newline inside a
+    prompt string, single-quoted key, or stray UTF-8 byte-order mark—can cause an entire OpenAI
+    Batch API upload, BigQuery load job, or fine-tuning run to fail. This validator runs{' '}
+    <code>@jsonlint/core</code> on every non-empty line in your browser, summarizes valid versus
+    broken rows, links every error code (like <code>E008</code> or <code>E013</code>) to its fix
+    guide, and converts clean records to a JSON array, CSV, or compacted JSONL in one click.
+  </p>
+
+  <h2>The 3 Core Rules of Valid JSONL</h2>
+  <p>
+    Every compliant <code>.jsonl</code> or <code>.ndjson</code> file follows three strict rules
+    defined by the JSON Lines specification:
+  </p>
+  <ol>
+    <li>
+      <strong>UTF-8 encoding without BOM</strong> — Files should be UTF-8 encoded. Windows editors
+      sometimes prepend an invisible U+FEFF byte-order mark (<code>E025</code>) to line 1, which
+      breaks strict batch uploaders. Use the one-click <em>Strip UTF-8 BOM</em> button if one is
+      detected.
+    </li>
+    <li>
+      <strong>Each line is a complete, valid JSON value</strong> — Most datasets store one JSON
+      object per line, though arrays and primitives are also legal. Pretty-printed multi-line objects
+      and trailing commas between lines are invalid.
+    </li>
+    <li>
+      <strong>Line separator is <code>\n</code></strong> — Records are separated by a newline
+      character (<code>\r\n</code> is tolerated when reading). Literal line breaks inside string
+      values must always be escaped as <code>\\n</code> so each record stays strictly on one line.
+    </li>
+  </ol>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        Invalid JSONL (multi-line object &amp; comma between records):
+      </p>
+      <pre><code>{badJsonlExample}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        Valid JSONL (one compact JSON object per line):
+      </p>
+      <pre><code>{goodJsonlExample}</code></pre>
+    </div>
+  </div>
+
+  <h2>JSONL for OpenAI Batch API, Anthropic Batches &amp; LLM Fine-Tuning</h2>
+  <p>
+    Modern LLM platforms rely heavily on JSONL for offline processing and supervised training
+    because each prompt-response pair can be validated and scheduled independently:
+  </p>
+  <ul>
+    <li>
+      <strong>OpenAI Batch API</strong> — Each line represents one HTTP request containing{' '}
+      <code>custom_id</code>, <code>method</code>, <code>url</code> (such as{' '}
+      <code>/v1/chat/completions</code> or <code>/v1/embeddings</code>), and a <code>body</code>{' '}
+      object. Duplicate <code>custom_id</code> values or broken JSON syntax on line 4,218 will
+      reject the batch before execution starts.
+    </li>
+    <li>
+      <strong>Chat Fine-Tuning Datasets</strong> — Supervised fine-tuning jobs expect every line to
+      hold a <code>messages</code> array with <code>system</code>, <code>user</code>, and{' '}
+      <code>assistant</code> turns. Escaping newlines and quotes inside multi-paragraph assistant
+      answers is the most frequent source of <code>E013</code> unterminated string errors.
+    </li>
+    <li>
+      <strong>Anthropic Message Batches &amp; Evaluation Suites</strong> — Prompt evaluation
+      harnesses, RAG benchmarks, and synthetic data pipelines store test cases as JSONL so rows can
+      be diffed cleanly in Git and streamed with <code>jq</code> or Python generators.
+    </li>
+  </ul>
+  <pre><code>{validJsonlExample}</code></pre>
+  <p>
+    Building production LLM batch jobs? Read our deep-dive{' '}
+    <a href="/jsonl-llm-batch-fine-tuning">JSONL Guide for LLM Batch &amp; Fine-Tuning APIs</a> for
+    exact request schemas, streaming Python/Node writers, and pre-upload validation checklists.
+  </p>
+
+  <h2>Structured NDJSON Logs &amp; Streaming Analytics</h2>
+  <p>
+    Beyond AI workloads, NDJSON is the standard format for structured application logging in
+    Docker, Kubernetes, AWS CloudWatch, Datadog, Pino, and Zap. Emitting one JSON object per log
+    event gives observability pipelines strongly typed fields (<code>ts</code>, <code>level</code>,{' '}
+    <code>request_id</code>, <code>latency_ms</code>) while staying compatible with line-based UNIX
+    tools like <code>grep</code>, <code>tail -f</code>, and <code>split</code>.
+  </p>
+  <p>
+    Need to extract JSON objects that are buried inside messy plain-text server logs with prefixes
+    and stack traces? Use our <a href="/json-log-extractor">JSON-in-Logs Extractor</a> first, then
+    validate the clean NDJSON output here.
+  </p>
+
+  <h2>Converting Between JSONL, JSON Arrays, and CSV</h2>
+  <p>
+    Different parts of your stack expect different shapes for the same dataset. Use the built-in
+    converters right below the editor to switch formats without writing throwaway scripts:
+  </p>
+  <ul>
+    <li>
+      <strong>JSONL → JSON Array</strong> — Wraps every valid line into a formatted{' '}
+      <code>[...]</code> array ready for REST APIs, frontend fixtures, or standard{' '}
+      <code>JSON.parse()</code> calls.
+    </li>
+    <li>
+      <strong>JSONL → CSV</strong> — Collects the union of all object keys across every valid row
+      as CSV headers, applies RFC 4180 quoting for commas and quotes, and serializes nested objects
+      or arrays safely into cells for Excel or Google Sheets. For advanced delimiter options, also
+      see our <a href="/json-to-csv">JSON to CSV Converter</a>.
+    </li>
+    <li>
+      <strong>Compact Valid Lines (JSONL)</strong> — Strips blank lines and skips malformed rows to
+      produce a clean, minified <code>.jsonl</code> file ready for upload.
+    </li>
+    <li>
+      <strong>JSON Array → JSONL</strong> — Use the second tab to turn any formatted JSON array
+      into newline-delimited JSON with one record per line.
+    </li>
+  </ul>
+
+  <h2>Related JSONL &amp; JSON Tools</h2>
+  <ul>
+    <li><a href="/json-lines">JSON Lines (JSONL) Format Guide</a> — Complete reference on JSONL syntax, streaming parsers, and use cases</li>
+    <li><a href="/jsonl-llm-batch-fine-tuning">JSONL for LLM Batch &amp; Fine-Tuning</a> — Exact schemas and gotchas for OpenAI and Anthropic batch APIs</li>
+    <li><a href="/json-to-csv">JSON to CSV Converter</a> — Convert JSON arrays and nested objects to CSV with custom delimiters</li>
+    <li><a href="/json-log-extractor">JSON-in-Logs Extractor</a> — Pull structured JSON payloads out of raw log streams</li>
+    <li><a href="/">JSON Validator</a> — Full single-document JSON linter and formatter powered by <code>@jsonlint/core</code></li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
+</ToolLayout>

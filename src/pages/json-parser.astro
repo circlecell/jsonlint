@@ -1,0 +1,223 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonParserTool } from '@/components/tools/JsonParserTool';
+
+const faqs = [
+  {
+    question: 'What is double-stringified JSON and how does Auto-Unwrap decode it?',
+    answer:
+      'Double-stringified JSON occurs when an already-serialized JSON string is passed through JSON.stringify() a second time—common in AWS CloudWatch logs, API Gateway event bodies, SQS messages, and Redis caches. With Auto-Unwrap enabled, the parser recursively inspects string values that contain JSON objects or arrays and decodes them into inspectable structure.',
+  },
+  {
+    question: 'Does the JSON Parser upload my JSON payloads to a server?',
+    answer:
+      'No. All JSON parsing, @jsonlint/core error diagnostics, double-stringified unwrapping, structure analysis, and tree inspection happen 100% locally inside your browser.',
+  },
+  {
+    question: 'Why does JSON.parse() fail with "[object Object]" is not valid JSON?',
+    answer:
+      'That error happens when JavaScript code passes an already-parsed object instead of a JSON string into JSON.parse(). JavaScript coerces the object to the literal string "[object Object]", which fails on the token "o" at position 1. Check typeof value === "string" before calling JSON.parse().',
+  },
+  {
+    question: 'How do I copy the JSONPath for a deeply nested field?',
+    answer:
+      'Switch the output panel to Tree Inspector, expand or search for any key, and click the JSONPath button (for example $.body.customer.tier) on the right side of that node to copy the exact path to your clipboard.',
+  },
+];
+
+const doubleEscapedExample = `{
+  "service": "billing-api",
+  "body": "{\\"orderId\\":\\"ord_8841\\",\\"paid\\":true}"
+}`;
+
+const unwrappedExample = `{
+  "service": "billing-api",
+  "body": {
+    "orderId": "ord_8841",
+    "paid": true
+  }
+}`;
+
+const reviverExample = `const raw = '{"orderId":"ord_8841","createdAt":"2026-12-16T18:42:11Z","total":149.5}';
+
+const parsed = JSON.parse(raw, (key, value) => {
+  if (key.endsWith('At') && typeof value === 'string') {
+    const date = new Date(value);
+    if (!Number.isNaN(date.getTime())) return date;
+  }
+  return value;
+});
+
+console.log(parsed.createdAt instanceof Date); // true`;
+---
+
+<ToolLayout
+  title="JSON Parser Online — Parse & Inspect JSON"
+  description="Parse, inspect, and unwrap JSON strings online. Auto-decode double-stringified JSON, view types and paths, and catch syntax errors instantly in your browser."
+  canonicalPath="/json-parser"
+  heading="JSON Parser Online"
+  subtitle="Parse raw or double-stringified JSON, inspect data types and JSON paths, and diagnose syntax errors instantly:"
+  faqs={faqs}
+>
+  <JsonParserTool client:load slot="tool" />
+
+  <h2>Parse, Unwrap &amp; Inspect JSON in Your Browser</h2>
+  <p>
+    Parsing JSON sounds simple until you hit a real-world API response, webhook payload, or cloud
+    log line. Between double-escaped strings nested inside <code>body</code> fields, cryptic{' '}
+    <code>SyntaxError: Unexpected token</code> failures, silent duplicate keys, and 64-bit
+    identifiers that lose numeric precision in JavaScript, calling raw <code>JSON.parse()</code> in
+    a browser console rarely tells the whole story.
+  </p>
+  <p>
+    The <strong>JSONLint JSON Parser Online</strong> combines the strict single-pass{' '}
+    <code>@jsonlint/core</code> diagnostics engine with recursive double-stringified JSON
+    unwrapping, full structural type metrics, and an interactive collapsible Tree Inspector with
+    one-click <code>$.path</code> copying. Everything executes client-side so tokens, customer
+    records, and log payloads never leave your machine.
+  </p>
+
+  <h2>How Auto-Unwrap Fixes Double-Stringified JSON</h2>
+  <p>
+    One of the most frequent frustrations in modern backend debugging is{' '}
+    <strong>double-stringified (double-escaped) JSON</strong>. It shows up whenever a system stores
+    a JSON string inside another JSON envelope:
+  </p>
+  <ul>
+    <li>
+      <strong>AWS Lambda &amp; API Gateway</strong> — HTTP request <code>event.body</code> arrives
+      as a stringified JSON string inside the outer event object.
+    </li>
+    <li>
+      <strong>CloudWatch, Datadog &amp; Kubernetes Logs</strong> — Structured loggers often wrap a
+      serialized payload string under <code>message</code> or <code>payload</code>.
+    </li>
+    <li>
+      <strong>Redis, SQS, SNS &amp; <code>localStorage</code></strong> — Calling{' '}
+      <code>JSON.stringify()</code> on a value that was already serialized escapes every quote
+      (<code>\"</code>) and turns an object into an unreadable string literal.
+    </li>
+  </ul>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        Raw Double-Stringified Input:
+      </p>
+      <pre><code>{doubleEscapedExample}</code></pre>
+    </div>
+    <div>
+      <p class="text-sm font-medium mb-2" style="color: var(--text-muted);">
+        After Auto-Unwrap:
+      </p>
+      <pre><code>{unwrappedExample}</code></pre>
+    </div>
+  </div>
+
+  <p>
+    With <strong>Auto-Unwrap Double-Stringified JSON</strong> enabled, this parser recursively
+    decodes top-level escaped JSON strings and nested string fields whose content parses to a JSON
+    object or array—while leaving ordinary numeric strings (<code>"12345"</code>) or boolean
+    strings (<code>"true"</code>) untouched. Need manual string escaping or unescaping instead? Try
+    our dedicated <a href="/json-unescape">JSON Unescape tool</a>.
+  </p>
+
+  <h2>How <code>JSON.parse()</code> Works &amp; Using Reviver Functions</h2>
+  <p>
+    Under RFC 8259, a JSON text represents one root value of six possible data types:{' '}
+    <strong>object</strong>, <strong>array</strong>, <strong>string</strong>,{' '}
+    <strong>number</strong>, <strong>boolean</strong>, or <strong>null</strong>. When you run{' '}
+    <code>JSON.parse(text, reviver)</code> in JavaScript or TypeScript, the engine tokenizes the
+    UTF-8 text, validates strict syntax, constructs native values, and optionally runs a bottom-up{' '}
+    <code>reviver(key, value)</code> callback on every property.
+  </p>
+  <p>
+    A reviver function is ideal for hydrating ISO-8601 timestamps into <code>Date</code> objects,
+    converting decimal strings into custom numeric types, or stripping sensitive fields before an
+    object enters application state:
+  </p>
+  <pre><code>{reviverExample}</code></pre>
+
+  <h2>Safe Parsing Patterns in TypeScript &amp; Node.js</h2>
+  <p>
+    Because <code>JSON.parse()</code> throws a synchronous <code>SyntaxError</code> on any
+    malformed input—and returns <code>any</code> in TypeScript—production services should always
+    guard parse calls at network, queue, and storage boundaries. Checking that the incoming payload
+    is actually a non-empty string prevents the classic <code>"[object Object]"</code> coercion
+    crash, while wrapping <code>JSON.parse()</code> in a typed helper keeps error handling
+    predictable:
+  </p>
+  <ul>
+    <li>
+      <strong>Guard non-string inputs first</strong> — Libraries like Axios, Express{' '}
+      <code>express.json()</code>, and Cloudflare Workers <code>request.json()</code> often return
+      an already-parsed object. Calling <code>JSON.parse()</code> a second time fails immediately.
+    </li>
+    <li>
+      <strong>Validate shape after parsing</strong> — Passing syntax validation only proves the
+      payload is valid JSON, not that required keys exist or have the expected types. Validate
+      parsed records with a JSON Schema or runtime validator before writing to a database.
+    </li>
+    <li>
+      <strong>Watch payload size and nesting depth</strong> — Untrusted payloads with hundreds of
+      nested brackets or multi-megabyte strings can stall the JavaScript event loop; enforce size
+      caps and check depth metrics in the Structure Breakdown panel above.
+    </li>
+  </ul>
+
+  <h2>Understanding Parsed Structure Breakdown &amp; Tree Paths</h2>
+  <p>
+    Every successful parse displays ten instant structural metrics: root type, total keys, maximum
+    nesting depth, objects, arrays, strings, numbers, booleans, nulls, and UTF-8 byte size. Deeply
+    nested payloads (for example depth &gt; 20) can degrade serialization speed or trigger strict
+    parser limits like <code>E040</code>, while unexpected <code>null</code> counts quickly expose
+    sparse API responses.
+  </p>
+  <p>
+    Switch the right-hand panel to <strong>Tree Inspector</strong> to explore large objects
+    interactively, filter by key or value, spot auto-unwrapped nodes, and copy exact JSONPath
+    expressions (such as <code>$.data[0].quota.requestsUsed</code>) for use in{' '}
+    <code>jq</code>, JSONPath queries, or automated tests. For full side-by-side editing in tree
+    and code views, open our <a href="/json-tree">JSON Tree Viewer</a> or{' '}
+    <a href="/json-editor">JSON Editor Online</a>.
+  </p>
+
+  <h2>Common <code>JSON.parse()</code> Errors &amp; Quick Fixes</h2>
+  <ul>
+    <li>
+      <strong><code>"[object Object]" is not valid JSON</code></strong> — Passing a JavaScript
+      object into <code>JSON.parse()</code> instead of a string. Read our step-by-step fix in{' '}
+      <a href="/object-object-not-valid-json">Fix "[object Object]" Is Not Valid JSON</a>.
+    </li>
+    <li>
+      <strong>Trailing commas (<code>E008</code>) or comments (<code>E021</code>)</strong> — Valid
+      in TypeScript and JSONC configs, rejected by strict <code>JSON.parse()</code>.
+    </li>
+    <li>
+      <strong>Single quotes (<code>E010</code>) or unquoted keys (<code>E022</code>)</strong> —
+      Every JSON key and string must use straight double quotes (<code>"</code>).
+    </li>
+    <li>
+      <strong>Integer precision loss (<code>W050</code>)</strong> — Integers larger than{' '}
+      <code>Number.MAX_SAFE_INTEGER</code> (<code>9,007,199,254,740,991</code>) round silently in
+      JavaScript; store snowflake and 64-bit IDs as strings.
+    </li>
+  </ul>
+
+  <h2>Related JSON Tools &amp; Guides</h2>
+  <ul>
+    <li><a href="/">JSON Validator</a> — Multi-error JSON linting, formatting, and key sorting</li>
+    <li><a href="/json-unescape">JSON Unescape</a> — Unescape backslash-escaped JSON strings cleanly</li>
+    <li><a href="/json-tree">JSON Tree Viewer</a> — Dedicated interactive JSON hierarchy explorer</li>
+    <li><a href="/json-editor">JSON Editor Online</a> — Split Code and Tree editor for modifying JSON</li>
+    <li><a href="/object-object-not-valid-json">Fix "[object Object]" Is Not Valid JSON</a> — Solve the #1 JavaScript <code>JSON.parse()</code> runtime bug</li>
+  </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
+</ToolLayout>

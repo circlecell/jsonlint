@@ -1,5 +1,5 @@
 ---
-title: "YAML vs JSON: Differences, Examples, and When to Use Each"
+title: "YAML vs JSON: Differences & When to Use Each"
 description: "Compare YAML vs JSON syntax, readability, comments, data types, tooling, and security to choose the right format for APIs and configuration."
 category: comparisons
 priority: 10

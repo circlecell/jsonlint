@@ -1,14 +1,16 @@
 ---
-title: "JSON Patch: RFC 6902 Operations, Examples, and Best Practices"
+title: "JSON Patch (RFC 6902): Operations & Examples"
 description: "Learn JSON Patch add, remove, replace, move, copy, and test operations, JSON Pointer paths, HTTP usage, and Merge Patch differences."
 category: languages
 priority: 40
-updated: "2026-08-14"
+updated: "2026-12-16"
 ---
 
 # JSON Patch: RFC 6902 Operations, Examples, and Best Practices
 
 JSON Patch is an IETF standard for describing a sequence of changes to a JSON document. A patch is a JSON array whose operations are applied in order. RFC 6902 defines six operations: `add`, `remove`, `replace`, `move`, `copy`, and `test`.
+
+> **Try it live:** Generate, edit, and test RFC 6902 patches interactively against your own JSON documents in our [JSON Patch Builder & Tester](/json-patch-builder), or inspect before-and-after differences side by side with [JSON Compare & Diff](/json-diff).
 
 ```json
 [
@@ -214,10 +216,14 @@ Yes. Operations are applied sequentially, and each later path is evaluated again
 
 The format defines ordered application and failure behavior. The API and storage implementation must still ensure the overall request is transactional or otherwise atomic.
 
-Validate the patch document's JSON syntax with the [JSON validator](/) before testing its patch semantics.
+Validate the patch document's JSON syntax with the [JSON Validator](/) and test its RFC 6902 operations live in the [JSON Patch Builder & Tester](/json-patch-builder).
 
-## References
+## Related Tools and Guides
 
+- [JSON Patch Builder & Tester](/json-patch-builder) — Build, apply, and verify RFC 6902 JSON Patch operations interactively
+- [JSON Compare & Diff](/json-diff) — Compare two JSON documents side by side before and after patching
+- [JSON Validator](/) — Check JSON Patch document syntax
+- [JSON Schema Validator](/json-schema) — Validate patched documents against your schema
 - [RFC 6902: JSON Patch](https://www.rfc-editor.org/rfc/rfc6902)
 - [RFC 6901: JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901)
 - [RFC 7396: JSON Merge Patch](https://www.rfc-editor.org/rfc/rfc7396)

@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "jsonlint",
+  "compatibility_date": "2026-12-16",
+  // Pure Cloudflare Workers Static Assets deployment (no Worker entrypoint).
+  // Every page, asset, _redirects rule, _headers rule, and 404.html response
+  // is served directly from the static-asset layer with 0 Worker invocations
+  // and unlimited free requests/bandwidth.
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "drop-trailing-slash"
+  }
+}
