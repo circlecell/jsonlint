@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@astrojs/react": "^7.1.10",
+    "@chartkitdev/core": "^0.5.1",
     "@fontsource/inter": "^5.2.5",
     "@fontsource/jetbrains-mono": "^5.2.5",
     "@jsonlint/core": "^0.1.0",

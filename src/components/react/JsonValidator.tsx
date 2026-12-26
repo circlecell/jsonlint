@@ -1,6 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { LazyJsonEditor as JsonEditor } from './LazyJsonEditor';
 import { useValidation } from './ValidationContext';
+import { useTheme } from './ThemeProvider';
 import {
   parseJSON,
   minifyJSON,
@@ -11,6 +12,24 @@ import {
 } from '@/lib/json-utils';
 import { lint, type LintDiagnostic } from '@/lib/jsonlint-core-integration';
 import { recordValidationSample } from '@/lib/shadow-telemetry';
+import {
+  buildChartKitSpec,
+  buildPlaygroundUrl,
+  CHARTKIT_HOME_URL,
+  detectChartableJson,
+  downloadSvgFile,
+  MAX_DONUT_SLICES,
+  type ChartableDataset,
+} from '@/lib/chartkit-detect';
+
+type InlineChartType = 'bar' | 'line' | 'stacked-area' | 'donut';
+
+const INLINE_CHART_TYPES: Array<{ id: InlineChartType; label: string }> = [
+  { id: 'bar', label: 'Bar' },
+  { id: 'line', label: 'Line' },
+  { id: 'stacked-area', label: 'Stacked Area' },
+  { id: 'donut', label: 'Donut' },
+];
 
 const SAMPLE_JSON = `{
   "name": "John Doe",
@@ -63,6 +82,7 @@ export function JsonValidator({
   const [copied, setCopied] = useState(false);
   const [diagnostics, setDiagnostics] = useState<LintDiagnostic[]>([]);
   const [indentOption, setIndentOption] = useState<IndentOption>('2');
+  const [showChart, setShowChart] = useState(false);
   const { status, setStatus, setErrorMessage, errorLine, setErrorLine } =
     useValidation();
 
@@ -73,6 +93,7 @@ export function JsonValidator({
         setErrorMessage(null);
         setErrorLine(null);
         setDiagnostics([]);
+        setShowChart(false);
         return;
       }
 
@@ -91,6 +112,7 @@ export function JsonValidator({
         setStatus('invalid');
         setErrorMessage(firstError?.message || 'Invalid JSON');
         setErrorLine(firstError?.line || null);
+        setShowChart(false);
       }
     },
     [input, setStatus, setErrorMessage, setErrorLine]
@@ -127,6 +149,7 @@ export function JsonValidator({
         setStatus('invalid');
         setErrorMessage(firstError?.message || 'Invalid JSON');
         setErrorLine(firstError?.line || null);
+        setShowChart(false);
       }
     },
     [indentOption, input, setErrorLine, setErrorMessage, setStatus]
@@ -280,6 +303,7 @@ export function JsonValidator({
     setErrorMessage(null);
     setErrorLine(null);
     setDiagnostics([]);
+    setShowChart(false);
   };
 
   const handleSort = () => {
@@ -305,6 +329,7 @@ export function JsonValidator({
         setStatus('invalid');
         setErrorMessage(firstError?.message || 'Invalid JSON');
         setErrorLine(firstError?.line || null);
+        setShowChart(false);
       }
       return;
     }
@@ -351,6 +376,12 @@ export function JsonValidator({
   };
 
   const stats = status === 'valid' ? getJSONStats(input) : null;
+  const chartDataset = useMemo<ChartableDataset | null>(() => {
+    if (status !== 'valid' || !input.trim()) return null;
+    const parsed = parseJSON(input);
+    if (!parsed.valid) return null;
+    return detectChartableJson(parsed.data);
+  }, [input, status]);
   const errors = diagnostics.filter((d) => d.severity === 'error');
   const warnings = diagnostics.filter((d) => d.severity === 'warning');
 
@@ -542,18 +573,37 @@ export function JsonValidator({
       {status === 'valid' && (
         <div className="space-y-2">
           <div
-            className="flex items-center gap-2 px-3 py-2 rounded-md text-sm animate-fade-in"
+            className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-md text-sm animate-fade-in"
             style={{ background: 'rgba(16, 185, 129, 0.1)' }}
           >
             <CheckCircleIcon className="w-4 h-4 text-accent-green shrink-0" />
             <span className="font-medium text-accent-green">Valid JSON</span>
             {stats && (
-              <span className="ml-2" style={{ color: 'var(--text-muted)' }}>
+              <span className="ml-1" style={{ color: 'var(--text-muted)' }}>
                 {stats.sizeFormatted} • {stats.keys} keys • depth {stats.depth} •{' '}
                 {stats.objects} objects • {stats.arrays} arrays
               </span>
             )}
+            {chartDataset && (
+              <button
+                type="button"
+                onClick={() => setShowChart((prev) => !prev)}
+                className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border transition-colors cursor-pointer"
+                style={{
+                  background: showChart ? 'var(--accent-blue)' : 'var(--bg-secondary)',
+                  borderColor: showChart ? 'var(--accent-blue)' : 'var(--border-primary)',
+                  color: showChart ? '#ffffff' : 'var(--text-primary)',
+                }}
+                aria-expanded={showChart}
+              >
+                <ChartIcon className="w-3.5 h-3.5" />
+                {showChart ? 'Hide chart' : 'Visualize as chart'}
+              </button>
+            )}
           </div>
+          {chartDataset && showChart && (
+            <InlineChartPreview dataset={chartDataset} />
+          )}
           {warnings.length > 0 && (
             <div
               className="space-y-3 px-3 py-2 rounded-md animate-fade-in"
@@ -742,5 +792,189 @@ function WarningIcon({ className }: { className?: string }) {
       <line x1="12" y1="9" x2="12" y2="13" />
       <line x1="12" y1="17" x2="12.01" y2="17" />
     </svg>
+  );
+}
+
+function ChartIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <line x1="18" y1="20" x2="18" y2="10" />
+      <line x1="12" y1="20" x2="12" y2="4" />
+      <line x1="6" y1="20" x2="6" y2="14" />
+    </svg>
+  );
+}
+
+function InlineChartPreview({ dataset }: { dataset: ChartableDataset }) {
+  const { resolvedTheme } = useTheme();
+  const [chartType, setChartType] = useState<InlineChartType>(dataset.suggestedType);
+  const [svg, setSvg] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(true);
+  const [renderError, setRenderError] = useState<string | null>(null);
+  const [copiedSvg, setCopiedSvg] = useState(false);
+
+  const themePreset = resolvedTheme === 'dark' ? 'midnight' : 'soft';
+
+  useEffect(() => {
+    setChartType(dataset.suggestedType);
+  }, [dataset.suggestedX, dataset.suggestedType]);
+
+  const spec = useMemo(
+    () =>
+      buildChartKitSpec(dataset, {
+        type: chartType,
+        xField: dataset.suggestedX,
+        yFields: chartType === 'donut' ? dataset.suggestedY.slice(0, 1) : dataset.suggestedY,
+        theme: themePreset,
+      }),
+    [dataset, chartType, themePreset]
+  );
+
+  const playgroundUrl = useMemo(() => buildPlaygroundUrl(spec), [spec]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setRenderError(null);
+
+    import('@chartkitdev/core/all')
+      .then((mod) => {
+        if (cancelled) return;
+        const output = mod.render(spec);
+        setSvg(output);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setRenderError(err instanceof Error ? err.message : 'Unable to load chart renderer.');
+        setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [spec]);
+
+  const handleCopySvg = async () => {
+    if (!svg) return;
+    await navigator.clipboard.writeText(svg);
+    setCopiedSvg(true);
+    setTimeout(() => setCopiedSvg(false), 2000);
+  };
+
+  return (
+    <div
+      className="rounded-lg border p-3 sm:p-4 space-y-3 animate-fade-in"
+      style={{
+        background: 'var(--bg-secondary)',
+        borderColor: 'var(--border-primary)',
+      }}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Chart type">
+          {INLINE_CHART_TYPES.map((ct) => {
+            const active = chartType === ct.id;
+            return (
+              <button
+                key={ct.id}
+                type="button"
+                onClick={() => setChartType(ct.id)}
+                className="px-2.5 py-1 text-xs font-medium rounded-md border transition-colors cursor-pointer"
+                style={{
+                  background: active ? 'var(--accent-blue)' : 'var(--bg-tertiary)',
+                  borderColor: active ? 'var(--accent-blue)' : 'var(--border-primary)',
+                  color: active ? '#ffffff' : 'var(--text-secondary)',
+                }}
+              >
+                {ct.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleCopySvg}
+            disabled={!svg}
+            className="btn btn-secondary text-xs py-1 px-2.5"
+          >
+            {copiedSvg ? 'SVG Copied!' : 'Copy SVG'}
+          </button>
+          <button
+            type="button"
+            onClick={() => svg && downloadSvgFile(svg, `jsonlint-${chartType}-chart.svg`)}
+            disabled={!svg}
+            className="btn btn-secondary text-xs py-1 px-2.5"
+          >
+            Download SVG
+          </button>
+          {playgroundUrl && (
+            <a
+              href={playgroundUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary text-xs py-1 px-2.5 inline-flex items-center gap-1"
+            >
+              Open in ChartKit Playground ↗
+            </a>
+          )}
+        </div>
+      </div>
+
+      <div
+        className="rounded-md border p-3 min-h-[220px] flex items-center justify-center overflow-x-auto"
+        style={{
+          background: resolvedTheme === 'dark' ? '#0f172a' : '#ffffff',
+          borderColor: 'var(--border-primary)',
+        }}
+      >
+        {loading && !svg ? (
+          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            Rendering chart…
+          </p>
+        ) : renderError ? (
+          <p className="text-xs" style={{ color: 'var(--accent-red)' }}>
+            {renderError}
+          </p>
+        ) : (
+          <div
+            className="w-full max-w-full [&_svg]:w-full [&_svg]:h-auto [&_svg]:block"
+            dangerouslySetInnerHTML={{ __html: svg }}
+          />
+        )}
+      </div>
+
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 text-xs"
+        style={{ color: 'var(--text-muted)' }}
+      >
+        <span>
+          {dataset.sourceKey ? `Detected ${dataset.sourceKey}[] · ` : ''}
+          {chartType === 'donut' && dataset.rows.length > MAX_DONUT_SLICES
+            ? `Showing first ${MAX_DONUT_SLICES} of ${dataset.totalRows} rows`
+            : `${dataset.rows.length}${dataset.truncated ? ` of ${dataset.totalRows}` : ''} rows`}{' '}
+          · X: <code className="font-mono">{dataset.suggestedX}</code>
+        </span>
+        <span className="flex flex-wrap items-center gap-x-2">
+          <a href="/json-to-chart" className="hover:underline" style={{ color: 'var(--accent-blue)' }}>
+            Customize fields &amp; PNG export
+          </a>
+          <span aria-hidden="true">·</span>
+          <span>
+            Powered by{' '}
+            <a
+              href={CHARTKIT_HOME_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:underline"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              ChartKit
+            </a>
+          </span>
+        </span>
+      </div>
+    </div>
   );
 }

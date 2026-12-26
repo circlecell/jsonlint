@@ -69,6 +69,7 @@ const STATIC_PAGES = [
   '/json-to-toon',
   '/json-to-pdf',
   '/json-to-table',
+  '/json-to-chart',
   '/json-to-zod',
   '/json-to-typescript',
   '/json-to-python',

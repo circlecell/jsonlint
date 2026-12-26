@@ -1,0 +1,176 @@
+---
+import ToolLayout from '@/layouts/ToolLayout.astro';
+import { JsonToChartTool } from '@/components/tools/JsonToChartTool';
+
+const flatArrayExample = `[
+  { "month": "2026-01", "revenue": 42000, "expenses": 29500 },
+  { "month": "2026-02", "revenue": 46800, "expenses": 30200 },
+  { "month": "2026-03", "revenue": 51400, "expenses": 31800 }
+]`;
+
+const wrappedArrayExample = `{
+  "trafficSources": [
+    { "channel": "Organic Search", "sessions": 18400 },
+    { "channel": "Direct", "sessions": 9200 },
+    { "channel": "GitHub Referral", "sessions": 5600 }
+  ]
+}`;
+
+const nodeExample = `import { render } from '@chartkitdev/core/all';
+
+const svg = render({
+  version: '1',
+  type: 'bar',
+  title: 'Monthly Revenue',
+  theme: { preset: 'refined' },
+  data: [
+    { month: '2026-01', revenue: 42000, expenses: 29500 },
+    { month: '2026-02', revenue: 46800, expenses: 30200 },
+  ],
+  encoding: {
+    x: { field: 'month' },
+    y: [{ field: 'revenue' }, { field: 'expenses' }],
+  },
+  a11y: { alt: 'Bar chart comparing monthly revenue and expenses.' },
+});`;
+
+const faqs = [
+  {
+    question: 'Does my JSON data leave my browser when generating a chart?',
+    answer:
+      'No. Charts are rendered completely client-side in your browser as SVG using @chartkitdev/core. PNG exports are rasterized locally on an HTML canvas element.',
+  },
+  {
+    question: 'What JSON shapes work best with JSON to Chart?',
+    answer:
+      'A top-level array of two or more uniform objects (or an object wrapping one array property) works best, with at least one string or date field for labels and one or more numeric fields for values.',
+  },
+  {
+    question: 'Can I render the exported ChartKit JSON spec on my server?',
+    answer:
+      'Yes. Copy the ChartKit v1 JSON spec and pass it to render() from @chartkitdev/core/all in Node.js, Cloudflare Workers, or any JavaScript runtime with zero DOM dependencies.',
+  },
+];
+---
+
+<ToolLayout
+  title="JSON to Chart - Visualize JSON as SVG & PNG"
+  description="Convert JSON arrays into bar, line, stacked area, donut, and scatter charts locally in your browser. Export SVG, PNG, or ChartKit JSON specs for free."
+  canonicalPath="/json-to-chart"
+  heading="JSON to Chart Converter"
+  subtitle="Paste JSON data to generate instant SVG and PNG charts with auto-detected axes, series, and exportable specs."
+  faqs={faqs}
+>
+  <JsonToChartTool client:load slot="tool" />
+
+  <h2>Visualize JSON Data as Instant Charts</h2>
+  <p>
+    Raw API responses and analytics exports are much easier to spot trends in when plotted visually.
+    This tool automatically detects chartable arrays inside your JSON payload, maps label and numeric
+    fields, and renders crisp vector charts locally using{' '}
+    <a href="https://chartkit.dev" target="_blank" rel="noopener noreferrer">ChartKit</a>.
+  </p>
+  <p>
+    Because everything runs inside your browser with zero server uploads, you can safely paste production
+    metrics, financial summaries, or internal benchmark exports and download publication-ready SVG or
+    2&times; PNG images in seconds.
+  </p>
+
+  <h2>Supported JSON Structures</h2>
+  <p>Paste a flat array of uniform objects:</p>
+  <pre><code>{flatArrayExample}</code></pre>
+
+  <p>Or paste an object that wraps your array inside a property (common in REST and GraphQL responses):</p>
+  <pre><code>{wrappedArrayExample}</code></pre>
+
+  <p>
+    Up to 500 rows are plotted directly for instant rendering. Date-like fields such as ISO dates
+    (<code>2026-01</code>), month names, and quarters automatically default to a line chart, while
+    categorical labels default to a bar chart.
+  </p>
+
+  <h2>Choosing the Right Chart Type</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Chart Type</th>
+        <th>Best For</th>
+        <th>Recommended Fields</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Bar</strong></td>
+        <td>Comparing totals across discrete categories or quarters</td>
+        <td>1 label X field + 1–4 numeric Y fields</td>
+      </tr>
+      <tr>
+        <td><strong>Line</strong></td>
+        <td>Tracking trends and growth over time</td>
+        <td>1 date/time X field + 1–4 numeric Y fields</td>
+      </tr>
+      <tr>
+        <td><strong>Stacked Area</strong></td>
+        <td>Showing total volume and composition across time</td>
+        <td>1 date/time X field + 2–4 numeric Y fields</td>
+      </tr>
+      <tr>
+        <td><strong>Donut</strong></td>
+        <td>Highlighting part-to-whole shares (up to 12 slices)</td>
+        <td>1 category X field + 1 numeric Y field</td>
+      </tr>
+      <tr>
+        <td><strong>Scatter</strong></td>
+        <td>Spotting correlation and outliers between two metrics</td>
+        <td>1 numeric X field + 1 numeric Y field</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Export Options &amp; Themes</h2>
+  <ul>
+    <li>
+      <strong>SVG &amp; PNG downloads</strong> — Export crisp scalable vectors for docs and web apps, or
+      high-DPI rasterized PNGs for slides and reports.
+    </li>
+    <li>
+      <strong>Theme presets</strong> — Switch between <code>soft</code>, <code>refined</code>,{' '}
+      <code>editorial</code>, and <code>midnight</code> palettes to match light or dark publications.
+    </li>
+    <li>
+      <strong>Portable JSON specs</strong> — Click <em>Copy ChartKit Spec</em> to get a validated v1
+      specification following the{' '}
+      <a href="https://chartkit.dev/docs/spec" target="_blank" rel="noopener noreferrer">
+        ChartKit JSON Spec
+      </a>, ready to commit to Git or render server-side.
+    </li>
+    <li>
+      <strong>Playground handoff</strong> — Open your current data and configuration directly in the
+      interactive ChartKit Playground to add annotations, custom palettes, or extra chart types.
+    </li>
+  </ul>
+
+  <h2>Render ChartKit Specs in Node.js or Edge Runtimes</h2>
+  <p>
+    Once you copy the generated JSON spec, you can render the exact same SVG on the server with zero
+    headless browser overhead:
+  </p>
+  <pre><code>{nodeExample}</code></pre>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
+
+  <h2>Related Tools</h2>
+  <ul>
+    <li><a href="/json-to-table">JSON to Table</a> — Inspect JSON arrays as a readable HTML table</li>
+    <li><a href="/json-to-csv">JSON to CSV</a> — Export data to Excel or Google Sheets</li>
+    <li><a href="/json-flatten">JSON Flatten</a> — Flatten deeply nested JSON before charting</li>
+    <li><a href="/json-schema">JSON Schema Validator</a> — Validate specs and API payloads</li>
+    <li><a href="/">JSON Validator</a> — Check syntax and visualize chartable JSON inline</li>
+  </ul>
+</ToolLayout>

@@ -163,6 +163,10 @@ const GUIDES = {
     href: '/json-schema-llm-structured-outputs',
     title: 'JSON Schema for LLM Structured Outputs',
   },
+  validateRepairLlmJson: {
+    href: '/validate-and-repair-llm-json-with-schema',
+    title: 'Validate & Repair LLM JSON with JSON Schema',
+  },
   schemaOpenApiCiCd: {
     href: '/validating-json-schema-openapi-ci-cd',
     title: 'Validating JSON Schema & OpenAPI in CI/CD',
@@ -238,6 +242,7 @@ export const ALL_TOOLS: readonly ToolNode[] = defineTools([
       '/json-editor',
       '/json-parser',
       '/json-schema',
+      '/json-to-chart',
     ],
     relatedGuides: [GUIDES.jsonParseError, GUIDES.masteringJsonFormat, GUIDES.errorCodes],
   },
@@ -410,7 +415,7 @@ export const ALL_TOOLS: readonly ToolNode[] = defineTools([
       '/json-formatter',
       '/json-log-extractor',
     ],
-    relatedGuides: [GUIDES.trailingCommas, GUIDES.unexpectedEnd, GUIDES.jsonParseError],
+    relatedGuides: [GUIDES.trailingCommas, GUIDES.unexpectedEnd, GUIDES.validateRepairLlmJson],
   },
   {
     href: '/json-error-analyzer',
@@ -533,6 +538,7 @@ export const ALL_TOOLS: readonly ToolNode[] = defineTools([
     relatedHrefs: [
       '/json-editor',
       '/json-to-table',
+      '/json-to-chart',
       '/json-path',
       '/jq-playground',
       '/json-search',
@@ -547,6 +553,7 @@ export const ALL_TOOLS: readonly ToolNode[] = defineTools([
     category: 'view-query',
     relatedHrefs: [
       '/json-tree',
+      '/json-to-chart',
       '/json-to-csv',
       '/json-to-excel',
       '/excel-to-json',
@@ -554,6 +561,21 @@ export const ALL_TOOLS: readonly ToolNode[] = defineTools([
       '/json-to-pdf',
     ],
     relatedGuides: [GUIDES.howToOpen, GUIDES.datasets, GUIDES.masteringJsonFormat],
+  },
+  {
+    href: '/json-to-chart',
+    name: 'JSON to Chart Converter',
+    shortDesc: 'Turn JSON arrays into bar, line, stacked area, donut, and scatter SVG/PNG charts locally.',
+    category: 'view-query',
+    relatedHrefs: [
+      '/json-to-table',
+      '/json-tree',
+      '/json-to-csv',
+      '/json-flatten',
+      '/json-schema',
+      '/',
+    ],
+    relatedGuides: [GUIDES.validateRepairLlmJson, GUIDES.datasets, GUIDES.howToOpen],
   },
   {
     href: '/json-diff',
@@ -585,7 +607,7 @@ export const ALL_TOOLS: readonly ToolNode[] = defineTools([
       '/jq-playground',
       '/json-editor',
     ],
-    relatedGuides: [GUIDES.jsonPatch, GUIDES.masteringJsonFormat, GUIDES.jsJson],
+    relatedGuides: [GUIDES.jsonPatch, GUIDES.validateRepairLlmJson, GUIDES.jsJson],
   },
   {
     href: '/json-path',
@@ -655,6 +677,7 @@ export const ALL_TOOLS: readonly ToolNode[] = defineTools([
     relatedHrefs: [
       '/json-to-csv',
       '/json-to-table',
+      '/json-to-chart',
       '/json-i18n-diff',
       '/json-path',
       '/jq-playground',
@@ -675,6 +698,7 @@ export const ALL_TOOLS: readonly ToolNode[] = defineTools([
     relatedHrefs: [
       '/json-to-excel',
       '/json-to-table',
+      '/json-to-chart',
       '/json-to-markdown',
       '/json-flatten',
       '/json-to-sql',
@@ -707,6 +731,7 @@ export const ALL_TOOLS: readonly ToolNode[] = defineTools([
     relatedHrefs: [
       '/json-to-csv',
       '/json-to-table',
+      '/json-to-chart',
       '/json-to-pdf',
       '/json-to-markdown',
       '/json-flatten',
@@ -897,6 +922,7 @@ export const ALL_TOOLS: readonly ToolNode[] = defineTools([
     category: 'converters',
     relatedHrefs: [
       '/json-to-table',
+      '/json-to-chart',
       '/json-to-csv',
       '/json-to-pdf',
       '/json-to-excel',
@@ -1166,7 +1192,7 @@ export const ALL_TOOLS: readonly ToolNode[] = defineTools([
       '/json-error-analyzer',
       '/',
     ],
-    relatedGuides: [GUIDES.jsonSchemaExamples, GUIDES.jsonSchemaLlm, GUIDES.schemaOpenApiCiCd],
+    relatedGuides: [GUIDES.jsonSchemaExamples, GUIDES.validateRepairLlmJson, GUIDES.schemaOpenApiCiCd],
   },
   {
     href: '/json-schema-generator',
@@ -1182,7 +1208,7 @@ export const ALL_TOOLS: readonly ToolNode[] = defineTools([
       '/json-mock-generator',
       '/json-to-python',
     ],
-    relatedGuides: [GUIDES.jsonSchemaExamples, GUIDES.jsonSchemaLlm, GUIDES.schemaOpenApiCiCd],
+    relatedGuides: [GUIDES.jsonSchemaExamples, GUIDES.validateRepairLlmJson, GUIDES.schemaOpenApiCiCd],
   },
   {
     href: '/json-schema-to-typescript',
@@ -1247,7 +1273,7 @@ export const ALL_TOOLS: readonly ToolNode[] = defineTools([
       '/json-i18n-diff',
       '/json-editor',
     ],
-    relatedGuides: [GUIDES.jsonPatch, GUIDES.masteringJsonFormat, GUIDES.jsJson],
+    relatedGuides: [GUIDES.jsonPatch, GUIDES.validateRepairLlmJson, GUIDES.jsJson],
   },
   {
     href: '/json-log-extractor',
@@ -1447,6 +1473,12 @@ const ARTICLE_TOOL_OVERRIDES: Record<string, readonly string[]> = {
     '/json-schema-generator',
     '/json-to-zod',
     '/json-token-counter',
+  ],
+  'validate-and-repair-llm-json-with-schema': [
+    '/json-schema',
+    '/json-repair',
+    '/json-patch-builder',
+    '/json-to-chart',
   ],
   'jsonl-llm-batch-fine-tuning': [
     '/jsonl-validator',
