@@ -8,7 +8,7 @@ import {
   type DragEvent,
   type ReactNode,
 } from 'react';
-import copy from 'copy-to-clipboard';
+import copy from '@/lib/clipboard';
 
 interface ExtractedPayload {
   id: string;

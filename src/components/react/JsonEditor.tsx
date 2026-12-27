@@ -3,7 +3,7 @@ import type { OnMount, OnChange, Monaco } from '@monaco-editor/react';
 import { MonacoEditorClient as Editor } from './MonacoEditorClient';
 import type { editor } from 'monaco-editor';
 import { useTheme } from './ThemeProvider';
-import copy from 'copy-to-clipboard';
+import copy from '@/lib/clipboard';
 
 export type SupportedLanguage =
   | 'json'

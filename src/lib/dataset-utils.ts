@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import matter from 'gray-matter';
+import { parseFrontmatter } from './frontmatter';
 
 // Re-export types from the types file (these can be used in client components)
 export type { DatasetCategory, DatasetField, DatasetMetadata } from './dataset-types';
@@ -12,7 +12,7 @@ import type { DatasetMetadata, DatasetCategory } from './dataset-types';
 export function parseDatasetMetadata(filePath: string, slug: string): DatasetMetadata | null {
   try {
     const fileContents = fs.readFileSync(filePath, 'utf8');
-    const { data } = matter(fileContents);
+    const { data } = parseFrontmatter(fileContents);
     
     return {
       title: data.title || slug,

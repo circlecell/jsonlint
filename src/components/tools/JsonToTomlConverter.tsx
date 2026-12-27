@@ -8,7 +8,7 @@ import {
   type DragEvent,
 } from 'react';
 import { stringify } from 'smol-toml';
-import copy from 'copy-to-clipboard';
+import copy from '@/lib/clipboard';
 import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 import { lint, type LintDiagnostic } from '@/lib/jsonlint-core-integration';
 

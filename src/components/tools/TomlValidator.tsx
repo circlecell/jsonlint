@@ -8,7 +8,7 @@ import {
   type DragEvent,
 } from 'react';
 import { parse, stringify, TomlError, TomlDate } from 'smol-toml';
-import copy from 'copy-to-clipboard';
+import copy from '@/lib/clipboard';
 import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 interface TomlErrorDetail {

@@ -1,7 +1,7 @@
 ---
 import fs from 'node:fs';
 import path from 'node:path';
-import matter from 'gray-matter';
+import { parseFrontmatter } from '@/lib/frontmatter';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/Container.astro';
 import { DatasetsSection } from '@/components/react/DatasetsSection';
@@ -45,7 +45,7 @@ function formatUpdatedDate(value: string): string {
 function isFeaturedArticle(slug: string): boolean {
   const filePath = path.join(CONTENT_DIR, `${slug}.md`);
   if (!fs.existsSync(filePath)) return false;
-  const { data } = matter(fs.readFileSync(filePath, 'utf8'));
+  const { data } = parseFrontmatter(fs.readFileSync(filePath, 'utf8'));
   return data.featured === true;
 }
 

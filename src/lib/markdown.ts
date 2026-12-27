@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import matter from 'gray-matter';
+import { parseFrontmatter } from './frontmatter';
 import { remark } from 'remark';
 import remarkGfm from 'remark-gfm';
 import remarkRehype from 'remark-rehype';
@@ -65,7 +65,7 @@ export function getAllArticleSummaries(includePrivacy = false): ArticleSummary[]
     if (!includePrivacy && slug === 'privacy') continue;
 
     const fileContents = fs.readFileSync(filePath, 'utf8');
-    const { data } = matter(fileContents);
+    const { data } = parseFrontmatter(fileContents);
 
     articles.push({
       slug,
@@ -137,7 +137,7 @@ export function getAllSitemapMarkdownPages(dir: string, basePath = ''): { slug: 
       pages.push(...getAllSitemapMarkdownPages(filePath, `${basePath}${item}/`));
     } else if (item.endsWith('.md')) {
       const slug = `${basePath}${item.replace(/\.md$/, '')}`;
-      const { data } = matter(fs.readFileSync(filePath, 'utf8'));
+      const { data } = parseFrontmatter(fs.readFileSync(filePath, 'utf8'));
       const updated = normalizeFrontmatterDate(data.updated ?? data.lastUpdated);
       pages.push({
         slug,
@@ -162,7 +162,7 @@ export async function getMarkdownContent(slugPath: string): Promise<MarkdownPage
   }
 
   const fileContents = fs.readFileSync(fullPath, 'utf8');
-  const { data, content } = matter(fileContents);
+  const { data, content } = parseFrontmatter(fileContents);
 
   // Strip a leading Markdown H1 — the layout already renders the title as the single <h1>
   const bodyWithoutTitle = content.replace(/^\s*#\s+.*(?:\r?\n)+/, '');

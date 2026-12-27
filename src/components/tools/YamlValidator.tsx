@@ -8,7 +8,7 @@ import {
   type DragEvent,
 } from 'react';
 import { loadAll, dump, YAMLException, CORE_SCHEMA, mergeTag } from 'js-yaml';
-import copy from 'copy-to-clipboard';
+import copy from '@/lib/clipboard';
 import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 const YAML_SCHEMA = CORE_SCHEMA.withTags(mergeTag);

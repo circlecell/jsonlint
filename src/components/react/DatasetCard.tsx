@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import copy from 'copy-to-clipboard';
+import copy from '@/lib/clipboard';
 import { type DatasetMetadata, CATEGORY_CONFIG } from '@/lib/dataset-types';
 
 interface DatasetCardProps {

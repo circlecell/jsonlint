@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { JSONPath } from 'jsonpath-plus';
 import { MonacoEditorClient as Editor } from './MonacoEditorClient';
 import { useTheme } from './ThemeProvider';
-import copy from 'copy-to-clipboard';
+import copy from '@/lib/clipboard';
 
 interface DatasetPreviewProps {
   datasetPath: string;

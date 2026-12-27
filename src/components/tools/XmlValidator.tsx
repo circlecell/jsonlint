@@ -8,7 +8,7 @@ import {
   type DragEvent,
 } from 'react';
 import { XMLValidator, XMLParser } from 'fast-xml-parser';
-import copy from 'copy-to-clipboard';
+import copy from '@/lib/clipboard';
 import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 type IndentOption = '2' | '4' | 'tab';

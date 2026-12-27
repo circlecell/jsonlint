@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo, type CSSProperties } from 'react';
 import { JsonEditor } from '@/components/react/JsonEditor';
-import copy from 'copy-to-clipboard';
+import copy from '@/lib/clipboard';
 
 interface SearchResult {
   path: string;

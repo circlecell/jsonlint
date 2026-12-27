@@ -8,7 +8,7 @@ import {
   type ChangeEvent,
 } from 'react';
 import { jsonrepair } from 'jsonrepair';
-import copy from 'copy-to-clipboard';
+import copy from '@/lib/clipboard';
 import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 import { lint, type LintDiagnostic } from '@/lib/jsonlint-core-integration';
 import { getJSONStats } from '@/lib/json-utils';

@@ -6,7 +6,7 @@ import {
   type ChangeEvent,
   type CSSProperties,
 } from 'react';
-import copy from 'copy-to-clipboard';
+import copy from '@/lib/clipboard';
 import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 import { parseJSON } from '@/lib/json-utils';
 
