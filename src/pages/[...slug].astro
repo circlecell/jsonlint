@@ -20,6 +20,7 @@ import {
   type DatasetMetadata,
 } from '@/lib/dataset-utils';
 import { SITE_URL } from '@/lib/seo';
+import { resolveOgImageForPath } from '@/lib/og-images';
 
 const LICENSE_URLS: Record<string, string> = {
   'public-domain': 'https://creativecommons.org/publicdomain/zero/1.0/',
@@ -107,6 +108,7 @@ if (!data) {
 const isDatasetPage = data.slug.startsWith('datasets/');
 const pageUrl = `${SITE_URL}/${data.slug}`;
 const canonicalPath = `/${data.slug}`;
+const ogImageUrl = `${SITE_URL}${resolveOgImageForPath(canonicalPath)}`;
 
 const updatedDate = data.updated ? new Date(`${data.updated}T00:00:00Z`) : null;
 const updatedLabel =
@@ -307,8 +309,9 @@ const structuredData = isDatasetPage
           ...(datasetLastUpdated ? { dateModified: datasetLastUpdated } : {}),
           creator: {
             '@type': 'Organization',
+            '@id': `${SITE_URL}/#organization`,
             name: 'JSONLint',
-            url: SITE_URL,
+            url: `${SITE_URL}/`,
           },
           distribution: [
             {
@@ -351,6 +354,7 @@ const structuredData = isDatasetPage
             '@type': 'Article',
             headline: data.title,
             description: data.description,
+            image: [ogImageUrl],
             mainEntityOfPage: {
               '@type': 'WebPage',
               '@id': pageUrl,
@@ -362,11 +366,14 @@ const structuredData = isDatasetPage
             },
             publisher: {
               '@type': 'Organization',
+              '@id': `${SITE_URL}/#organization`,
               name: 'JSONLint',
-              url: SITE_URL,
+              url: `${SITE_URL}/`,
               logo: {
                 '@type': 'ImageObject',
-                url: `${SITE_URL}/images/logo.svg`,
+                url: `${SITE_URL}/images/android-chrome-512x512.png`,
+                width: 512,
+                height: 512,
               },
             },
             ...(data.updated ? { dateModified: data.updated } : {}),

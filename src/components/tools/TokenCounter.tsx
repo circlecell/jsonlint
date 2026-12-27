@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 // Token counting using approximation for client-side
 // More accurate than character count, less overhead than full tiktoken
@@ -198,7 +198,7 @@ export function TokenCounter() {
               </span>
             </div>
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={input}
             onChange={setInput}
             height="400px"

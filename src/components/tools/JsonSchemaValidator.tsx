@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 import { parseJSON } from '@/lib/json-utils';
 import Ajv, { type ErrorObject } from 'ajv';
 import Ajv2019 from 'ajv/dist/2019';
@@ -107,7 +107,7 @@ export function JsonSchemaValidator() {
             JSON Schema
           </label>
           <div className="editor-container">
-            <JsonEditor
+            <LazyJsonEditor
               value={schemaInput}
               onChange={setSchemaInput}
               height="350px"
@@ -124,7 +124,7 @@ export function JsonSchemaValidator() {
             JSON Data
           </label>
           <div className="editor-container">
-            <JsonEditor
+            <LazyJsonEditor
               value={dataInput}
               onChange={setDataInput}
               height="350px"

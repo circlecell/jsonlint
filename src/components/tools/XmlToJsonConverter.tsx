@@ -1,11 +1,8 @@
 import { useState } from 'react';
-import { MonacoEditorClient as Editor } from '@/components/react/MonacoEditorClient';
-import { JsonEditor } from '@/components/react/JsonEditor';
-import { useTheme } from '@/components/react/ThemeProvider';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 import { XMLParser } from 'fast-xml-parser';
 
 export function XmlToJsonConverter() {
-  const { resolvedTheme } = useTheme();
   const [xmlInput, setXmlInput] = useState('');
   const [jsonOutput, setJsonOutput] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -49,24 +46,11 @@ export function XmlToJsonConverter() {
             Input XML
           </label>
           <div className="editor-container">
-            <Editor
-              height="400px"
-              language="xml"
+            <LazyJsonEditor
               value={xmlInput}
-              onChange={(value) => setXmlInput(value || '')}
-              theme={resolvedTheme === 'dark' ? 'vs-dark' : 'light'}
-              options={{
-                minimap: { enabled: false },
-                fontSize: 13,
-                fontFamily: 'JetBrains Mono, Fira Code, monospace',
-                lineNumbers: 'on',
-                folding: true,
-                automaticLayout: true,
-                scrollBeyondLastLine: false,
-                wordWrap: 'on',
-                tabSize: 2,
-                padding: { top: 12, bottom: 12 },
-              }}
+              onChange={setXmlInput}
+              language="xml"
+              height="400px"
             />
           </div>
         </div>
@@ -80,7 +64,7 @@ export function XmlToJsonConverter() {
             Output JSON
           </label>
           <div className="editor-container">
-            <JsonEditor value={jsonOutput} readOnly height="400px" />
+            <LazyJsonEditor value={jsonOutput} readOnly height="400px" />
           </div>
         </div>
       </div>

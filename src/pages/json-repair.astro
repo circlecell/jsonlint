@@ -13,6 +13,29 @@ const keywords = [
   'llm json output',
   'malformed json',
 ];
+
+const faqs = [
+  {
+    question: 'Can this fix any broken JSON?',
+    answer:
+      "Not always. The tool can fix common syntax issues, but if the data structure itself is corrupted (wrong values, missing fields), it can't know what the correct data should be. It fixes syntax, not semantics.",
+  },
+  {
+    question: 'Is the repaired JSON guaranteed to be correct?',
+    answer:
+      'The repaired JSON will be valid JSON (parseable), but you should always verify that the data structure matches what you expect. The repair process makes its best guess about what you intended.',
+  },
+  {
+    question: 'Why do LLMs produce broken JSON?',
+    answer:
+      'LLMs are trained on text that includes both valid JSON and JavaScript object literals. They sometimes mix the two syntaxes. Additionally, token limits can cause truncation, and the model might add explanatory text around the JSON.',
+  },
+  {
+    question: 'Can I use this in production?',
+    answer:
+      'For quick fixes and development, absolutely. For production systems, consider using the jsonrepair npm package directly with proper error handling and validation.',
+  },
+];
 ---
 
 <ToolLayout
@@ -24,6 +47,7 @@ const keywords = [
   keywords={keywords}
   ogTitle="JSON Repair - Fix Broken JSON Online"
   ogDescription="Automatically repair broken JSON with intelligent fixes for common issues."
+  faqs={faqs}
 >
   <JsonRepairer client:load slot="tool" />
 
@@ -214,31 +238,10 @@ print(fixed)  # {"name": "John", "age": 30}`}</code></pre>
   </ul>
 
   <h2>Frequently Asked Questions</h2>
-
-  <h3>Can this fix any broken JSON?</h3>
-  <p>
-    Not always. The tool can fix common syntax issues, but if the data structure itself
-    is corrupted (wrong values, missing fields), it can't know what the correct data
-    should be. It fixes <em>syntax</em>, not <em>semantics</em>.
-  </p>
-
-  <h3>Is the repaired JSON guaranteed to be correct?</h3>
-  <p>
-    The repaired JSON will be valid JSON (parseable), but you should always verify that
-    the data structure matches what you expect. The repair process makes its best guess
-    about what you intended.
-  </p>
-
-  <h3>Why do LLMs produce broken JSON?</h3>
-  <p>
-    LLMs are trained on text that includes both valid JSON and JavaScript object literals.
-    They sometimes mix the two syntaxes. Additionally, token limits can cause truncation,
-    and the model might add explanatory text around the JSON.
-  </p>
-
-  <h3>Can I use this in production?</h3>
-  <p>
-    For quick fixes and development, absolutely. For production systems, consider using
-    the <code>jsonrepair</code> npm package directly with proper error handling and validation.
-  </p>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

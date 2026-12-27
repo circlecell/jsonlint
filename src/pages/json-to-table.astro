@@ -2,6 +2,34 @@
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { JsonTableViewer } from '@/components/tools/JsonTableViewer';
 
+const faqs = [
+  {
+    question: 'Does this JSON to Table tool send my data to a server?',
+    answer:
+      'No. JSON parsing, table rendering, and HTML generation all run 100% client-side in your browser, so internal API responses, analytics records, and database exports never leave your machine.',
+  },
+  {
+    question: 'Why does the converter show "No array data found" for valid JSON?',
+    answer:
+      'The table viewer requires either a top-level JSON array or a top-level object containing an array property, and automatically selects the first top-level array it finds. If your list is nested deeper—such as data.response.items—extract that array first with the JSONPath tool or paste the inner array directly.',
+  },
+  {
+    question: 'How are arrays of objects with different keys or null values displayed?',
+    answer:
+      'The converter collects the union of all unique keys across every object in the array to build the table columns. Rows missing a key render as blank cells, while explicit null values display a muted null badge so you can tell absent properties apart from null fields.',
+  },
+  {
+    question: 'How does the table handle nested objects or arrays inside a row?',
+    answer:
+      'Nested objects and arrays are serialized as compact inline JSON strings and truncated in the live preview to keep columns legible. If you want each nested property split into its own column, run your payload through the JSON Flattener before converting to a table.',
+  },
+  {
+    question: 'Does Copy HTML include inline styles, and how can I export to Excel instead?',
+    answer:
+      'Copy HTML outputs clean, unstyled semantic markup using table, thead, tbody, tr, th, and td elements so it adapts naturally to Confluence, wikis, emails, or your own CSS. If you need a spreadsheet file for Excel or Google Sheets rather than HTML markup, use the JSON to CSV or JSON to Excel converter.',
+  },
+];
+
 const flatArrayExample = `[
   { "name": "Alice", "age": 30 },
   { "name": "Bob", "age": 25 }
@@ -42,6 +70,7 @@ html_table = df.to_html(index=False)`;
   canonicalPath="/json-to-table"
   heading="JSON to Table Converter"
   subtitle="Paste your JSON below to view it as a table:"
+  faqs={faqs}
 >
   <JsonTableViewer client:load slot="tool" />
 
@@ -161,4 +190,12 @@ html_table = df.to_html(index=False)`;
     <li><a href="/json-path">JSON Path</a> — Extract specific data</li>
     <li><a href="/">JSON Validator</a> — Validate your JSON</li>
   </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

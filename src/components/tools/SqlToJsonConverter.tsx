@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 interface SQLParseResult {
   tableName: string;
@@ -217,7 +217,7 @@ INSERT INTO users (id, name, email, age, is_active) VALUES
               SQL Input (INSERT statements)
             </label>
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={input}
             onChange={setInput}
             height="350px"
@@ -255,7 +255,7 @@ INSERT INTO users (id, name, email, age, is_active) VALUES
               </div>
             )}
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={output || '// JSON will appear here'}
             onChange={() => {}}
             height="350px"

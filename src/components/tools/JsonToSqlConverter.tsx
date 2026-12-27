@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 type SQLDialect = 'mysql' | 'postgresql' | 'sqlite' | 'mssql';
 type OutputType = 'insert' | 'create' | 'both';
@@ -217,7 +217,7 @@ export function JsonToSqlConverter() {
               JSON Input (array of objects)
             </label>
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={input}
             onChange={setInput}
             height="350px"
@@ -255,7 +255,7 @@ export function JsonToSqlConverter() {
               </div>
             )}
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={output || '-- SQL will appear here'}
             onChange={() => {}}
             height="350px"

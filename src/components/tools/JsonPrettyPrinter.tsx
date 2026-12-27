@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 export function JsonPrettyPrinter() {
   const [input, setInput] = useState(
@@ -87,7 +87,7 @@ export function JsonPrettyPrinter() {
               {inputLength.toLocaleString()} chars
             </span>
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={input}
             onChange={setInput}
             height="400px"
@@ -130,7 +130,7 @@ export function JsonPrettyPrinter() {
               )}
             </div>
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={output || '// Formatted JSON will appear here'}
             onChange={() => {}}
             height="400px"

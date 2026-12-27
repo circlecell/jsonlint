@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 // Flatten nested objects to dot notation
 function flattenObject(obj: any, prefix = ''): Record<string, any> {
@@ -313,7 +313,7 @@ export function JsonToExcelConverter() {
               JSON Input (array of objects)
             </label>
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={input}
             onChange={setInput}
             height="350px"

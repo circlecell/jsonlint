@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 // Simple CSV/TSV parser for clipboard data or basic files
 function parseDelimited(text: string, delimiter: string = '\t'): any[] {
@@ -283,7 +283,7 @@ export function ExcelToJsonConverter() {
               </button>
             </div>
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={output}
             onChange={() => {}}
             height="350px"

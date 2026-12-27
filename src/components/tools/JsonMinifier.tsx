@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 export function JsonMinifier() {
   const [input, setInput] = useState(`{
@@ -75,7 +75,7 @@ export function JsonMinifier() {
             className="rounded-lg overflow-hidden"
             style={{ border: '1px solid var(--border-primary)' }}
           >
-            <JsonEditor
+            <LazyJsonEditor
               value={input}
               onChange={setInput}
               height="350px"

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 import { parseJSON } from '@/lib/json-utils';
 import { diffJson, type Change } from 'diff';
 
@@ -75,7 +75,7 @@ export function JsonDiff() {
             Original JSON
           </label>
           <div className="editor-container">
-            <JsonEditor value={leftInput} onChange={setLeftInput} height="300px" />
+            <LazyJsonEditor value={leftInput} onChange={setLeftInput} height="300px" />
           </div>
         </div>
 
@@ -88,7 +88,7 @@ export function JsonDiff() {
             Modified JSON
           </label>
           <div className="editor-container">
-            <JsonEditor
+            <LazyJsonEditor
               value={rightInput}
               onChange={setRightInput}
               height="300px"

@@ -2,6 +2,34 @@
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { JsonToExcelConverter } from '@/components/tools/JsonToExcelConverter';
 
+const faqs = [
+  {
+    question: 'Can I convert nested JSON to Excel?',
+    answer:
+      'Yes! Enable "Flatten nested objects" to convert nested structures into dot-notation columns (e.g., address.city). Arrays become comma-separated values.',
+  },
+  {
+    question: "What's the maximum file size?",
+    answer:
+      "The conversion runs entirely in your browser, so there's no server limit. However, very large datasets (10,000+ rows) may slow down your browser. For massive files, consider using a programming library.",
+  },
+  {
+    question: 'Does it preserve data types?',
+    answer:
+      'Yes. Numbers remain numeric (sortable, usable in formulas), booleans become 1/0, and strings remain text. This is an advantage over CSV which treats everything as text.',
+  },
+  {
+    question: 'Can I customize column order?',
+    answer:
+      'Column order follows the order of keys in your first JSON object. To reorder, restructure your JSON or reorder columns in Excel after export.',
+  },
+  {
+    question: 'Is the download a real .xlsx file?',
+    answer:
+      'Yes. The converter builds a standard Excel workbook (.xlsx) in your browser without uploading your data. This format opens in all modern spreadsheet applications including Excel 2007+, Google Sheets, and LibreOffice.',
+  },
+];
+
 const nestedExample = `// Input
 {
   "name": "Alice",
@@ -63,6 +91,7 @@ df.to_excel("output.xlsx", index=False)`;
   canonicalPath="/json-to-excel"
   heading="JSON to Excel Converter"
   subtitle="Convert JSON arrays to Excel spreadsheets. Paste your JSON data below:"
+  faqs={faqs}
 >
   <JsonToExcelConverter client:load slot="tool" />
 
@@ -175,38 +204,10 @@ df.to_excel("output.xlsx", index=False)`;
   </ul>
 
   <h2>Frequently Asked Questions</h2>
-
-  <h3>Can I convert nested JSON to Excel?</h3>
-  <p>
-    Yes! Enable "Flatten nested objects" to convert nested structures into
-    dot-notation columns (e.g., <code>address.city</code>). Arrays become
-    comma-separated values.
-  </p>
-
-  <h3>What's the maximum file size?</h3>
-  <p>
-    The conversion runs entirely in your browser, so there's no server limit.
-    However, very large datasets (10,000+ rows) may slow down your browser.
-    For massive files, consider using a programming library.
-  </p>
-
-  <h3>Does it preserve data types?</h3>
-  <p>
-    Yes. Numbers remain numeric (sortable, usable in formulas), booleans
-    become 1/0, and strings remain text. This is an advantage over CSV
-    which treats everything as text.
-  </p>
-
-  <h3>Can I customize column order?</h3>
-  <p>
-    Column order follows the order of keys in your first JSON object.
-    To reorder, restructure your JSON or reorder columns in Excel after export.
-  </p>
-
-  <h3>Is the download a real .xlsx file?</h3>
-  <p>
-    Yes. The converter builds a standard Excel workbook (.xlsx) in your browser
-    without uploading your data. This format opens in all modern spreadsheet applications
-    including Excel 2007+, Google Sheets, and LibreOffice.
-  </p>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

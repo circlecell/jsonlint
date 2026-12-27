@@ -2,6 +2,29 @@
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { JsoncConverter } from '@/components/tools/JsoncConverter';
 
+const faqs = [
+  {
+    question: "Why doesn't JSON support comments?",
+    answer:
+      "Douglas Crockford (JSON's creator) intentionally excluded comments to prevent them from being used for parsing directives, which would complicate the format. JSON was designed to be simple and unambiguous.",
+  },
+  {
+    question: 'Can I add comments back after conversion?',
+    answer:
+      'No — once comments are stripped, the information is lost. Keep your source JSONC file and only convert to JSON when needed for deployment or APIs.',
+  },
+  {
+    question: 'Is JSONC the same as JSON5?',
+    answer:
+      'No. JSONC only adds comments and trailing commas. JSON5 is a larger superset that also allows unquoted keys, single quotes, hex numbers, and multi-line strings. This tool handles both.',
+  },
+  {
+    question: 'Will this tool modify my data?',
+    answer:
+      'Only comments and trailing commas are removed. The actual data values remain unchanged. However, formatting (whitespace, indentation) may change.',
+  },
+];
+
 const singleLineExample = `{
   "port": 3000, // Server port
   "host": "localhost" // Only for development
@@ -72,6 +95,7 @@ cat config.json | jq '.'`;
   ]}
   ogTitle="JSONC to JSON Converter - Remove Comments"
   ogDescription="Convert JSON with comments to standard JSON for production use."
+  faqs={faqs}
 >
   <JsoncConverter client:load slot="tool" />
 
@@ -236,30 +260,10 @@ cat config.json | jq '.'`;
   </ul>
 
   <h2>Frequently Asked Questions</h2>
-
-  <h3>Why doesn't JSON support comments?</h3>
-  <p>
-    Douglas Crockford (JSON's creator) intentionally excluded comments to prevent
-    them from being used for parsing directives, which would complicate the format.
-    JSON was designed to be simple and unambiguous.
-  </p>
-
-  <h3>Can I add comments back after conversion?</h3>
-  <p>
-    No — once comments are stripped, the information is lost. Keep your source JSONC
-    file and only convert to JSON when needed for deployment or APIs.
-  </p>
-
-  <h3>Is JSONC the same as JSON5?</h3>
-  <p>
-    No. JSONC only adds comments and trailing commas. JSON5 is a larger superset
-    that also allows unquoted keys, single quotes, hex numbers, and multi-line strings.
-    This tool handles both.
-  </p>
-
-  <h3>Will this tool modify my data?</h3>
-  <p>
-    Only comments and trailing commas are removed. The actual data values remain
-    unchanged. However, formatting (whitespace, indentation) may change.
-  </p>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

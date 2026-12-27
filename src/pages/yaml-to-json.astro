@@ -2,6 +2,34 @@
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { YamlToJsonConverter } from '@/components/tools/YamlToJsonConverter';
 
+const faqs = [
+  {
+    question: 'Are my Kubernetes, Docker Compose, or CI/CD YAML files sent to a server?',
+    answer:
+      'No. YAML parsing and JSON formatting execute 100% locally in your browser. Deployment manifests, environment configs, and private settings never leave your device.',
+  },
+  {
+    question: 'Why did unquoted values like yes, no, on, off, or version numbers change type in JSON?',
+    answer:
+      'YAML interprets unquoted keywords such as yes, no, on, and off as booleans and numeric tokens like 1.0 as numbers, whereas JSON enforces strict types. Wrap literal strings like "yes", "NO", "1.0", or postal codes with leading zeros in quotes so they stay strings in JSON.',
+  },
+  {
+    question: 'Why does my YAML fail to parse or produce unexpected nesting?',
+    answer:
+      'YAML uses leading spaces exclusively to define hierarchy—mixing tabs with spaces or misaligning sibling keys breaks object nesting. Replace tabs with consistent 2-space indentation and make sure every key-value pair has a space after its colon.',
+  },
+  {
+    question: 'How are YAML comments and multiline | or > strings converted to JSON?',
+    answer:
+      'YAML # comments are discarded automatically because standard JSON does not allow comments. Multiline block scalars using | or > are converted into valid JSON strings with escaped \\n newline characters so the output passes strict JSON validation.',
+  },
+  {
+    question: 'How should I handle multi-document YAML files (---) or anchors and aliases?',
+    answer:
+      'Standard JSON permits only one root value per document, so split multi-document Kubernetes manifests separated by --- and convert each document individually. For advanced YAML constructs like anchors (&), aliases (*), or merge keys (<<:), expand them first with yq or js-yaml before converting.',
+  },
+];
+
 const yamlExample = `server:
   host: localhost
   port: 8080
@@ -61,6 +89,7 @@ cat config.yaml | yq -o=json`;
   canonicalPath="/yaml-to-json"
   heading="YAML to JSON Converter"
   subtitle="Paste your YAML below to convert it to JSON:"
+  faqs={faqs}
 >
   <YamlToJsonConverter client:load slot="tool" />
 
@@ -176,4 +205,12 @@ cat config.yaml | yq -o=json`;
     <li><a href="/">JSON Validator</a> — Validate your JSON output</li>
     <li><a href="/json-schema">JSON Schema Validator</a> — Validate structure</li>
   </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

@@ -2,6 +2,34 @@
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { JsonSearcher } from '@/components/tools/JsonSearcher';
 
+const faqs = [
+  {
+    question: 'Is my JSON uploaded to a server when I search keys and values?',
+    answer:
+      'No. JSON parsing and live search traversal execute 100% locally in your browser as you type. API responses, configuration dumps, and sensitive logs remain strictly on your device.',
+  },
+  {
+    question: 'How does Exact match work, and does JSON Search support regex?',
+    answer:
+      'With Exact match off, the tool finds partial substring matches inside keys and primitive values. Enabling Exact match requires the entire key name or entire primitive value to equal your search text—useful when looking for ID "1" without matching "10" or "21". Search uses literal text matching rather than regular expressions, so characters like dots and brackets match literally.',
+  },
+  {
+    question: 'Can I search for numbers, booleans, and null values?',
+    answer:
+      'Yes for numbers and booleans: primitive values are matched as text when "Search values" is checked, so queries like 5000000, true, or false locate matching numeric and boolean entries. Literal null values are not matched by value search, though you can still find null fields by searching their key name.',
+  },
+  {
+    question: 'What format are the copied paths in, and how can I reuse them?',
+    answer:
+      'Every match displays a standard JSONPath rooted at $ using dot notation for object keys and zero-based brackets for array elements—for example, $.employees[0].skills[2]. Click "Copy path" to paste the exact location into your code or into the JSONPath Evaluator.',
+  },
+  {
+    question: 'When should I use JSON Search instead of JSONPath or a JSON Tree Viewer?',
+    answer:
+      'Use JSON Search when you know a field name or value fragment inside an unfamiliar payload but do not know where it sits in the hierarchy. Once you locate the path, switch to JSONPath for conditional filtering and bulk extraction, or use the JSON Tree Viewer to inspect surrounding sibling nodes visually.',
+  },
+];
+
 const keywords = [
   'json search',
   'find in json',
@@ -23,6 +51,7 @@ const keywords = [
   keywords={keywords}
   ogTitle="JSON Search Tool"
   ogDescription="Search for keys and values in JSON documents with full-text search capabilities."
+  faqs={faqs}
 >
   <JsonSearcher client:load slot="tool" />
 
@@ -155,4 +184,12 @@ const keywords = [
     <li><a href="/">JSON Validator</a> — Validate and format JSON</li>
     <li><a href="/json-diff">JSON Diff</a> — Compare two JSON documents</li>
   </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

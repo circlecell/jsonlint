@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 interface PhpOptions {
   rootClassName: string;
@@ -198,7 +198,7 @@ export function JsonToPhpConverter() {
               JSON Input
             </label>
           </div>
-          <JsonEditor value={input} onChange={setInput} height="350px" language="json" />
+          <LazyJsonEditor value={input} onChange={setInput} height="350px" language="json" />
         </div>
 
         <div>
@@ -219,7 +219,7 @@ export function JsonToPhpConverter() {
               </button>
             )}
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={output || '// PHP classes will appear here'}
             onChange={() => {}}
             height="350px"

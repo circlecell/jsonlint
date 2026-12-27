@@ -1,6 +1,34 @@
 ---
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { JsonMinifier } from '@/components/tools/JsonMinifier';
+
+const faqs = [
+  {
+    question: 'Is my JSON sent to a server when I minify it?',
+    answer:
+      'No. Parsing, validation, minification, and size-reduction calculations happen 100% client-side in your browser. Proprietary API payloads, config files, and tokens never leave your device.',
+  },
+  {
+    question: 'Does minifying JSON remove spaces or line breaks inside string values?',
+    answer:
+      'No. Minification only strips structural whitespace outside quotes—such as indentation, newlines, and spaces after colons or commas. Spaces, tabs, and escaped \\n line breaks inside string values are preserved verbatim.',
+  },
+  {
+    question: 'Can minification affect large integer IDs or decimal formatting?',
+    answer:
+      'Because the minifier parses and re-serializes JSON in JavaScript, trailing decimal zeros like 10.00 normalize to 10, and integers exceeding JavaScript MAX_SAFE_INTEGER (9007199254740991) can lose precision. Store 64-bit identifiers such as Snowflake or database BIGINT IDs as quoted strings in JSON.',
+  },
+  {
+    question: 'Is JSON minification still useful if my server enables gzip or Brotli?',
+    answer:
+      'Yes. Even though gzip and Brotli compress repeated spaces efficiently, minifying first still lowers uncompressed payload memory, speeds up JSON.parse() in browsers and mobile apps, shrinks raw log and database storage, and slightly reduces the final compressed transfer size.',
+  },
+  {
+    question: 'Can minified JSON be restored to readable formatting, and are comments allowed?',
+    answer:
+      'Yes, minification is completely reversible—paste minified output into the JSON Pretty Print or JSON Validator tool anytime to restore indentation. Standard JSON does not allow // or /* */ comments or trailing commas, so strip any JSONC comments before minifying.',
+  },
+];
 ---
 
 <ToolLayout
@@ -9,6 +37,7 @@ import { JsonMinifier } from '@/components/tools/JsonMinifier';
   canonicalPath="/json-minify"
   heading="JSON Minifier"
   subtitle="Paste your JSON below to minify it by removing all whitespace:"
+  faqs={faqs}
 >
   <JsonMinifier client:load slot="tool" />
 
@@ -165,4 +194,12 @@ echo '{"a": 1}' | jq -c '.'`}</code></pre>
     <li><a href="/json-diff">JSON Diff</a> — Compare minified vs formatted</li>
     <li><a href="/json-stringify">JSON Stringify</a> — Escape JSON for embedding</li>
   </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 function jsonToXml(obj: any, rootName: string = 'root', indent: number = 2): string {
   const spaces = ' '.repeat(indent);
@@ -101,7 +101,7 @@ export function JsonToXmlConverter() {
               JSON Input
             </label>
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={input}
             onChange={setInput}
             height="350px"
@@ -139,7 +139,7 @@ export function JsonToXmlConverter() {
               </div>
             )}
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={output || '<!-- XML output will appear here -->'}
             onChange={() => {}}
             height="350px"

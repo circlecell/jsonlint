@@ -1,6 +1,34 @@
 ---
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { JsonPathQuery } from '@/components/tools/JsonPathQuery';
+
+const faqs = [
+  {
+    question: 'Does this JSONPath evaluator upload my JSON data to a server?',
+    answer:
+      'No. JSON parsing and JSONPath evaluation run 100% client-side in your browser using jsonpath-plus. Internal API responses, logs, and test fixtures never leave your device.',
+  },
+  {
+    question: 'How do I query JSON keys that contain hyphens, spaces, or dots?',
+    answer:
+      'Use quoted bracket notation instead of dot notation—for example, $["content-type"] or $.headers["x-request-id"]. Dot notation only works cleanly for simple identifier keys without spaces, dashes, or dots.',
+  },
+  {
+    question: 'Why does a JSONPath query return an array even when only one value matches?',
+    answer:
+      'JSONPath evaluators always return a list of matched values wrapped in a JSON array so the output shape stays predictable—whether zero items ([]), one item ([value]), or many items match. In application code, unwrap index 0 when you expect a single scalar result.',
+  },
+  {
+    question: 'How do I write multi-condition filters or test if a property exists?',
+    answer:
+      'Combine conditions inside [?(...)] using && for AND and || for OR, such as $.products[?(@.inStock == true && @.price < 100)]. To match objects that define a field regardless of value, write an existence filter like $.users[?(@.phone)], and quote string literals inside comparisons.',
+  },
+  {
+    question: 'Are JSONPath expressions portable across libraries, and when should I use jq instead?',
+    answer:
+      'Core selectors like $, ., .., [*], array slices, and basic comparison filters are portable across RFC 9535 and popular engines such as jsonpath-plus, Jayway, and PostgreSQL, though advanced script predicates can differ slightly between implementations. Use JSONPath for read-only extraction; switch to jq when you need to reshape objects, compute aggregates, or pipe transformations.',
+  },
+];
 ---
 
 <ToolLayout
@@ -9,6 +37,7 @@ import { JsonPathQuery } from '@/components/tools/JsonPathQuery';
   canonicalPath="/json-path"
   heading="JSONPath Finder & Evaluator"
   subtitle="Find and test a JSONPath expression to extract matching values from your JSON:"
+  faqs={faqs}
 >
   <JsonPathQuery client:load slot="tool" />
 
@@ -221,4 +250,12 @@ import { JsonPathQuery } from '@/components/tools/JsonPathQuery';
     <li><a href="/json-diff">JSON Diff</a> — Compare two JSON documents</li>
     <li><a href="/json-schema">JSON Schema Validator</a> — Validate against a schema</li>
   </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

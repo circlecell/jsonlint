@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 interface SwiftOptions {
   rootStructName: string;
@@ -170,7 +170,7 @@ export function JsonToSwiftConverter() {
               JSON Input
             </label>
           </div>
-          <JsonEditor value={input} onChange={setInput} height="350px" language="json" />
+          <LazyJsonEditor value={input} onChange={setInput} height="350px" language="json" />
         </div>
 
         <div>
@@ -191,7 +191,7 @@ export function JsonToSwiftConverter() {
               </button>
             )}
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={output || '// Swift structs will appear here'}
             onChange={() => {}}
             height="350px"

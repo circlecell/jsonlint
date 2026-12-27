@@ -1,6 +1,24 @@
 ---
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { JwtDecoder } from '@/components/tools/JwtDecoder';
+
+const faqs = [
+  {
+    question: 'Is it safe to decode a JWT in the browser?',
+    answer:
+      "Yes, decoding is safe. JWTs are not encrypted — they're just Base64-encoded. The signature protects against tampering, not reading. Never put sensitive information in a JWT that you wouldn't want users to see.",
+  },
+  {
+    question: 'Why does my JWT show as expired?',
+    answer:
+      'The exp claim is a Unix timestamp. If the current time is past this value, the token is expired. Tokens typically expire in minutes to hours for security.',
+  },
+  {
+    question: 'Can I verify the signature with this tool?',
+    answer:
+      'No. Signature verification requires the secret key or public key used to sign the token, which should never be shared publicly. Use server-side code to verify signatures.',
+  },
+];
 ---
 
 <ToolLayout
@@ -9,6 +27,7 @@ import { JwtDecoder } from '@/components/tools/JwtDecoder';
   canonicalPath="/jwt-decoder"
   heading="JWT Decoder"
   subtitle="Decode and inspect JSON Web Tokens. Paste your JWT below to view the header and payload:"
+  faqs={faqs}
 >
   <JwtDecoder client:load slot="tool" />
 
@@ -163,23 +182,10 @@ decoded = jwt.decode(token, secret_key, algorithms=["HS256"])`}</code></pre>
   </ul>
 
   <h2>Frequently Asked Questions</h2>
-
-  <h3>Is it safe to decode a JWT in the browser?</h3>
-  <p>
-    Yes, decoding is safe. JWTs are not encrypted — they're just Base64-encoded.
-    The signature protects against tampering, not reading. Never put sensitive
-    information in a JWT that you wouldn't want users to see.
-  </p>
-
-  <h3>Why does my JWT show as expired?</h3>
-  <p>
-    The <code>exp</code> claim is a Unix timestamp. If the current time is past this
-    value, the token is expired. Tokens typically expire in minutes to hours for security.
-  </p>
-
-  <h3>Can I verify the signature with this tool?</h3>
-  <p>
-    No. Signature verification requires the secret key or public key used to sign the token,
-    which should never be shared publicly. Use server-side code to verify signatures.
-  </p>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

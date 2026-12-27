@@ -1,6 +1,24 @@
 ---
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { JsonToGoConverter } from '@/components/tools/JsonToGoConverter';
+
+const faqs = [
+  {
+    question: 'Should I use omitempty?',
+    answer:
+      "Use omitempty when you want to exclude zero-value fields from JSON output. Don't use it when zero values are meaningful (e.g., a counter that can be 0).",
+  },
+  {
+    question: 'When should I use pointer types?',
+    answer:
+      'Use pointers when you need to distinguish between "field not set" (nil) and "field set to zero value" (0, "", false). Common for optional API fields.',
+  },
+  {
+    question: 'How do I handle custom types?',
+    answer:
+      'The generated structs use basic types. For custom types (like time.Time for dates), manually update the struct and implement custom UnmarshalJSON if needed.',
+  },
+];
 ---
 
 <ToolLayout
@@ -9,6 +27,7 @@ import { JsonToGoConverter } from '@/components/tools/JsonToGoConverter';
   canonicalPath="/json-to-go"
   heading="JSON to Go Converter"
   subtitle="Generate Go structs from JSON data. Paste your JSON and configure options:"
+  faqs={faqs}
 >
   <JsonToGoConverter client:load slot="tool" />
 
@@ -153,22 +172,10 @@ err = json.NewDecoder(resp.Body).Decode(&user)`}</code></pre>
   </ul>
 
   <h2>Frequently Asked Questions</h2>
-
-  <h3>Should I use omitempty?</h3>
-  <p>
-    Use <code>omitempty</code> when you want to exclude zero-value fields from JSON output.
-    Don't use it when zero values are meaningful (e.g., a counter that can be 0).
-  </p>
-
-  <h3>When should I use pointer types?</h3>
-  <p>
-    Use pointers when you need to distinguish between "field not set" (nil) and
-    "field set to zero value" (0, "", false). Common for optional API fields.
-  </p>
-
-  <h3>How do I handle custom types?</h3>
-  <p>
-    The generated structs use basic types. For custom types (like time.Time for dates),
-    manually update the struct and implement custom UnmarshalJSON if needed.
-  </p>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

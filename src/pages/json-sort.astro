@@ -1,6 +1,29 @@
 ---
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { JsonSorter } from '@/components/tools/JsonSorter';
+
+const faqs = [
+  {
+    question: 'Does sorting change the JSON data?',
+    answer:
+      'No. Object key order is not significant in JSON. The sorted version contains exactly the same data, just with keys in alphabetical order.',
+  },
+  {
+    question: 'How are nested objects handled?',
+    answer:
+      'Enable "Recursive" to sort keys in nested objects too. When disabled, only top-level keys are sorted.',
+  },
+  {
+    question: 'Can I sort array values?',
+    answer:
+      'Yes, enable "Sort array values" to sort arrays of primitives (strings, numbers). Arrays of objects are not reordered.',
+  },
+  {
+    question: 'What about numeric keys?',
+    answer:
+      'Numeric keys are sorted as strings by default. "10" comes before "2" alphabetically. If you need numeric sorting, you\'ll need custom code.',
+  },
+];
 ---
 
 <ToolLayout
@@ -9,6 +32,7 @@ import { JsonSorter } from '@/components/tools/JsonSorter';
   canonicalPath="/json-sort"
   heading="JSON Sorter"
   subtitle="Sort JSON object keys alphabetically. Paste your JSON and configure sorting options:"
+  faqs={faqs}
 >
   <JsonSorter client:load slot="tool" />
 
@@ -178,28 +202,10 @@ jq -S '.' input.json > sorted.json`}</code></pre>
   </ul>
 
   <h2>Frequently Asked Questions</h2>
-
-  <h3>Does sorting change the JSON data?</h3>
-  <p>
-    No. Object key order is not significant in JSON. The sorted version contains
-    exactly the same data, just with keys in alphabetical order.
-  </p>
-
-  <h3>How are nested objects handled?</h3>
-  <p>
-    Enable "Recursive" to sort keys in nested objects too. When disabled, only
-    top-level keys are sorted.
-  </p>
-
-  <h3>Can I sort array values?</h3>
-  <p>
-    Yes, enable "Sort array values" to sort arrays of primitives (strings, numbers).
-    Arrays of objects are not reordered.
-  </p>
-
-  <h3>What about numeric keys?</h3>
-  <p>
-    Numeric keys are sorted as strings by default. "10" comes before "2" alphabetically.
-    If you need numeric sorting, you'll need custom code.
-  </p>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

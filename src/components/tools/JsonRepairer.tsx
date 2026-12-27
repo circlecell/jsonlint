@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { jsonrepair } from 'jsonrepair';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 interface RepairResult {
   success: boolean;
@@ -234,7 +234,7 @@ export function JsonRepairer() {
               {input.length} chars
             </span>
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={input}
             onChange={setInput}
             height="300px"
@@ -261,7 +261,7 @@ export function JsonRepairer() {
               </button>
             )}
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={result?.output || '// Repaired JSON will appear here'}
             onChange={() => {}}
             height="300px"

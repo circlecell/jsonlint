@@ -1,6 +1,19 @@
 ---
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { JsonToPhpConverter } from '@/components/tools/JsonToPhpConverter';
+
+const faqs = [
+  {
+    question: 'What PHP version is required?',
+    answer:
+      'Constructor promotion requires PHP 8.0+. Typed properties require PHP 7.4+. Disable these options for older PHP versions.',
+  },
+  {
+    question: 'How do I handle arrays of objects?',
+    answer:
+      "PHP doesn't support generic array types in type hints. Arrays are typed as array. Add PHPDoc annotations manually for IDE support: /** @var User[] */",
+  },
+];
 ---
 
 <ToolLayout
@@ -9,6 +22,7 @@ import { JsonToPhpConverter } from '@/components/tools/JsonToPhpConverter';
   canonicalPath="/json-to-php"
   heading="JSON to PHP Converter"
   subtitle="Generate PHP classes from JSON data. Paste your JSON:"
+  faqs={faqs}
 >
   <JsonToPhpConverter client:load slot="tool" />
 
@@ -107,17 +121,10 @@ echo json_encode($user);`}</code></pre>
   </ul>
 
   <h2>Frequently Asked Questions</h2>
-
-  <h3>What PHP version is required?</h3>
-  <p>
-    Constructor promotion requires PHP 8.0+. Typed properties require PHP 7.4+.
-    Disable these options for older PHP versions.
-  </p>
-
-  <h3>How do I handle arrays of objects?</h3>
-  <p>
-    PHP doesn't support generic array types in type hints. Arrays are typed
-    as <code>array</code>. Add PHPDoc annotations manually for IDE support:
-    <code>{'/** @var User[] */'}</code>
-  </p>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

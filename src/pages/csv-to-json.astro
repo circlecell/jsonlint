@@ -2,6 +2,34 @@
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { CsvToJsonConverter } from '@/components/tools/CsvToJsonConverter';
 
+const faqs = [
+  {
+    question: 'Does this CSV to JSON converter upload my data to a server?',
+    answer:
+      'No. All CSV parsing, type detection, and JSON formatting run 100% locally in your browser. Customer exports, financial sheets, and internal spreadsheets never leave your machine.',
+  },
+  {
+    question: 'Why did a ZIP code, phone number, or ID with leading zeros become a number?',
+    answer:
+      'Automatic type detection converts numeric-looking cells into JSON numbers, which strips leading zeros—turning values like 02101 into 2101. If you need postal codes, SKUs, or 64-bit IDs preserved as strings, normalize those fields to strings in your target code or import schema after converting.',
+  },
+  {
+    question: 'How do I convert semicolon-delimited CSV, TSV, or pipe-separated files?',
+    answer:
+      'Choose Comma (,), Semicolon (;), Tab, or Pipe (|) from the Delimiter dropdown above the editor before clicking Convert to JSON. Semicolon is especially common in European Excel exports where commas act as decimal separators, while Tab handles TSV files cleanly.',
+  },
+  {
+    question: 'How does the converter handle empty rows, blank cells, and missing headers?',
+    answer:
+      'Completely blank lines are skipped automatically, missing cells in shorter rows become empty strings, and literal null cells convert to JSON null. If your CSV has no header row, uncheck "First row is headers" to auto-generate keys named column1, column2, and so on.',
+  },
+  {
+    question: 'How should commas and quotes inside CSV values be escaped, and what if Excel adds a BOM?',
+    answer:
+      'Wrap any cell containing the active delimiter or quotes in double quotes, and escape literal double quotes inside a cell by doubling them (""). If an Excel UTF-8 export adds a hidden byte-order mark (BOM) that distorts the first JSON property name, re-save the file as plain UTF-8 CSV or remove the leading invisible character before converting.',
+  },
+];
+
 const exampleCsv = `name,email,age,active
 Alice,alice@example.com,30,true
 Bob,bob@example.com,25,false`;
@@ -51,6 +79,7 @@ def csv_to_json(csv_string):
   canonicalPath="/csv-to-json"
   heading="CSV to JSON Converter"
   subtitle="Paste your CSV below to convert it to JSON:"
+  faqs={faqs}
 >
   <CsvToJsonConverter client:load slot="tool" />
 
@@ -160,4 +189,12 @@ def csv_to_json(csv_string):
     <li><a href="/">JSON Validator</a> — Validate your JSON output</li>
     <li><a href="/json-schema">JSON Schema Validator</a> — Validate structure</li>
   </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 interface TableData {
   headers: string[];
@@ -114,7 +114,7 @@ ${tableData.rows.map((row) => `    <tr>${row.map((cell) => `<td>${cell}</td>`).j
             className="rounded-lg overflow-hidden"
             style={{ border: '1px solid var(--border-primary)' }}
           >
-            <JsonEditor
+            <LazyJsonEditor
               value={input}
               onChange={setInput}
               height="350px"

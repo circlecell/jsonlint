@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 function inferType(value: any, depth: number = 0): string {
   if (value === null) return 'null';
@@ -193,7 +193,7 @@ export function JsonToTypescriptConverter() {
             className="rounded-lg overflow-hidden"
             style={{ border: '1px solid var(--border-primary)' }}
           >
-            <JsonEditor value={input} onChange={setInput} height="400px" />
+            <LazyJsonEditor value={input} onChange={setInput} height="400px" />
           </div>
         </div>
 

@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 function escapeJsonString(input: string): string {
   return input
@@ -73,7 +73,7 @@ And a backslash: C:\\Users\\Name`);
               {stats.original} chars
             </span>
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={input}
             onChange={setInput}
             height="250px"
@@ -99,7 +99,7 @@ And a backslash: C:\\Users\\Name`);
               </button>
             )}
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={output || '// Escaped text will appear here'}
             onChange={() => {}}
             height="250px"

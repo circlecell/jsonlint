@@ -1,5 +1,5 @@
 import { useState, useCallback, type CSSProperties } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 interface NodeInfo {
   path: string;
@@ -317,7 +317,7 @@ export function SizeAnalyzer() {
               {formatBytes(input.length)}
             </span>
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={input}
             onChange={setInput}
             height="400px"

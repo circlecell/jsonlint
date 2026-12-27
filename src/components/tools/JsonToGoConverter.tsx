@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 interface GoOptions {
   rootStructName: string;
@@ -159,7 +159,7 @@ export function JsonToGoConverter() {
               JSON Input
             </label>
           </div>
-          <JsonEditor value={input} onChange={setInput} height="350px" language="json" />
+          <LazyJsonEditor value={input} onChange={setInput} height="350px" language="json" />
         </div>
 
         <div>
@@ -180,7 +180,7 @@ export function JsonToGoConverter() {
               </button>
             )}
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={output || '// Go structs will appear here'}
             onChange={() => {}}
             height="350px"

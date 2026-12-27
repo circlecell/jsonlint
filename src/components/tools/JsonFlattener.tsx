@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 function flattenObject(obj: any, prefix: string = '', delimiter: string = '.'): Record<string, any> {
   const result: Record<string, any> = {};
@@ -194,7 +194,7 @@ export function JsonFlattener() {
             className="rounded-lg overflow-hidden"
             style={{ border: '1px solid var(--border-primary)' }}
           >
-            <JsonEditor
+            <LazyJsonEditor
               value={input}
               onChange={setInput}
               height="380px"
@@ -220,7 +220,7 @@ export function JsonFlattener() {
             className="rounded-lg overflow-hidden"
             style={{ border: '1px solid var(--border-primary)' }}
           >
-            <JsonEditor
+            <LazyJsonEditor
               value={output}
               onChange={() => {}}
               height="380px"

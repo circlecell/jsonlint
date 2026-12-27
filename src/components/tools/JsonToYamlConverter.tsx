@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 // Simple YAML serializer (handles common cases)
 function jsonToYaml(obj: any, indent: number = 0): string {
@@ -132,7 +132,7 @@ export function JsonToYamlConverter() {
             className="rounded-lg overflow-hidden"
             style={{ border: '1px solid var(--border-primary)' }}
           >
-            <JsonEditor
+            <LazyJsonEditor
               value={input}
               onChange={setInput}
               height="380px"

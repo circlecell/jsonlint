@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 import { parseJSON } from '@/lib/json-utils';
 import { JSONPath } from 'jsonpath-plus';
 
@@ -137,7 +137,7 @@ export function JsonPathQuery() {
             JSON Data
           </label>
           <div className="editor-container">
-            <JsonEditor
+            <LazyJsonEditor
               value={jsonInput}
               onChange={setJsonInput}
               height="350px"
@@ -154,7 +154,7 @@ export function JsonPathQuery() {
             Query Result
           </label>
           <div className="editor-container">
-            <JsonEditor value={result} readOnly height="350px" />
+            <LazyJsonEditor value={result} readOnly height="350px" />
           </div>
         </div>
       </div>

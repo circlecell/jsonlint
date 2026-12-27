@@ -1,6 +1,24 @@
 ---
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { JsonToJavaConverter } from '@/components/tools/JsonToJavaConverter';
+
+const faqs = [
+  {
+    question: 'Should I use Lombok or write getters/setters?',
+    answer:
+      'Lombok is recommended for most projects — it reduces boilerplate significantly. However, some teams prefer explicit code for debugging or IDE support reasons.',
+  },
+  {
+    question: 'When should I use Records vs Classes?',
+    answer:
+      'Use records for immutable data transfer objects (DTOs). Use classes when you need mutability, inheritance, or complex behavior.',
+  },
+  {
+    question: 'How do I handle null values?',
+    answer:
+      "The converter uses wrapper types (Integer, Boolean) which can be null. For primitives that shouldn't be null, change to int, boolean manually.",
+  },
+];
 ---
 
 <ToolLayout
@@ -9,6 +27,7 @@ import { JsonToJavaConverter } from '@/components/tools/JsonToJavaConverter';
   canonicalPath="/json-to-java"
   heading="JSON to Java Converter"
   subtitle="Generate Java POJO classes from JSON data. Paste your JSON and configure options:"
+  faqs={faqs}
 >
   <JsonToJavaConverter client:load slot="tool" />
 
@@ -206,23 +225,10 @@ String output = gson.toJson(data);`}</code></pre>
   </ul>
 
   <h2>Frequently Asked Questions</h2>
-
-  <h3>Should I use Lombok or write getters/setters?</h3>
-  <p>
-    Lombok is recommended for most projects — it reduces boilerplate significantly.
-    However, some teams prefer explicit code for debugging or IDE support reasons.
-  </p>
-
-  <h3>When should I use Records vs Classes?</h3>
-  <p>
-    Use records for immutable data transfer objects (DTOs). Use classes when you
-    need mutability, inheritance, or complex behavior.
-  </p>
-
-  <h3>How do I handle null values?</h3>
-  <p>
-    The converter uses wrapper types (<code>Integer</code>, <code>Boolean</code>)
-    which can be null. For primitives that shouldn't be null, change to
-    <code>int</code>, <code>boolean</code> manually.
-  </p>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

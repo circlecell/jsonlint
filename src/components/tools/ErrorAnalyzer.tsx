@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo, type CSSProperties } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 interface ErrorInfo {
   message: string;
@@ -362,7 +362,7 @@ export function ErrorAnalyzer() {
               {input.split('\n').length} lines
             </span>
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={input}
             onChange={setInput}
             height="350px"

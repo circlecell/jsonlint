@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 interface KotlinOptions {
   rootClassName: string;
@@ -193,7 +193,7 @@ export function JsonToKotlinConverter() {
               JSON Input
             </label>
           </div>
-          <JsonEditor value={input} onChange={setInput} height="350px" language="json" />
+          <LazyJsonEditor value={input} onChange={setInput} height="350px" language="json" />
         </div>
 
         <div>
@@ -214,7 +214,7 @@ export function JsonToKotlinConverter() {
               </button>
             )}
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={output || '// Kotlin classes will appear here'}
             onChange={() => {}}
             height="350px"

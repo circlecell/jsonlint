@@ -2,6 +2,29 @@
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { JsonToXmlConverter } from '@/components/tools/JsonToXmlConverter';
 
+const faqs = [
+  {
+    question: 'How are JSON arrays converted to XML?',
+    answer:
+      'Each array item becomes a separate XML element with the same tag name. For example, ["a", "b"] in a key called "items" becomes <items>a</items><items>b</items>.',
+  },
+  {
+    question: 'Can I customize the root element name?',
+    answer:
+      'Yes! Use the "Root element" input field above the convert button to specify any valid XML element name.',
+  },
+  {
+    question: 'Does the converter preserve data types?',
+    answer:
+      "XML doesn't have native data types like JSON. Numbers and booleans become text content. You'll need to parse them in your application code.",
+  },
+  {
+    question: 'How do I add XML attributes?',
+    answer:
+      'This converter creates elements only. To add attributes, manually edit the output or use a library that supports attribute mapping conventions.',
+  },
+];
+
 const personJson = `{
   "person": {
     "name": "Alice",
@@ -46,6 +69,7 @@ xml = dicttoxml.dicttoxml(data, root=True, attr_type=False)`;
   canonicalPath="/json-to-xml"
   heading="JSON to XML Converter"
   subtitle="Convert your JSON data to XML format. Paste JSON below and click convert:"
+  faqs={faqs}
 >
   <JsonToXmlConverter client:load slot="tool" />
 
@@ -175,29 +199,10 @@ xml = dicttoxml.dicttoxml(data, root=True, attr_type=False)`;
   </ul>
 
   <h2>Frequently Asked Questions</h2>
-
-  <h3>How are JSON arrays converted to XML?</h3>
-  <p>
-    Each array item becomes a separate XML element with the same tag name. For example,
-    <code>["a", "b"]</code> in a key called "items" becomes
-    <code>&lt;items&gt;a&lt;/items&gt;&lt;items&gt;b&lt;/items&gt;</code>.
-  </p>
-
-  <h3>Can I customize the root element name?</h3>
-  <p>
-    Yes! Use the "Root element" input field above the convert button to specify any valid
-    XML element name.
-  </p>
-
-  <h3>Does the converter preserve data types?</h3>
-  <p>
-    XML doesn't have native data types like JSON. Numbers and booleans become text content.
-    You'll need to parse them in your application code.
-  </p>
-
-  <h3>How do I add XML attributes?</h3>
-  <p>
-    This converter creates elements only. To add attributes, manually edit the output or
-    use a library that supports attribute mapping conventions.
-  </p>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

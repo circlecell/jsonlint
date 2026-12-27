@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 import { stringifyForEmbed } from '@/lib/json-utils';
 
 export function JsonStringifier() {
@@ -42,7 +42,7 @@ export function JsonStringifier() {
             Input JSON
           </label>
           <div className="editor-container">
-            <JsonEditor value={input} onChange={setInput} height="400px" />
+            <LazyJsonEditor value={input} onChange={setInput} height="400px" />
           </div>
         </div>
 
@@ -55,7 +55,7 @@ export function JsonStringifier() {
             Stringified Output
           </label>
           <div className="editor-container">
-            <JsonEditor value={output} readOnly height="400px" />
+            <LazyJsonEditor value={output} readOnly height="400px" />
           </div>
         </div>
       </div>

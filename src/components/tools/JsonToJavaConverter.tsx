@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 interface JavaOptions {
   rootClassName: string;
@@ -229,7 +229,7 @@ export function JsonToJavaConverter() {
               JSON Input
             </label>
           </div>
-          <JsonEditor value={input} onChange={setInput} height="350px" language="json" />
+          <LazyJsonEditor value={input} onChange={setInput} height="350px" language="json" />
         </div>
 
         <div>
@@ -250,7 +250,7 @@ export function JsonToJavaConverter() {
               </button>
             )}
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={output || '// Java classes will appear here'}
             onChange={() => {}}
             height="350px"

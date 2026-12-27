@@ -1,6 +1,29 @@
 ---
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { JsonToCSharpConverter } from '@/components/tools/JsonToCSharpConverter';
+
+const faqs = [
+  {
+    question: 'Should I use Newtonsoft.Json or System.Text.Json?',
+    answer:
+      "For new .NET 5+ projects, System.Text.Json is recommended — it's built-in and faster. Use Newtonsoft.Json for older projects or when you need its advanced features (custom converters, LINQ to JSON, etc.).",
+  },
+  {
+    question: "What's the difference between classes and records?",
+    answer:
+      "Records (C# 9+) are immutable by default and provide built-in value equality. They're ideal for DTOs. Classes are mutable and better for entities that change over time.",
+  },
+  {
+    question: 'How do I handle nullable types?',
+    answer:
+      'The converter uses nullable reference types (e.g., string?) for null values. Enable nullable reference types in your project with <Nullable>enable</Nullable> in your .csproj file.',
+  },
+  {
+    question: 'Can I add validation attributes?',
+    answer:
+      'The converter generates basic class structure only. Add [Required], [MaxLength], and other validation attributes manually as needed.',
+  },
+];
 ---
 
 <ToolLayout
@@ -9,6 +32,7 @@ import { JsonToCSharpConverter } from '@/components/tools/JsonToCSharpConverter'
   canonicalPath="/json-to-csharp"
   heading="JSON to C# Converter"
   subtitle="Generate C# classes from JSON data. Paste your JSON and configure options:"
+  faqs={faqs}
 >
   <JsonToCSharpConverter client:load slot="tool" />
 
@@ -200,30 +224,10 @@ Console.WriteLine(user.Email);`}</code></pre>
   </ul>
 
   <h2>Frequently Asked Questions</h2>
-
-  <h3>Should I use Newtonsoft.Json or System.Text.Json?</h3>
-  <p>
-    For new .NET 5+ projects, System.Text.Json is recommended — it's built-in and faster.
-    Use Newtonsoft.Json for older projects or when you need its advanced features
-    (custom converters, LINQ to JSON, etc.).
-  </p>
-
-  <h3>What's the difference between classes and records?</h3>
-  <p>
-    Records (C# 9+) are immutable by default and provide built-in value equality.
-    They're ideal for DTOs. Classes are mutable and better for entities that change over time.
-  </p>
-
-  <h3>How do I handle nullable types?</h3>
-  <p>
-    The converter uses nullable reference types (e.g., <code>string?</code>) for null values.
-    Enable nullable reference types in your project with
-    <code>&lt;Nullable&gt;enable&lt;/Nullable&gt;</code> in your .csproj file.
-  </p>
-
-  <h3>Can I add validation attributes?</h3>
-  <p>
-    The converter generates basic class structure only. Add <code>[Required]</code>,
-    <code>[MaxLength]</code>, and other validation attributes manually as needed.
-  </p>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { jsonrepair } from 'jsonrepair';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 interface ConversionResult {
   success: boolean;
@@ -158,7 +158,7 @@ export function JsoncConverter() {
               {input.length} chars
             </span>
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={input}
             onChange={setInput}
             height="350px"
@@ -185,7 +185,7 @@ export function JsoncConverter() {
               </button>
             )}
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={result?.output || '// Standard JSON will appear here'}
             onChange={() => {}}
             height="350px"

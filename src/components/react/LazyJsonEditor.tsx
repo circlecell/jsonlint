@@ -8,6 +8,7 @@ import {
   useTransition,
 } from 'react';
 import type { SupportedLanguage } from './JsonEditor';
+import copy from '@/lib/clipboard';
 
 const JsonEditor = lazy(() =>
   import('./JsonEditor').then((mod) => ({ default: mod.JsonEditor }))
@@ -26,11 +27,38 @@ interface LazyJsonEditorProps {
 
 const MOBILE_BREAKPOINT_PX = 768;
 
+const LANGUAGE_LABELS: Record<string, string> = {
+  json: 'JSON',
+  yaml: 'YAML',
+  xml: 'XML',
+  sql: 'SQL',
+  toml: 'TOML',
+  csv: 'CSV',
+  typescript: 'TypeScript',
+  javascript: 'JavaScript',
+  python: 'Python',
+  java: 'Java',
+  go: 'Go',
+  csharp: 'C#',
+  rust: 'Rust',
+  swift: 'Swift',
+  kotlin: 'Kotlin',
+  php: 'PHP',
+  markdown: 'Markdown',
+  html: 'HTML',
+  css: 'CSS',
+  bash: 'Bash',
+  plaintext: 'text',
+};
+
+function getLanguageLabel(language?: SupportedLanguage | string): string {
+  const normalized = (language || 'json').toLowerCase();
+  return LANGUAGE_LABELS[normalized] ?? normalized.toUpperCase();
+}
+
 function getPlaceholder(language?: SupportedLanguage | string, readOnly?: boolean): string {
   if (readOnly) return '';
-  if (language === 'yaml') return 'Paste or type YAML here...';
-  if (language === 'xml') return 'Paste or type XML here...';
-  return 'Paste or type JSON here...';
+  return `Paste or type ${getLanguageLabel(language)} here...`;
 }
 
 /**
@@ -96,31 +124,16 @@ export function LazyJsonEditor(props: LazyJsonEditorProps) {
 
     const markCopied = () => {
       setCopied(true);
-      if (copyTimerRef.current !== null) {
+      if (copyTimerRef.current !== null && typeof window !== 'undefined') {
         window.clearTimeout(copyTimerRef.current);
       }
-      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
+      if (typeof window !== 'undefined') {
+        copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
+      }
     };
 
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(props.value).then(markCopied).catch(() => {});
-      return;
-    }
-
-    try {
-      const el = document.createElement('textarea');
-      el.value = props.value;
-      el.setAttribute('readonly', '');
-      el.style.position = 'fixed';
-      el.style.opacity = '0';
-      document.body.appendChild(el);
-      el.select();
-      document.execCommand('copy');
-      document.body.removeChild(el);
-      markCopied();
-    } catch {
-      // Ignore clipboard failures in restricted environments
-    }
+    copy(props.value);
+    markCopied();
   }, [props.value]);
 
   const handleDragOver = useCallback(
@@ -156,8 +169,9 @@ export function LazyJsonEditor(props: LazyJsonEditorProps) {
   );
 
   const editorHeight = props.height || '500px';
+  const languageLabel = getLanguageLabel(props.language);
   const placeholder = getPlaceholder(props.language, props.readOnly);
-  const ariaLabel = `${(props.language || 'json').toUpperCase()} editor`;
+  const ariaLabel = `${languageLabel === 'text' ? 'Text' : languageLabel} editor`;
 
   const textareaView = (
     <div

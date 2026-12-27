@@ -1,6 +1,24 @@
 ---
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { JsonSchemaGenerator } from '@/components/tools/JsonSchemaGenerator';
+
+const faqs = [
+  {
+    question: 'What JSON Schema version is generated?',
+    answer:
+      "The generator outputs JSON Schema draft 2020-12, the latest version. It's compatible with most modern validators.",
+  },
+  {
+    question: 'How do I add custom validation rules?',
+    answer:
+      'Edit the generated schema manually. Add minimum, maximum, pattern, enum, or other constraints as needed.',
+  },
+  {
+    question: 'Can I generate from multiple samples?',
+    answer:
+      'Currently, the generator uses a single sample. For complex schemas with optional fields, create a sample that includes all possible fields, then manually mark optional ones.',
+  },
+];
 ---
 
 <ToolLayout
@@ -9,6 +27,7 @@ import { JsonSchemaGenerator } from '@/components/tools/JsonSchemaGenerator';
   canonicalPath="/json-schema-generator"
   heading="JSON Schema Generator"
   subtitle="Generate JSON Schema from sample data. Paste a JSON example to create a schema:"
+  faqs={faqs}
 >
   <JsonSchemaGenerator client:load slot="tool" />
 
@@ -160,23 +179,10 @@ except ValidationError as e:
   </ul>
 
   <h2>Frequently Asked Questions</h2>
-
-  <h3>What JSON Schema version is generated?</h3>
-  <p>
-    The generator outputs JSON Schema draft 2020-12, the latest version.
-    It's compatible with most modern validators.
-  </p>
-
-  <h3>How do I add custom validation rules?</h3>
-  <p>
-    Edit the generated schema manually. Add <code>minimum</code>, <code>maximum</code>,{' '}
-    <code>pattern</code>, <code>enum</code>, or other constraints as needed.
-  </p>
-
-  <h3>Can I generate from multiple samples?</h3>
-  <p>
-    Currently, the generator uses a single sample. For complex schemas with
-    optional fields, create a sample that includes all possible fields,
-    then manually mark optional ones.
-  </p>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

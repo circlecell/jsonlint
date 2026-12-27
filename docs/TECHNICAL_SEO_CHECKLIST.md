@@ -22,7 +22,7 @@ node scripts/seo-audit.mjs
 # 3. CI / pre-deploy strict gate (exits non-zero on ANY SEO error)
 npm run seo:audit                    # runs: node scripts/seo-audit.mjs --strict
 
-# 4. Regenerate all 48 tailored 1200x630 PNG OpenGraph cards
+# 4. Regenerate all 104 tailored 1200x630 PNG OpenGraph cards
 npm run generate:og                  # runs: node scripts/generate-og.mjs
 
 # 5. Machine-readable JSON output for diffing link-graph metrics across releases
@@ -40,20 +40,20 @@ node scripts/seo-audit.mjs --json
 
 Strong internal linking concentrates PageRank on high-intent tool pages, keeps crawl depth flat, and turns editorial Learn traffic into tool usage.
 
-- [x] **Centralized 71-tool topical graph (`src/lib/tool-graph.ts`)** — Single source of truth covering the root `/` JSON Validator plus all 70 dedicated tool routes across 5 topical silos:
+- [x] **Centralized 72-tool topical graph (`src/lib/tool-graph.ts`)** — Single source of truth covering the root `/` JSON Validator plus all 71 dedicated tool routes across 5 topical silos:
   - `validators` (`/tools#validators`, 19 tools)
-  - `view-query` (`/tools#view-query`, 9 tools)
+  - `view-query` (`/tools#view-query`, 10 tools — includes `/json-to-chart`)
   - `converters` (`/tools#converters`, 21 tools)
   - `code-generators` (`/tools#code-generators`, 14 tools)
   - `workflows` (`/tools#workflows`, 8 tools)
 - [x] **16 symmetric bidirectional reverse-tool pairs (`inverseHref`)** — Every paired converter/utility links reciprocally to its inverse (`json-to-csv` ↔ `csv-to-json`, `json-to-excel` ↔ `excel-to-json`, `json-to-yaml` ↔ `yaml-to-json`, `json-to-toml` ↔ `toml-to-json`, `json-to-xml` ↔ `xml-to-json`, `json-to-sql` ↔ `sql-to-json`, `json-to-toon` ↔ `toon-to-json`, `yaml-to-xml` ↔ `xml-to-yaml`, `json-escape` ↔ `json-unescape`, `json-minify` ↔ `json-formatter`, `yaml-validator` ↔ `yaml-formatter`, `xml-validator` ↔ `xml-formatter`, `json-schema` ↔ `json-schema-generator`, `json-to-zod` ↔ `json-schema-to-typescript`, `json-diff` ↔ `json-merge`, `json-stringify` ↔ `json-parser`).
 - [x] **Guaranteed peer link floor (`>= 4` contextual inbound links per tool)** — Every tool in `src/lib/tool-graph.ts` exposes 6 non-self, non-duplicate topical-silo neighbor links (`relatedHrefs`) plus 2–3 relevant Learn guide / `/errors` links (`relatedGuides`), guaranteeing every single tool receives at least 4–13 contextual peer links (zero isolated or under-linked tools).
 - [x] **Zero-JS Tool Cross-Link Component (`src/components/RelatedTools.astro`)** — Renders the Reverse/Paired Tool highlight banner, 6-card Related Developer Tools grid, category hub link (`/tools#<category>`), and Related Guides & References strip with zero client-side JavaScript.
-- [x] **Zero-JS Editorial-to-Tool Conversion Box (`src/components/ArticleToolsBox.astro`)** — Maps every Learn guide slug (24 guides + category fallbacks) via `getToolsForArticle()` to 3–4 contextually matched client-side tools so high-volume informational guides pass internal authority directly into money tool pages.
+- [x] **Zero-JS Editorial-to-Tool Conversion Box (`src/components/ArticleToolsBox.astro`)** — Maps every Learn guide slug (25 guides + category fallbacks) via `getToolsForArticle()` to 3–4 contextually matched client-side tools so high-volume informational guides pass internal authority directly into money tool pages.
 - [x] **Visible breadcrumbs matching `BreadcrumbList` schema (`getToolBreadcrumbs` + `src/components/Breadcrumbs.astro`)** — Standardizes the 3-level hierarchy `Home → Tools → Category → Tool` across both visible HTML and JSON-LD.
 - [x] **Click depth `<= 3` and zero orphan pages** — Verified automatically by BFS from `/` in `scripts/seo-audit.mjs` (flags unreachable indexable pages as `ERROR`, depth `> 3` as `WARN`, and `< 3` unique referring pages as `WARN`).
 - [x] **Descriptive, keyword-rich anchor text** — Enforced by `scripts/seo-audit.mjs` (flags empty anchors missing `aria-label`/`title` and weak generic phrases like `"click here"`, `"read more"`, `"learn more"`, `"here"`).
-- [x] **Layout & hub wiring complete** — `<RelatedTools canonicalPath={canonicalPath} />` and `<Breadcrumbs items={getToolBreadcrumbs(canonicalPath, heading)} />` wired into `src/layouts/ToolLayout.astro`; section `id` anchors (`validators`, `view-query`, `converters`, `code-generators`, `workflows`) driven directly from `src/lib/tool-graph.ts` in `src/pages/tools.astro`; `<ArticleToolsBox slug={data.slug} category={data.category} />` rendered on every Learn guide and rotated ring-linked Related Datasets rendered on every dataset page in `src/pages/[...slug].astro`. Verified **max click depth = 2**, **0 orphans**, **0 pages < 5 inbound refs** across all 189 indexable pages.
+- [x] **Layout & hub wiring complete** — `<RelatedTools canonicalPath={canonicalPath} />` and `<Breadcrumbs items={getToolBreadcrumbs(canonicalPath, heading)} />` wired into `src/layouts/ToolLayout.astro`; section `id` anchors (`validators`, `view-query`, `converters`, `code-generators`, `workflows`) driven directly from `src/lib/tool-graph.ts` in `src/pages/tools.astro`; `<ArticleToolsBox slug={data.slug} category={data.category} />` rendered on every Learn guide and rotated ring-linked Related Datasets rendered on every dataset page in `src/pages/[...slug].astro`. Verified **max click depth = 2**, **0 orphans**, **0 pages < 5 inbound refs** across all 190 canonical pages.
 
 ---
 
@@ -62,7 +62,7 @@ Strong internal linking concentrates PageRank on high-intent tool pages, keeps c
 Keep Googlebot spending 100% of its crawl budget on canonical, indexable HTML pages rather than query parameters, raw JSON assets, or redirect chains.
 
 - [x] **`robots.txt` (`public/robots.txt`)** — Cleanly allows crawling of all site routes and declares `Sitemap: https://jsonlint.com/sitemap.xml`.
-- [x] **Prerendered XML Sitemap (`src/pages/sitemap.xml.ts`)** — Emits canonical, trailing-slash-free `https://jsonlint.com/...` URLs for all static hubs, tool pages, Learn guides (with real `lastmod` frontmatter dates, excluding `/privacy`), dataset documentation pages, and `/errors/*` reference pages. Verified for 1:1 parity against `dist/` in both `scripts/verify-dist.mjs` and `scripts/seo-audit.mjs`.
+- [x] **Prerendered XML Sitemap with 100% real `<lastmod>` (`src/pages/sitemap.xml.ts`)** — Emits canonical, trailing-slash-free `https://jsonlint.com/...` URLs with real `YYYY-MM-DD` `<lastmod>` dates on **100% (`190/190`)** of URLs: all 78 static tool/hub pages and 35 `/errors*` pages resolve real commit dates via a single fast batched `git log` lookup (with `fs.statSync` mtime fallback), while all 25 Learn guides (excluding `/privacy`) and 52 datasets use frontmatter `updated`/`lastUpdated` first (with git date fallback). Verified for 1:1 parity against `dist/` in both `scripts/verify-dist.mjs` and `scripts/seo-audit.mjs`.
 - [x] **Clean canonical URLs without trailing slashes** — `astro.config.mjs` sets `trailingSlash: 'never'` and `build.format: 'file'`; `wrangler.jsonc` sets `assets.html_handling: "drop-trailing-slash"`; `src/lib/seo.ts` (`buildCanonicalUrl`) enforces self-referencing canonical URLs without trailing slashes (except root `/`).
 - [x] **`X-Robots-Tag: noindex` for non-HTML assets (`public/_headers`)** — Blocks raw assets from cluttering the Google index while keeping them fetchable/crawlable:
   - `/_astro/*` → `Cache-Control: public, max-age=31536000, immutable` + `X-Robots-Tag: noindex`
@@ -72,7 +72,7 @@ Keep Googlebot spending 100% of its crawl budget on canonical, indexable HTML pa
 - [x] **Zero internal redirect chains & `.html` links** — `scripts/seo-audit.mjs` checks every internal `<a href>` against `public/_redirects`, trailing slashes, `.html` suffixes, and `http://` links.
 - [x] **Proper 404 & off-domain lockouts** — `src/pages/404.astro` renders `noindex, follow` with helpful recovery links; `wrangler.jsonc` enforces `not_found_handling: "404-page"`, `workers_dev: false`, and `preview_urls: false` (verified by `scripts/verify-dist.mjs`).
 - [x] **Crawl-budget cleanup verified (`0` issues)** — All internal `/?url=` and `/?json=` links across `src/components/SeoContent.astro`, `src/pages/[...slug].astro`, and rendered Markdown (`src/lib/markdown.ts`) carry `rel="nofollow"`; broken `/json5-to-json` link in `src/pages/json-repair.astro` fixed to `/jsonc-to-json`. Verified `0` broken links, `0` redirect-chain hits, and `0` un-nofollowed parameterized links across `28,413` internal links.
-- [ ] **Single-hop `www` → apex redirect (Cloudflare)** — Configure a single Cloudflare Redirect Rule (`https://www.jsonlint.com/*` → `301` `https://jsonlint.com/$1`) with Always Use HTTPS enabled so `http://www.jsonlint.com/...` resolves in at most one canonical hop.
+- [x] **Cloudflare Edge Redirects & Protocols** — Configured at the Cloudflare zone edge: **HTTP/3 (QUIC)**, **Early Hints (103)**, **Minimum TLS 1.2**, **Always Use HTTPS**, single-hop `www` → apex `301` redirect, and a **301 trailing-slash Redirect Rule** (`https://jsonlint.com/*/` → `301` `https://jsonlint.com/$1`) replacing Workers Static Assets' default `308` for cleanest canonical equity transfer.
 
 ---
 
@@ -87,10 +87,10 @@ Every indexable page should target one clear search intent with clean metadata, 
 - [x] **Zero literal backticks & double-escaped entities** — Both `scripts/verify-dist.mjs` and `scripts/seo-audit.mjs` reject backticks (`` ` ``, `&#96;`, `&#x60;`) in `<title>`/`<meta>`/`<h1>` and reject double-escaped HTML entities (`&amp;amp;`, `&amp;#x26;`, `&#x26;` in metadata/headings).
 - [x] **Strict heading hierarchy (`h1` → `h2` → `h3`)** — Exactly one `<h1>` per page (`ERROR` if `!= 1`) and zero skipped heading levels inside `<main>` (e.g. `h1 → h3` flagged as `WARN` by `scripts/seo-audit.mjs`).
 - [x] **Zero keyword cannibalization across closely related tools** — Differentiated intents and H1s across paired pages (e.g., `/` JSON Validator vs `/json-formatter` JSON Formatter vs `/json-pretty-print` Pretty Print; `/yaml-validator` vs `/yaml-formatter`; `/xml-validator` vs `/xml-formatter`; `/json-diff` vs `/json-schema-diff` vs `/json-i18n-diff`).
-- [x] **1:1 visible `FAQPage` parity** — Every tool page passing `faqs` to `ToolLayout.astro` renders the exact same questions and answers visibly in `<div class="prose-custom">` (`<h2>Frequently Asked Questions</h2>` + `<h3>` per question).
-- [x] **Per-page `1200×630` OpenGraph PNG cards (`scripts/generate-og.mjs` + `src/lib/og-images.ts`)** — High-contrast branded PNG cards in `public/images/og/*.png` with automatic route fallback to `/images/og-default.png` and `og:image:width`/`og:image:height`/`og:image:alt`. Tracked as a coverage metric in `scripts/seo-audit.mjs`.
+- [x] **100% `FAQPage` coverage with 1:1 visible HTML parity across all dedicated tool pages** — Every dedicated tool page (`70` `ToolLayout.astro` pages + `/json-formatter` = 71/71 dedicated tools) emits `FAQPage` JSON-LD matching the exact visible `<h2>Frequently Asked Questions</h2>` + `<h3>` Q&A pairs rendered in `<div class="prose-custom">`.
+- [x] **100% tailored `1200×630` OpenGraph PNG cards (`scripts/generate-og.mjs` + `src/lib/og-images.ts`)** — **104** high-contrast branded PNG cards in `public/images/og/*.png` covering every hub, all 72 tools, all 25 Learn guides, `/about`, `/json-formatter/chrome-extension`, plus `/errors/*` (`errors.png`) and `/datasets/*` (`datasets.png`), with `og:image:width`/`og:image:height`/`og:image:alt` and automatic route resolution (**100% custom OG coverage across all 190 canonical pages**).
 - [x] **Thin-content floor (`>= 200` words on indexable pages)** — Every tool page includes 500–850 words of developer documentation, examples, and FAQs; every dataset page includes auto-rendered schema tables and fetch/Python/cURL usage snippets; `scripts/seo-audit.mjs` flags any indexable page below 200 words.
-- [x] **On-page hygiene verified (`0` errors, `0` warnings)** — Resolved all 6 tool widget `h1 → h3` heading skips, deduplicated `E025`/`W001` `<h1>` tags (`{code}: {title}`), fixed weak `"Learn More"` anchor in `python-json.md`, trimmed all title/meta descriptions to target length budgets, and wired automatic custom `/images/og/*.png` resolution (70.5% custom OG coverage across 190 pages).
+- [x] **On-page hygiene verified (`0` errors, `0` warnings)** — Resolved all 6 tool widget `h1 → h3` heading skips, deduplicated `E025`/`W001` `<h1>` tags (`{code}: {title}`), fixed weak `"Learn More"` anchor in `python-json.md`, trimmed all title/meta descriptions to target length budgets, and achieved **100% tailored `/images/og/*.png` coverage** across all 190 canonical pages.
 
 ---
 
@@ -99,14 +99,14 @@ Every indexable page should target one clear search intent with clean metadata, 
 Structured data is emitted at build time as validated JSON-LD via `src/components/JsonLd.astro` + `serializeJsonLd()` (`src/lib/seo.ts`, escaping `<` as `\u003c`).
 
 - [x] **Homepage Entity Graph (`src/pages/index.astro`)** — Connected `@graph` linking `WebSite` (`#website`), `Organization` (`#organization`, with `sameAs` to `@jsonlint/core` on GitHub), and `WebApplication` (`#webapp`) via stable `@id` URIs.
-- [x] **Tool Pages (`src/layouts/ToolLayout.astro`)** — Automatically emits `WebApplication` (`isAccessibleForFree: true`, `$0` `Offer`, `DeveloperApplication`), `BreadcrumbList`, and optional `FAQPage` in a unified `@graph`.
-- [x] **Learn Guides (`src/pages/[...slug].astro`)** — Emits `Article` (with `author: Todd Garland`, `publisher: JSONLint`, `mainEntityOfPage`, `dateModified`) + `BreadcrumbList`.
-- [x] **Error Reference Pages (`src/pages/errors/[code].astro`)** — Emits `TechArticle` (`about`, `keywords`, `publisher`) + `BreadcrumbList`.
-- [x] **Dataset Pages (`src/pages/[...slug].astro`)** — Emits `Dataset` (`isAccessibleForFree: true`, `license`, `keywords`, `dateModified`, `DataDownload` distribution pointing to raw `.json`) + `BreadcrumbList`.
+- [x] **Tool Pages (`src/layouts/ToolLayout.astro` & `src/pages/json-formatter.astro`)** — Emits `WebApplication` (`isAccessibleForFree: true`, `$0` `Offer`, `DeveloperApplication`), `BreadcrumbList`, and 1:1 `FAQPage` (**100% coverage across all 71 dedicated tool pages**) in a unified `@graph`.
+- [x] **Learn Guides (`src/pages/[...slug].astro`)** — Emits Google Rich Results–compliant `Article` (`author: Todd Garland`, `publisher` linked via `@id: https://jsonlint.com/#organization` with raster `512×512` PNG `android-chrome-512x512.png` logo, `image: [...]` resolved via `resolveOgImageForPath()`, `mainEntityOfPage`, `dateModified`) + `BreadcrumbList`.
+- [x] **Error Reference Pages (`src/pages/errors/[code].astro`)** — Emits Google Rich Results–compliant `TechArticle` (`about`, `keywords`, `image: [...]` via `resolveOgImageForPath()`, `author` & `publisher` linked via `@id: https://jsonlint.com/#organization` with raster `512×512` PNG logo) + `BreadcrumbList`.
+- [x] **Dataset Pages (`src/pages/[...slug].astro`)** — Emits `Dataset` (`isAccessibleForFree: true`, `license`, `keywords`, `dateModified`, `creator` linked via `@id: https://jsonlint.com/#organization`, `DataDownload` distribution pointing to raw `.json`) + `BreadcrumbList`.
 - [x] **Directory / Hub Pages (`tools.astro`, `learn.astro`, `datasets.astro`, `errors.astro`)** — Emit `CollectionPage` wrapping a positioned `ItemList` + `BreadcrumbList`.
 - [x] **Product & Brand Pages (`pro.astro`, `about.astro`)** — Emit `SoftwareApplication` (macOS pricing & App Store offer) and `AboutPage` (`Person` entity) + `BreadcrumbList`.
 - [x] **Automated JSON-LD validation** — `scripts/verify-dist.mjs` validates JSON parsing and enforces `>= 1` JSON-LD block on every canonical page (except `404` and `privacy`); `scripts/seo-audit.mjs` tracks full `@type` coverage across the site.
-- [x] **`@id` unification & breadcrumb parity complete** — `ToolLayout.astro` links `publisher` to `https://jsonlint.com/#organization` and generates both visible `<Breadcrumbs>` and `BreadcrumbList` JSON-LD from `getToolBreadcrumbs()`; `errors/[code].astro` renders matching Home → Error Codes → Code breadcrumbs.
+- [x] **`@id` unification, raster PNG publisher logos & breadcrumb parity complete** — Unified `https://jsonlint.com/#organization` across `index.astro`, `ToolLayout.astro`, `Article`, `TechArticle`, and `Dataset` (`creator`), replaced all SVG publisher logos with `512×512` raster PNG (`android-chrome-512x512.png`) and added `image` arrays on `Article`/`TechArticle`; `ToolLayout.astro` and `errors/[code].astro` render matching visible breadcrumbs and `BreadcrumbList` JSON-LD.
 
 ---
 
@@ -115,11 +115,11 @@ Structured data is emitted at build time as validated JSON-LD via `src/component
 Fast, low-JS static delivery directly boosts CWV signals (LCP, INP, CLS) while keeping infrastructure cost at **$0/month**.
 
 - [x] **Zero-JS Static Content Pages** — Learn guides, `/tools`, `/about`, `/pro`, `/errors`, `/errors/*`, `/json-formatter/chrome-extension`, and `/404` ship **0 `<astro-island>` tags** (enforced automatically by `scripts/verify-dist.mjs`).
-- [x] **INP Optimization (Interactive Tools)** — `src/components/react/LazyJsonEditor.tsx` renders an immediate lightweight native `<textarea>` on mobile / initial interaction and defers Monaco Editor hydration until idle/desktop need, avoiding main-thread blocking during first paint.
+- [x] **INP Optimization across all 72 Interactive Tools (`LazyJsonEditor`)** — All 72 tools (including all 36 legacy tool components migrated off eager `JsonEditor`) use `src/components/react/LazyJsonEditor.tsx`, rendering an immediate zero-INP native `<textarea>` on mobile `< 768px` (with opt-in "Code Editor" toggle) and deferring Monaco Editor hydration until idle/interaction on desktop `>= 768px`, eliminating main-thread blocking on first paint site-wide.
 - [x] **CLS Prevention** — Fixed dimensions and `contain: layout style` reserved for all BuySellAds zones (`#bsa-zone_1570746984891-3_123456`, `#bsa-zone_1605730077127-6_123456`, `.native-ad-container`) in `src/styles/globals.css`, plus pre-paint inline theme & width initialization in `src/layouts/BaseLayout.astro` (zero FOUC / layout shift).
 - [x] **Build-Time Syntax Highlighting (Shiki)** — Markdown code blocks in `src/lib/markdown.ts` are highlighted at build time with dual light/dark themes (`jsonlint-light.json` / `jsonlint-dark.json`) — zero client-side highlighter bundle on article pages.
 - [x] **Self-Hosted Fonts & Deferred Third-Party Scripts** — Inter and JetBrains Mono are bundled locally via `@fontsource/*` (no render-blocking Google Fonts round-trips). Fullres shadow analytics uses `<script defer>` and BSA Optimize/Monetization load after `window.load` / `requestIdleCallback`.
-- [x] **Cloudflare Workers Static Assets (`wrangler.jsonc`)** — No `"main"` Worker entrypoint (`0` Worker invocations, unmetered edge caching, immutable `/_astro/*` headers, `< 20,000` files & `< 25 MiB`/file enforced by `scripts/verify-dist.mjs`).
+- [x] **Cloudflare Workers Static Assets & Edge Speed (`wrangler.jsonc`)** — No `"main"` Worker entrypoint (`0` Worker invocations, unmetered edge caching, immutable `/_astro/*` headers, `< 20,000` files & `< 25 MiB`/file enforced by `scripts/verify-dist.mjs`), paired with Cloudflare **HTTP/3 (QUIC)**, **Early Hints (103)**, and **Minimum TLS 1.2**.
 - [x] **Hover Link Prefetching (`astro.config.mjs`)** — `prefetchAll: true` with `defaultStrategy: 'hover'` makes navigating across tools feel instant without wasting bandwidth on mobile.
 
 ---
@@ -142,7 +142,7 @@ Preserve 15+ years of accumulated domain authority and high-DR historical links 
   - `/ads.txt` → `https://cdn4.buysellads.net/pub/jsonlint.ads.txt`
 - [x] **Automated Redirect Target Verification** — `scripts/verify-dist.mjs` confirms every internal target in `public/_redirects` exists in `dist/`; `scripts/seo-audit.mjs` confirms zero internal `<a>` links wastefully point at redirect sources.
 - [x] **AI Search & LLM Discovery (`public/llms.txt`)** — Clean Markdown index of all JSONLint tools, converters, guides, datasets, and error references served with `Content-Type: text/plain; charset=utf-8` (`public/_headers`).
-- [x] **`llms.txt` & `sitemap.xml.ts` Wave 3 sync complete** — All 14 Wave 3 tools, 4 new Learn guides, and 5 new datasets (with real frontmatter `<lastmod>` dates for both guides and datasets) are synced in `public/llms.txt` and `src/pages/sitemap.xml.ts` (`188` canonical sitemap URLs), with `<link rel="alternate" type="text/plain" href="/llms.txt">` declared in `src/layouts/BaseLayout.astro`.
+- [x] **100% `llms.txt` & `sitemap.xml.ts` sync complete** — All **72 tools**, **25 Learn guides**, `/json-formatter/chrome-extension`, `/pro`, `/about`, `/tools`, `/learn`, `/datasets` (52 datasets), and `/errors` (34 error codes) are synced in `public/llms.txt` (`0` missing canonical routes outside dataset/error detail hubs) with `<link rel="alternate" type="text/plain" href="/llms.txt">` in `src/layouts/BaseLayout.astro`, and `src/pages/sitemap.xml.ts` emits real `YYYY-MM-DD` `<lastmod>` on **100% (`190/190`)** of canonical sitemap URLs.
 
 ---
 
@@ -151,11 +151,11 @@ Preserve 15+ years of accumulated domain authority and high-DR historical links 
 Run through every item immediately after deploying to Cloudflare Workers Static Assets and switching apex DNS from `ready.dev`.
 
 ### A. Cloudflare Edge, TLS & HTTP Checks
-- [ ] Verify apex custom domain `jsonlint.com` is bound to Workers Static Assets (`jsonlint`) with **SSL/TLS = Full (strict)** and **Always Use HTTPS = On**.
-- [ ] Verify single-hop redirect from `http://www.jsonlint.com/` and `https://www.jsonlint.com/` → `301` `https://jsonlint.com/` (no double hops).
-- [ ] Spot-check edge responses with `curl -I`:
-  - `https://jsonlint.com/` → `200`, `text/html`, security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN`)
-  - `https://jsonlint.com/tools/` → `308` to `/tools` (drop-trailing-slash normalization)
+- [x] Zone edge protocols & canonical rules enabled in Cloudflare: **SSL/TLS = Full (strict)**, **Minimum TLS 1.2**, **Always Use HTTPS = On**, **HTTP/3 (QUIC) = On**, **Early Hints (103) = On**, single-hop `www` → apex `301` Redirect Rule, and **301 trailing-slash Redirect Rule** (`/*/` → `301` `/*`).
+- [ ] Verify live `curl -I` edge responses after final deploy:
+  - `https://jsonlint.com/` → `200`, `text/html`, HTTP/3 `alt-svc`, security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN`)
+  - `http://www.jsonlint.com/` & `https://www.jsonlint.com/` → single-hop `301` to `https://jsonlint.com/`
+  - `https://jsonlint.com/tools/` → `301` to `/tools` (trailing-slash Redirect Rule)
   - `https://jsonlint.com/jison/docs/` → `301` to `/`
   - `https://jsonlint.com/json-syntax-error` → `301` to `/json-parse-error`
   - `https://jsonlint.com/ads.txt` → `301` to BuySellAds `jsonlint.ads.txt`

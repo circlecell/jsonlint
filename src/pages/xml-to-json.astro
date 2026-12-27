@@ -2,6 +2,34 @@
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { XmlToJsonConverter } from '@/components/tools/XmlToJsonConverter';
 
+const faqs = [
+  {
+    question: 'Does this XML to JSON converter upload my XML files to a server?',
+    answer:
+      'No. XML parsing and JSON conversion run 100% locally in your browser using fast-xml-parser. SOAP envelopes, SAML assertions, Maven configs, and private feeds never leave your machine.',
+  },
+  {
+    question: 'Why do keys like @_id and #text appear in the converted JSON?',
+    answer:
+      'XML elements can carry attributes and text alongside child elements, whereas JSON only has key-value pairs. The converter prefixes XML attributes with @_ so they never collide with child tag names, and places an element text node under #text whenever the element also has attributes or nested tags.',
+  },
+  {
+    question: 'Why did a single XML tag convert to an object instead of a one-item JSON array?',
+    answer:
+      'Without an external XSD schema, an XML-to-JSON converter cannot tell whether a tag appearing once might repeat in another payload. Repeated sibling tags become JSON arrays automatically, while a single occurrence stays an object or value—so normalize repeatable fields with Array.isArray() in your application code.',
+  },
+  {
+    question: 'How are XML namespaces, CDATA sections, and comments handled?',
+    answer:
+      'Namespace prefixes such as soap:Body and xmlns declarations are preserved in the JSON property names, and CDATA blocks are extracted as plain JSON string values. XML comments and processing instructions like the <?xml ...?> prolog are dropped because JSON has no equivalent syntax.',
+  },
+  {
+    question: 'Can I round-trip converted JSON back to XML, and what if parsing fails?',
+    answer:
+      'You can convert the JSON back with the JSON to XML tool to preserve the core data structure, though XML comments, processing instructions, and original attribute ordering are not retained in JSON. If conversion throws an error, check for unclosed tags, mismatched casing, or bare & characters with our XML Validator first.',
+  },
+];
+
 const personXml = `<person>
   <name>Alice</name>
   <age>30</age>
@@ -49,6 +77,7 @@ const items = Array.isArray(data.items.item)
   canonicalPath="/xml-to-json"
   heading="XML to JSON Converter"
   subtitle="Paste your XML below to convert it to JSON:"
+  faqs={faqs}
 >
   <XmlToJsonConverter client:load slot="tool" />
 
@@ -187,4 +216,12 @@ const items = Array.isArray(data.items.item)
     <li><a href="/json-path">JSON Path Query</a> — Extract data from the result</li>
     <li><a href="/json-schema">JSON Schema Validator</a> — Validate structure</li>
   </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

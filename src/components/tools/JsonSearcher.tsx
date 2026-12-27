@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo, type CSSProperties } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 import copy from '@/lib/clipboard';
 
 interface SearchResult {
@@ -292,7 +292,7 @@ export function JsonSearcher() {
               JSON Input
             </label>
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={input}
             onChange={setInput}
             height="400px"

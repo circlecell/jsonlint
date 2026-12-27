@@ -2,6 +2,34 @@
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { JsonToYamlConverter } from '@/components/tools/JsonToYamlConverter';
 
+const faqs = [
+  {
+    question: 'Is my JSON configuration uploaded to a server when converting to YAML?',
+    answer:
+      'No. All JSON parsing and YAML serialization run 100% client-side in your browser, so Kubernetes manifests, Docker Compose specs, Helm values, and CI/CD configs never leave your device.',
+  },
+  {
+    question: 'Why convert JSON to YAML if YAML 1.2 is already a superset of JSON?',
+    answer:
+      'Even though YAML 1.2 parsers can technically read raw JSON, block-style YAML removes braces, brackets, and most quotes—making Kubernetes manifests, GitHub Actions workflows, and Ansible playbooks far easier to read, review in Git diffs, and annotate with comments.',
+  },
+  {
+    question: 'Why are certain strings or object keys wrapped in quotes in the YAML output?',
+    answer:
+      'Unquoted YAML scalars like yes, no, on, off, true, or strings starting with numbers or containing colons (:) and hash signs (#) can be misread by YAML parsers as booleans, numbers, mappings, or comments. The converter automatically double-quotes ambiguous strings and non-alphanumeric keys such as Kubernetes annotations containing dots or slashes.',
+  },
+  {
+    question: 'How does the converter format indentation, empty containers, and multiline strings?',
+    answer:
+      'The output uses 2-space indentation, matching the convention for Kubernetes, Docker Compose, and GitHub Actions. Empty objects and arrays serialize cleanly as {} and [], while strings containing newline characters are double-quoted with escaped \\n sequences so formatting remains valid.',
+  },
+  {
+    question: 'Does JSON to YAML preserve property order, and what about comments?',
+    answer:
+      'Object key order from your JSON input is preserved in the YAML output. Because standard JSON does not allow comments, any # comments must be added manually after conversion—and if your source file contains // or /* */ JSONC comments, strip them first so JSON parsing succeeds.',
+  },
+];
+
 const jsonExample = `{
   "apiVersion": "v1",
   "kind": "Service",
@@ -50,6 +78,7 @@ yq -P data.json`;
   canonicalPath="/json-to-yaml"
   heading="JSON to YAML Converter"
   subtitle="Paste your JSON below to convert it to YAML:"
+  faqs={faqs}
 >
   <JsonToYamlConverter client:load slot="tool" />
 
@@ -162,4 +191,12 @@ yq -P data.json`;
     <li><a href="/">JSON Validator</a> — Validate your JSON first</li>
     <li><a href="/json-diff">JSON Diff</a> — Compare JSON documents</li>
   </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

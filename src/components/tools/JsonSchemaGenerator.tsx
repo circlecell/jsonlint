@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 interface SchemaOptions {
   title: string;
@@ -200,7 +200,7 @@ export function JsonSchemaGenerator() {
               JSON Sample
             </label>
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={input}
             onChange={setInput}
             height="350px"
@@ -238,7 +238,7 @@ export function JsonSchemaGenerator() {
               </div>
             )}
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={output || '// JSON Schema will appear here'}
             onChange={() => {}}
             height="350px"

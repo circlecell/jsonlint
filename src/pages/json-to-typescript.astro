@@ -1,6 +1,34 @@
 ---
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { JsonToTypescriptConverter } from '@/components/tools/JsonToTypescriptConverter';
+
+const faqs = [
+  {
+    question: 'Does this JSON to TypeScript converter upload my API payloads to a server?',
+    answer:
+      'No. All JSON parsing and TypeScript interface generation run 100% locally in your browser. Proprietary API responses, webhook payloads, and internal data models stay private on your machine.',
+  },
+  {
+    question: 'How does the generator handle arrays of objects when elements have optional fields?',
+    answer:
+      'For arrays of objects, this tool infers the item interface from the first element in the array—so include a representative first item containing every expected key and add ? manually for optional fields. If you need automatic merging across every array element plus runtime validation, use our JSON to Zod converter.',
+  },
+  {
+    question: 'Why do empty arrays become any[] and null fields become null?',
+    answer:
+      'An empty array [] contains no sample values to infer an element type from, so it defaults to any[]. Similarly, a field whose sample value is null is typed literally as null—replace it with a union such as string | null or number | null once you know its non-null type.',
+  },
+  {
+    question: 'Can it handle top-level JSON arrays and property names with hyphens or spaces?',
+    answer:
+      'Yes. Keys that are not valid TypeScript identifiers—such as names with hyphens, spaces, or leading numbers—are automatically quoted (for example, "content-type": string). When the input root is an array of objects, the generator emits both the item interface and a RootArray type alias.',
+  },
+  {
+    question: 'Do generated TypeScript interfaces validate JSON data at runtime?',
+    answer:
+      'No. TypeScript interfaces exist strictly at compile time and are erased when your code compiles to JavaScript, so malformed API responses can still fail at runtime. For runtime boundary validation with inferred TypeScript types, generate a Zod or Valibot schema with the JSON to Zod tool.',
+  },
+];
 ---
 
 <ToolLayout
@@ -9,6 +37,7 @@ import { JsonToTypescriptConverter } from '@/components/tools/JsonToTypescriptCo
   canonicalPath="/json-to-typescript"
   heading="JSON to TypeScript Converter"
   subtitle="Paste your JSON below to generate TypeScript interfaces:"
+  faqs={faqs}
 >
   <JsonToTypescriptConverter client:load slot="tool" />
 
@@ -173,4 +202,12 @@ data.forEach(user => {
     <li><a href="/json-schema">JSON Schema Validator</a> — Another way to define JSON structure</li>
     <li><a href="/json-to-csv">JSON to CSV</a> — Export JSON data</li>
   </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

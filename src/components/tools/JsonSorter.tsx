@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 interface SortOptions {
   descending: boolean;
@@ -121,7 +121,7 @@ export function JsonSorter() {
               Input JSON
             </label>
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={input}
             onChange={setInput}
             height="350px"
@@ -159,7 +159,7 @@ export function JsonSorter() {
               </div>
             )}
           </div>
-          <JsonEditor
+          <LazyJsonEditor
             value={output || '// Sorted JSON will appear here'}
             onChange={() => {}}
             height="350px"

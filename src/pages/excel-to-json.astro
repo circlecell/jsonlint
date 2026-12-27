@@ -2,6 +2,34 @@
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { ExcelToJsonConverter } from '@/components/tools/ExcelToJsonConverter';
 
+const faqs = [
+  {
+    question: 'Is my data secure?',
+    answer:
+      "Yes. All processing happens in your browser. Your Excel file is never uploaded to any server. You can verify this by using the tool offline or checking your browser's network tab.",
+  },
+  {
+    question: "What's the maximum file size?",
+    answer:
+      "Since processing happens in your browser, the limit depends on your device's memory. Most modern browsers handle files up to 50MB without issues. For very large files, consider using a programming library.",
+  },
+  {
+    question: 'Can I convert multiple sheets?',
+    answer:
+      'Currently, the tool converts the first sheet only. For multi-sheet workbooks, export each sheet separately or use a programming library for full control.',
+  },
+  {
+    question: 'Why are my numbers becoming strings?',
+    answer:
+      'Ensure your Excel cells are formatted as numbers, not text. If cells contain leading zeros (like zip codes), they may be stored as text intentionally.',
+  },
+  {
+    question: 'Can I convert .xlsx files?',
+    answer:
+      'For best results with .xlsx files, save your spreadsheet as .csv or .xls (Excel 97-2003 format) first. Alternatively, copy the data directly from Excel and paste it into the text area.',
+  },
+];
+
 const excelTableExample = `| name  | age | city     |
 |-------|-----|----------|
 | Alice | 30  | New York |
@@ -35,6 +63,7 @@ print(json.dumps(json.loads(json_data), indent=2))`;
   canonicalPath="/excel-to-json"
   heading="Excel to JSON Converter"
   subtitle="Convert Excel spreadsheets to JSON format. Upload a file or paste directly from Excel:"
+  faqs={faqs}
 >
   <ExcelToJsonConverter client:load slot="tool" />
 
@@ -147,37 +176,10 @@ print(json.dumps(json.loads(json_data), indent=2))`;
   </ul>
 
   <h2>Frequently Asked Questions</h2>
-
-  <h3>Is my data secure?</h3>
-  <p>
-    Yes. All processing happens in your browser. Your Excel file is never uploaded
-    to any server. You can verify this by using the tool offline or checking your
-    browser's network tab.
-  </p>
-
-  <h3>What's the maximum file size?</h3>
-  <p>
-    Since processing happens in your browser, the limit depends on your device's
-    memory. Most modern browsers handle files up to 50MB without issues. For very
-    large files, consider using a programming library.
-  </p>
-
-  <h3>Can I convert multiple sheets?</h3>
-  <p>
-    Currently, the tool converts the first sheet only. For multi-sheet workbooks,
-    export each sheet separately or use a programming library for full control.
-  </p>
-
-  <h3>Why are my numbers becoming strings?</h3>
-  <p>
-    Ensure your Excel cells are formatted as numbers, not text. If cells contain
-    leading zeros (like zip codes), they may be stored as text intentionally.
-  </p>
-
-  <h3>Can I convert .xlsx files?</h3>
-  <p>
-    For best results with .xlsx files, save your spreadsheet as .csv or .xls
-    (Excel 97-2003 format) first. Alternatively, copy the data directly from
-    Excel and paste it into the text area.
-  </p>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

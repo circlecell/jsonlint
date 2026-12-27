@@ -2,7 +2,7 @@
 
 > The JSON Validator - Validate, format, and repair JSON online
 
-JSONLint.com is a free web-based JSON validator and formatter. It helps developers validate JSON syntax, find errors, format messy JSON, and convert between JSON and other data formats.
+JSONLint.com is a free, client-side web toolkit with 72 developer tools, 25 in-depth guides, 52 open-source sample datasets, and 34 diagnostic error code references for validating, formatting, querying, repairing, and converting JSON and related data formats.
 
 ## Core Tools
 
@@ -61,6 +61,7 @@ Convert between JSON and other data formats:
 - [Text to JSON](https://jsonlint.com/txt-to-json) - Convert plain text lines, delimited tables, key-value pairs, or regex captures to JSON
 - [JSON to Markdown](https://jsonlint.com/json-to-markdown) - Convert JSON to Markdown tables
 - [JSON to Table](https://jsonlint.com/json-to-table) - Display JSON as HTML tables
+- [JSON to Chart](https://jsonlint.com/json-to-chart) - Visualize JSON arrays as bar, line, stacked area, donut, and scatter SVG/PNG charts locally
 - [SQL to JSON](https://jsonlint.com/sql-to-json) - Convert SQL results to JSON
 - [JSONC to JSON](https://jsonlint.com/jsonc-to-json) - Strip comments from JSONC
 
@@ -85,23 +86,55 @@ Convert between JSON and other data formats:
 
 ## Guides & Resources
 
-- [Learn JSON](https://jsonlint.com/learn) - Tutorials and guides on JSON syntax, troubleshooting, and best practices
-- [Error Code Reference](https://jsonlint.com/errors) - Complete reference for every JSON validation error and warning code with examples and fixes
-- [Fix JSON.parse Unexpected Character Errors](https://jsonlint.com/json-parse-unexpected-character) - Debug Firefox line 1 column 1 and Safari HTML/BOM/quote JSON parse errors
-- [Trailing Commas & Single Quotes in JSON](https://jsonlint.com/trailing-commas-single-quotes-json) - Compare RFC 8259 JSON, JSONC, and JSON5 rules and auto-repair invalid configs
-- [JSON vs TOON: LLM Token Benchmarks](https://jsonlint.com/json-vs-toon-llm-token-benchmarks) - Real tiktoken benchmarks comparing JSON and TOON across GPT, Claude, and Gemini payloads
-- [Validating JSON Schema & OpenAPI in CI/CD](https://jsonlint.com/validating-json-schema-openapi-ci-cd) - Automate schema validation and breaking-change checks in GitHub Actions
-- [Fix Python JSONDecodeError: Expecting Value](https://jsonlint.com/python-jsondecodeerror-expecting-value) - Diagnose empty responses, HTML error pages, UTF-8 BOMs, and invalid JSON in Python
-- [Fix "[object Object]" Is Not Valid JSON](https://jsonlint.com/object-object-not-valid-json) - Fix JavaScript, React, and Node.js JSON.parse object-coercion errors
-- [JSON Schema for LLM Structured Outputs](https://jsonlint.com/json-schema-llm-structured-outputs) - Design reliable JSON Schemas for OpenAI Structured Outputs, Claude tool use, and Gemini responseSchema
-- [JSONL Guide for LLM Batch & Fine-Tuning APIs](https://jsonlint.com/jsonl-llm-batch-fine-tuning) - Format and validate JSONL datasets for OpenAI Batch API, fine-tuning, and Anthropic Message Batches
-- [All Tools](https://jsonlint.com/tools) - Complete list of all 70+ JSONLint tools
+### Hubs & Directories
+
+- [All Tools](https://jsonlint.com/tools) - Complete directory of all 72 free JSONLint developer tools
+- [Learn JSON](https://jsonlint.com/learn) - Hub for all 25 guides on JSON syntax, troubleshooting, schemas, and LLM workflows
 - [Sample Datasets](https://jsonlint.com/datasets) - 52 open-source JSON datasets including LLM models, HTTP headers, MIME types, cloud regions, and cron expressions
+- [Error Code Reference](https://jsonlint.com/errors) - Complete reference for all 34 JSON validation error and warning codes with examples and fixes
 - [About](https://jsonlint.com/about) - About JSONLint
 
-## Mac App
+### JSON Foundations (7 Guides)
 
-[JSONLint Pro](https://jsonlint.com/pro) ([Mac App Store](https://apps.apple.com/us/app/jsonlint-pro/id6757896437?mt=12)) - Native Mac app with offline validation, no ads, and all the power of JSONLint on your desktop. Available on the Mac App Store for $6.99.
+- [JSON Format: Syntax, Data Types & Rules](https://jsonlint.com/mastering-json-format) - Complete syntax guide covering JSON objects, arrays, strings, numbers, booleans, null, escaping, and common pitfalls
+- [How to Open a JSON File on Any OS](https://jsonlint.com/how-to-open-json-file) - Open, view, format, and edit JSON files in a browser, code editor, CLI, or JSONLint on Windows, macOS, and Linux
+- [Comments in JSON: Why Invalid & Workarounds](https://jsonlint.com/json-comments) - Why standard JSON forbids comments and safe alternatives including JSONC, JSON5, and metadata fields
+- [Trailing Commas & Single Quotes in JSON](https://jsonlint.com/trailing-commas-single-quotes-json) - Compare RFC 8259 JSON, JSONC, and JSON5 rules and auto-repair invalid configs
+- [JSON Multiline Strings: Escaping & Workarounds](https://jsonlint.com/json-multiline-string) - Why raw multiline strings fail JSON parsing and how to encode line breaks with escaped newlines or arrays
+- [JSON Date Format: ISO 8601 Guide & Examples](https://jsonlint.com/json-date-format) - Represent dates and timestamps cleanly in JSON using ISO 8601 strings, UTC offsets, Unix time, and JSON Schema
+- [JSON Lines (JSONL) & NDJSON Format Guide](https://jsonlint.com/json-lines) - Store one JSON value per line for streaming logs, data pipelines, and LLM batch files with validation examples
+
+### Troubleshooting & Error Fixes (6 Guides)
+
+- [JSON Parse Error: How to Find & Fix Invalid JSON](https://jsonlint.com/json-parse-error) - Troubleshoot unexpected tokens, trailing commas, quote errors, bad escapes, and truncated JSON across languages
+- [Fix "Unexpected Token in JSON" Errors](https://jsonlint.com/unexpected-token-in-json) - Diagnose unexpected-token parse errors by reported character including HTML responses, undefined values, smart quotes, and BOMs
+- [Fix "Unexpected End of JSON Input" Errors](https://jsonlint.com/fix-unexpected-end-of-json-input) - Resolve truncated payloads, empty HTTP responses, unclosed brackets, and incomplete fetch handling
+- [Fix JSON.parse Unexpected Character Errors](https://jsonlint.com/json-parse-unexpected-character) - Debug Firefox line 1 column 1 and Safari HTML/BOM/quote JSON parse errors
+- [Fix "[object Object]" Is Not Valid JSON](https://jsonlint.com/object-object-not-valid-json) - Fix JavaScript, React, and Node.js JSON.parse object-coercion errors
+- [Fix Python JSONDecodeError: Expecting Value](https://jsonlint.com/python-jsondecodeerror-expecting-value) - Diagnose empty responses, HTML error pages, UTF-8 BOMs, and invalid JSON in Python
+
+### Languages, Schemas & LLM Workflows (8 Guides)
+
+- [JavaScript JSON.parse() & JSON.stringify() Guide](https://jsonlint.com/mastering-json-in-javascript) - Parse and serialize JSON safely in JavaScript and TypeScript with revivers, fetch checks, and error handling
+- [Python JSON Guide: load, loads, dump & dumps](https://jsonlint.com/python-json) - Read, write, parse, and serialize JSON in Python with json.load, loads, dump, dumps, and error handling
+- [JSON Schema Examples: Objects, Arrays & Enums](https://jsonlint.com/json-schema-examples) - Practical JSON Schema patterns for required fields, nested objects, arrays, enums, conditionals, dates, and $defs
+- [JSON Patch (RFC 6902): Operations & Examples](https://jsonlint.com/json-patch) - Use add, remove, replace, move, copy, and test patch operations, JSON Pointer paths, and HTTP PATCH vs Merge Patch
+- [Validating JSON Schema & OpenAPI in CI/CD](https://jsonlint.com/validating-json-schema-openapi-ci-cd) - Automate schema validation and breaking-change checks in GitHub Actions
+- [JSON Schema for LLM Structured Outputs](https://jsonlint.com/json-schema-llm-structured-outputs) - Design reliable JSON Schemas for OpenAI Structured Outputs, Claude tool use, and Gemini responseSchema
+- [Validate & Repair LLM JSON with JSON Schema](https://jsonlint.com/validate-and-repair-llm-json-with-schema) - Catch and deterministically repair LLM JSON hallucinations using JSON Schema diagnostics and RFC 6902 JSON Patch
+- [JSONL Guide for LLM Batch & Fine-Tuning APIs](https://jsonlint.com/jsonl-llm-batch-fine-tuning) - Format and validate JSONL datasets for OpenAI Batch API, fine-tuning, and Anthropic Message Batches
+
+### Format Comparisons (4 Guides)
+
+- [YAML vs JSON: Differences & When to Use Each](https://jsonlint.com/json-vs-yaml) - Compare YAML and JSON syntax, comments, readability, data types, tooling, and security for APIs and configs
+- [JSON vs XML: Key Differences & When to Use Each](https://jsonlint.com/json-vs-xml) - Compare JSON and XML syntax, schemas, namespaces, performance, and API support
+- [JSON vs JSONB in PostgreSQL: Differences & Speed](https://jsonlint.com/json-vs-jsonb) - Compare PostgreSQL json and jsonb storage, GIN indexing, query speed, and duplicate key handling
+- [JSON vs TOON: LLM Token Benchmarks](https://jsonlint.com/json-vs-toon-llm-token-benchmarks) - Real tiktoken benchmarks comparing JSON and TOON across GPT, Claude, and Gemini payloads
+
+## Desktop App & Browser Extension
+
+- [JSONLint Pro](https://jsonlint.com/pro) ([Mac App Store](https://apps.apple.com/us/app/jsonlint-pro/id6757896437?mt=12)) - Native Mac app with offline validation, no ads, and all the power of JSONLint on your desktop ($6.99 on the Mac App Store)
+- [JSON Formatter for Chrome](https://jsonlint.com/json-formatter/chrome-extension) - Free Chrome extension for color-coded JSON formatting, collapsible trees, image previews, clickable URLs, and one-click JSONLint export
 
 ## Technical Details
 

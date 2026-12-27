@@ -13,6 +13,24 @@ const keywords = [
   'json troubleshoot',
   'invalid json',
 ];
+
+const faqs = [
+  {
+    question: 'Why does the error say line 1 when my JSON is 100 lines?',
+    answer:
+      'This usually happens with minified JSON (no newlines). The entire content is technically on "line 1". The column number and position will help you find the actual location.',
+  },
+  {
+    question: 'The error position seems wrong. Why?',
+    answer:
+      "JSON parsers report where they detected an error, not where the mistake actually is. For example, if you forget a comma, the parser won't know until it sees the next unexpected token.",
+  },
+  {
+    question: 'Can this fix all JSON errors?',
+    answer:
+      'Auto-fix works for common structural issues (trailing commas, single quotes, unquoted keys). For more complex problems, use the JSON Repair tool or fix manually using the suggestions provided.',
+  },
+];
 ---
 
 <ToolLayout
@@ -24,6 +42,7 @@ const keywords = [
   keywords={keywords}
   ogTitle="JSON Error Analyzer - Understand & Fix Errors"
   ogDescription="Get detailed, helpful explanations for JSON syntax errors."
+  faqs={faqs}
 >
   <ErrorAnalyzer client:load slot="tool" />
 
@@ -231,25 +250,10 @@ function parseJSONWithDetails(text) {
   </ul>
 
   <h2>Frequently Asked Questions</h2>
-
-  <h3>Why does the error say line 1 when my JSON is 100 lines?</h3>
-  <p>
-    This usually happens with minified JSON (no newlines). The entire content is
-    technically on "line 1". The column number and position will help you find
-    the actual location.
-  </p>
-
-  <h3>The error position seems wrong. Why?</h3>
-  <p>
-    JSON parsers report where they <em>detected</em> an error, not where the
-    mistake actually is. For example, if you forget a comma, the parser won't
-    know until it sees the next unexpected token.
-  </p>
-
-  <h3>Can this fix all JSON errors?</h3>
-  <p>
-    Auto-fix works for common structural issues (trailing commas, single quotes,
-    unquoted keys). For more complex problems, use the <a href="/json-repair">JSON Repair</a> tool
-    or fix manually using the suggestions provided.
-  </p>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

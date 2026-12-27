@@ -2,6 +2,34 @@
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { Base64Converter } from '@/components/tools/Base64Converter';
 
+const faqs = [
+  {
+    question: 'Is my JSON or Base64 string uploaded to a server during conversion?',
+    answer:
+      'Never. Encoding, decoding, URL-safe conversion, and JSON validation all execute 100% client-side in your browser. API credentials, JWT payloads, and private config objects stay strictly on your device.',
+  },
+  {
+    question: 'Is Base64 encoding safe for protecting API keys or sensitive JSON payloads?',
+    answer:
+      'No. Base64 is a reversible text encoding meant for safe transport across ASCII-only systems—not encryption. Anyone who sees a Base64 string can decode it back to plain JSON immediately, so always use HTTPS and real encryption or server-side secret storage for sensitive data.',
+  },
+  {
+    question: 'Does this converter handle UTF-8 Unicode characters like emoji and accented text?',
+    answer:
+      'Yes. Unlike bare JavaScript btoa() and atob(), which throw errors on characters outside Latin-1, this tool UTF-8 encodes JSON strings before Base64 conversion so international text, symbols, and emoji round-trip cleanly.',
+  },
+  {
+    question: 'When should I use URL-safe Base64 encoding, and how is missing padding handled?',
+    answer:
+      'Enable URL-safe encoding whenever placing Base64 JSON in query parameters, cookies, filenames, or JWT segments. It replaces + and / with - and _ and strips trailing = padding on encode, and automatically restores missing padding when decoding with URL-safe mode enabled.',
+  },
+  {
+    question: 'Why does Base64 increase payload size, and does JSON formatting change the output?',
+    answer:
+      'Base64 encodes every 3 bytes as 4 ASCII characters, adding roughly 33% overhead. Because encoding operates on the exact input text, pretty-printed JSON produces a longer Base64 string than minified JSON—minify your JSON first if size matters. When decoding, the tool validates the JSON and formats the output with 2-space indentation.',
+  },
+];
+
 const jsonExample = `{"name": "John", "role": "admin"}`;
 
 const jsExample = `// Encode JSON to Base64
@@ -34,6 +62,7 @@ echo 'eyJuYW1lIjoiSm9obiJ9' | base64 -d`;
   canonicalPath="/json-base64"
   heading="JSON Base64 Encode/Decode"
   subtitle="Encode JSON to Base64 or decode Base64 strings back to JSON:"
+  faqs={faqs}
 >
   <Base64Converter client:load slot="tool" />
 
@@ -121,4 +150,12 @@ echo 'eyJuYW1lIjoiSm9obiJ9' | base64 -d`;
     <li><a href="/json-escape">JSON Escape</a> — Escape special characters</li>
     <li><a href="/">JSON Validator</a> — Validate JSON syntax</li>
   </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

@@ -1,6 +1,34 @@
 ---
 import ToolLayout from '@/layouts/ToolLayout.astro';
 import { JsonFlattener } from '@/components/tools/JsonFlattener';
+
+const faqs = [
+  {
+    question: 'Does the JSON Flattener upload my JSON payload to a server?',
+    answer:
+      'No. Both Flatten and Unflatten run 100% locally in your browser using JavaScript. Sensitive logs, environment configs, and customer records never leave your machine.',
+  },
+  {
+    question: 'What happens if my JSON keys already contain dots or the active delimiter?',
+    answer:
+      'If a property name already includes the active delimiter—such as a hostname like api.example.com or a semantic version like v1.2—dot-flattening creates ambiguous paths that will split unexpectedly if you unflatten later. Pick a delimiter that does not appear in your keys, such as slash (/) or underscore (_).',
+  },
+  {
+    question: 'How are arrays and arrays of objects handled when flattening and unflattening?',
+    answer:
+      'Arrays are flattened with zero-based bracket notation such as tags[0] and users[0].name. When you switch to Unflatten mode, numeric bracket indices are reconstructed back into ordered JSON arrays rather than string-keyed objects.',
+  },
+  {
+    question: 'How does flattening treat null values, empty objects, and empty arrays?',
+    answer:
+      'Primitive leaf values including null, booleans, numbers, and empty strings are preserved as flat key-value entries. Because flattening walks down to leaf values, completely empty nested objects ({}) and empty arrays ([]) produce no keys in the flattened output.',
+  },
+  {
+    question: 'When should I flatten JSON before converting to CSV or importing into a database?',
+    answer:
+      'Flatten nested JSON whenever your target expects flat columns or key-value pairs—such as CSV exports, spreadsheets, Redis hashes, or environment variables. Flattening first turns nested properties like user.address.city into distinct columns instead of embedding raw JSON objects inside single cells.',
+  },
+];
 ---
 
 <ToolLayout
@@ -9,6 +37,7 @@ import { JsonFlattener } from '@/components/tools/JsonFlattener';
   canonicalPath="/json-flatten"
   heading="JSON Flattener"
   subtitle="Flatten nested JSON to a single level, or unflatten back to nested structure:"
+  faqs={faqs}
 >
   <JsonFlattener client:load slot="tool" />
 
@@ -169,4 +198,12 @@ jq '[paths(scalars) as $p | {"key": $p | join("."), "value": getpath($p)}] | fro
     <li><a href="/json-path">JSON Path</a> — Query nested JSON data</li>
     <li><a href="/">JSON Validator</a> — Validate your JSON</li>
   </ul>
+
+  <h2>Frequently Asked Questions</h2>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

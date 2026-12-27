@@ -14,6 +14,29 @@ const keywords = [
   'chatgpt tokens',
   'anthropic tokens',
 ];
+
+const faqs = [
+  {
+    question: 'Why do different models have different token counts?',
+    answer:
+      'Each model family uses a different tokenizer. GPT-4 and GPT-3.5 use cl100k_base, while GPT-4o uses the newer o200k_base which is more efficient. Claude uses its own tokenizer with slightly different characteristics.',
+  },
+  {
+    question: 'Is the token count exact?',
+    answer:
+      'This tool provides estimates based on the tokenization algorithms. For production use, consider using the official tiktoken library for exact counts. Our estimates are typically within 5-10% of the actual count.',
+  },
+  {
+    question: 'Do whitespace tokens cost money?',
+    answer:
+      "Yes! Every token costs the same, whether it's meaningful content or whitespace. That's why minifying JSON can significantly reduce costs for large payloads.",
+  },
+  {
+    question: 'Should I always minify JSON for LLMs?',
+    answer:
+      'Not necessarily. For small payloads, the token savings are minimal and formatted JSON may help the model understand the structure better. For large payloads (1000+ tokens), minification is usually worth it.',
+  },
+];
 ---
 
 <ToolLayout
@@ -25,6 +48,7 @@ const keywords = [
   keywords={keywords}
   ogTitle="JSON Token Counter for LLMs"
   ogDescription="Count and optimize JSON tokens for GPT-4, Claude, and other LLMs."
+  faqs={faqs}
 >
   <TokenCounter client:load slot="tool" />
 
@@ -230,31 +254,10 @@ print(f"Token count: {len(tokens)}")`}</code></pre>
   </ul>
 
   <h2>Frequently Asked Questions</h2>
-
-  <h3>Why do different models have different token counts?</h3>
-  <p>
-    Each model family uses a different tokenizer. GPT-4 and GPT-3.5 use <code>cl100k_base</code>,
-    while GPT-4o uses the newer <code>o200k_base</code> which is more efficient. Claude
-    uses its own tokenizer with slightly different characteristics.
-  </p>
-
-  <h3>Is the token count exact?</h3>
-  <p>
-    This tool provides estimates based on the tokenization algorithms. For production
-    use, consider using the official tiktoken library for exact counts. Our estimates
-    are typically within 5-10% of the actual count.
-  </p>
-
-  <h3>Do whitespace tokens cost money?</h3>
-  <p>
-    Yes! Every token costs the same, whether it's meaningful content or whitespace.
-    That's why minifying JSON can significantly reduce costs for large payloads.
-  </p>
-
-  <h3>Should I always minify JSON for LLMs?</h3>
-  <p>
-    Not necessarily. For small payloads, the token savings are minimal and formatted
-    JSON may help the model understand the structure better. For large payloads
-    (1000+ tokens), minification is usually worth it.
-  </p>
+  {faqs.map((faq) => (
+    <>
+      <h3>{faq.question}</h3>
+      <p>{faq.answer}</p>
+    </>
+  ))}
 </ToolLayout>

@@ -5,6 +5,7 @@ import Container from '@/components/Container.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import { getAllErrorCodes, type ErrorCodeEntry } from '@/lib/error-codes';
 import { SITE_URL } from '@/lib/seo';
+import { resolveOgImageForPath } from '@/lib/og-images';
 
 export function getStaticPaths() {
   return getAllErrorCodes().map((entry) => ({
@@ -31,7 +32,9 @@ if (pageTitle.length > 51) {
   pageTitle = `${pageTitle.slice(0, 50).trimEnd()}…`;
 }
 
-const pageUrl = `${SITE_URL}/errors/${entry.code}`;
+const canonicalPath = `/errors/${entry.code}`;
+const pageUrl = `${SITE_URL}${canonicalPath}`;
+const ogImageUrl = `${SITE_URL}${resolveOgImageForPath(canonicalPath)}`;
 const pageDescription = `${entry.summary} Learn what JSON ${entry.code} means, see an example, and how to fix it.`;
 const allCodes = getAllErrorCodes();
 const currentIdx = allCodes.findIndex((e) => e.code === entry.code);
@@ -49,22 +52,27 @@ const structuredData = {
       headline: `${entry.code}: ${entry.title}`,
       description: pageDescription,
       url: pageUrl,
+      image: [ogImageUrl],
       mainEntityOfPage: {
         '@type': 'WebPage',
         '@id': pageUrl,
       },
       author: {
         '@type': 'Organization',
+        '@id': `${SITE_URL}/#organization`,
         name: 'JSONLint',
-        url: SITE_URL,
+        url: `${SITE_URL}/`,
       },
       publisher: {
         '@type': 'Organization',
+        '@id': `${SITE_URL}/#organization`,
         name: 'JSONLint',
-        url: SITE_URL,
+        url: `${SITE_URL}/`,
         logo: {
           '@type': 'ImageObject',
-          url: `${SITE_URL}/images/logo.svg`,
+          url: `${SITE_URL}/images/android-chrome-512x512.png`,
+          width: 512,
+          height: 512,
         },
       },
       about: {
@@ -119,7 +127,7 @@ const structuredData = {
   ]}
   ogTitle={pageTitle}
   ogDescription={pageDescription}
-  canonicalPath={`/errors/${entry.code}`}
+  canonicalPath={canonicalPath}
   jsonLd={structuredData}
 >
   <ToolNav />

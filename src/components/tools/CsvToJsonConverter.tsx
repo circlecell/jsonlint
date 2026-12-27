@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { JsonEditor } from '@/components/react/JsonEditor';
+import { LazyJsonEditor } from '@/components/react/LazyJsonEditor';
 
 export function CsvToJsonConverter() {
   const [input, setInput] = useState(`name,email,age
@@ -200,7 +200,7 @@ Charlie,charlie@example.com,35`);
             className="rounded-lg overflow-hidden"
             style={{ border: '1px solid var(--border-primary)' }}
           >
-            <JsonEditor
+            <LazyJsonEditor
               value={output}
               onChange={() => {}}
               height="350px"
