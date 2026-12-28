@@ -121,7 +121,7 @@ Escaped strings become hard to review when they contain long Markdown, HTML, SQL
 
 - Storing the content in a separate file and putting its path or URL in JSON.
 - Using an array of lines when line-by-line processing is important.
-- Using Base64 only for binary data or a transport that explicitly requires it; Base64 does not improve ordinary text readability.
+- Using Base64 only for binary data or a transport that explicitly requires it (try our [JSON Base64 encoder](/json-base64) for quick checks); Base64 does not improve ordinary text readability.
 - Choosing YAML for a human-authored configuration format that genuinely benefits from block scalar syntax.
 
 If a system accepts JSONC or JSON5, it may add conveniences, but do not send those dialects to a strict JSON parser unless the contract explicitly allows them.
@@ -135,7 +135,7 @@ const source = "{\"message\":\"First line\\nSecond line\"}";
 const data = JSON.parse(source);
 ```
 
-There are two layers here. JavaScript consumes `\"` and `\\`; then the JSON parser consumes `\n`. Whenever possible, build a JavaScript object and call `JSON.stringify()` instead of manually maintaining both layers.
+There are two layers here. JavaScript consumes `\"` and `\\`; then the JSON parser consumes `\n`. Whenever possible, build a JavaScript object and call `JSON.stringify()` (or use our [JSON stringify tool](/json-stringify)) instead of manually maintaining both layers.
 
 ## JSON Lines is different
 

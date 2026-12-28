@@ -44,6 +44,209 @@ const rotated =
     : allCodes.filter((e) => e.code !== entry.code);
 const otherCodes = rotated.slice(0, 12);
 
+interface ErrorToolCard {
+  href: string;
+  title: string;
+  description: string;
+}
+
+const ERROR_CARD_DEFS: Record<string, ErrorToolCard> = {
+  '/trailing-commas-single-quotes-json': {
+    href: '/trailing-commas-single-quotes-json',
+    title: 'Trailing Commas & Quotes Guide',
+    description:
+      'Fix trailing commas, single quotes, and unquoted keys that break strict RFC 8259 JSON.',
+  },
+  '/jsonc-to-json': {
+    href: '/jsonc-to-json',
+    title: 'JSONC to JSON Converter',
+    description:
+      'Strip // comments, /* block comments */, and trailing commas to produce strict JSON.',
+  },
+  '/json-comments': {
+    href: '/json-comments',
+    title: 'Comments in JSON Guide',
+    description:
+      'Learn why comments fail strict JSON parsing and safe workarounds for config files.',
+  },
+  '/json-formatter': {
+    href: '/json-formatter',
+    title: 'JSON Formatter & Beautifier',
+    description:
+      'Re-indent and validate JSON to make missing quotes, commas, or colons easy to spot.',
+  },
+  '/unexpected-token-in-json': {
+    href: '/unexpected-token-in-json',
+    title: 'Unexpected Token Guide',
+    description:
+      'Diagnose and resolve unexpected token, key, and punctuation errors across languages.',
+  },
+  '/json-parse-error': {
+    href: '/json-parse-error',
+    title: 'JSON Parse Error Guide',
+    description:
+      'Complete troubleshooting checklist for JavaScript, Python, and API parse errors.',
+  },
+  '/python-json': {
+    href: '/python-json',
+    title: 'Python JSON Guide',
+    description:
+      'Convert Python dicts, True/False, and None safely with json.loads() and json.dumps().',
+  },
+  '/fix-unexpected-end-of-json-input': {
+    href: '/fix-unexpected-end-of-json-input',
+    title: 'Unexpected End of Input Guide',
+    description:
+      'Find truncated responses, unclosed braces, and empty payloads causing EOF errors.',
+  },
+  '/json-multiline-string': {
+    href: '/json-multiline-string',
+    title: 'JSON Multiline Strings Guide',
+    description:
+      'Escape raw newlines and tabs inside JSON strings without breaking parsers.',
+  },
+  '/json-escape': {
+    href: '/json-escape',
+    title: 'JSON Escape Tool',
+    description:
+      'Escape quotes, backslashes, tabs, and raw line breaks into valid JSON string literals.',
+  },
+  '/json-unescape': {
+    href: '/json-unescape',
+    title: 'JSON Unescape Tool',
+    description:
+      'Inspect and decode escaped sequences, backslashes, and Unicode \\uXXXX characters.',
+  },
+  '/json-stringify': {
+    href: '/json-stringify',
+    title: 'JSON Stringify Tool',
+    description:
+      'Safely serialize objects and raw text into properly escaped JSON strings.',
+  },
+  '/json-parse-unexpected-character': {
+    href: '/json-parse-unexpected-character',
+    title: 'Unexpected Character Guide',
+    description:
+      'Identify stray symbols, invisible BOM bytes, and encoding issues at column 1.',
+  },
+  '/json-error-analyzer': {
+    href: '/json-error-analyzer',
+    title: 'JSON Error Analyzer',
+    description:
+      'Inspect parser stack traces with plain-English root-cause explanations.',
+  },
+  '/how-to-open-json-file': {
+    href: '/how-to-open-json-file',
+    title: 'How to Open a JSON File',
+    description:
+      'Open, re-save as UTF-8 without BOM, and inspect JSON files on macOS, Windows, and Linux.',
+  },
+  '/jsonl-validator': {
+    href: '/jsonl-validator',
+    title: 'JSONL / NDJSON Validator',
+    description:
+      'Validate multi-object streams where each line contains its own standalone JSON value.',
+  },
+  '/json-lines': {
+    href: '/json-lines',
+    title: 'JSON Lines (JSONL) Guide',
+    description:
+      'Understand NDJSON syntax, streaming logs, and converting between JSONL and JSON arrays.',
+  },
+  '/json-flatten': {
+    href: '/json-flatten',
+    title: 'JSON Flatten Tool',
+    description:
+      'Flatten deeply nested objects and arrays into dot-notation key-value paths.',
+  },
+  '/json-size-analyzer': {
+    href: '/json-size-analyzer',
+    title: 'JSON Size Analyzer',
+    description:
+      'Check payload depth, key counts, and byte weight to catch runaway nested structures.',
+  },
+  '/json-sort': {
+    href: '/json-sort',
+    title: 'JSON Sorter',
+    description:
+      'Sort object keys alphabetically to surface duplicate or colliding keys immediately.',
+  },
+  '/json-diff': {
+    href: '/json-diff',
+    title: 'JSON Compare & Diff',
+    description:
+      'Compare two JSON documents side-by-side to catch overwritten or duplicated keys.',
+  },
+  '/mastering-json-format': {
+    href: '/mastering-json-format',
+    title: 'JSON Format & Syntax Guide',
+    description:
+      'Review strict RFC 8259 rules for numbers, literals, strings, arrays, and objects.',
+  },
+};
+
+function getErrorToolCards(code: string): ErrorToolCard[] {
+  const pairByCode: Record<string, [string, string]> = {
+    E001: ['/json-parse-unexpected-character', '/json-error-analyzer'],
+    E002: ['/jsonl-validator', '/json-lines'],
+    E003: ['/unexpected-token-in-json', '/json-parse-error'],
+    E004: ['/fix-unexpected-end-of-json-input', '/json-formatter'],
+    E005: ['/unexpected-token-in-json', '/json-formatter'],
+    E006: ['/fix-unexpected-end-of-json-input', '/json-formatter'],
+    E007: ['/unexpected-token-in-json', '/json-formatter'],
+    E008: ['/trailing-commas-single-quotes-json', '/jsonc-to-json'],
+    E009: ['/unexpected-token-in-json', '/json-formatter'],
+    E010: ['/trailing-commas-single-quotes-json', '/json-formatter'],
+    E011: ['/trailing-commas-single-quotes-json', '/json-formatter'],
+    E012: ['/mastering-json-format', '/json-error-analyzer'],
+    E013: ['/fix-unexpected-end-of-json-input', '/json-multiline-string'],
+    E014: ['/json-unescape', '/json-stringify'],
+    E015: ['/json-unescape', '/json-stringify'],
+    E016: ['/json-multiline-string', '/json-escape'],
+    E018: ['/mastering-json-format', '/json-error-analyzer'],
+    E019: ['/mastering-json-format', '/json-error-analyzer'],
+    E020: ['/json-comments', '/jsonc-to-json'],
+    E021: ['/json-comments', '/jsonc-to-json'],
+    E022: ['/trailing-commas-single-quotes-json', '/json-formatter'],
+    E023: ['/unexpected-token-in-json', '/json-formatter'],
+    E024: ['/unexpected-token-in-json', '/json-formatter'],
+    E025: ['/json-parse-unexpected-character', '/how-to-open-json-file'],
+    E026: ['/json-parse-unexpected-character', '/how-to-open-json-file'],
+    E027: ['/json-parse-unexpected-character', '/how-to-open-json-file'],
+    E030: ['/unexpected-token-in-json', '/python-json'],
+    E031: ['/mastering-json-format', '/json-error-analyzer'],
+    E040: ['/json-flatten', '/json-size-analyzer'],
+    W001: ['/json-parse-unexpected-character', '/how-to-open-json-file'],
+    W017: ['/json-unescape', '/json-stringify'],
+    W050: ['/mastering-json-format', '/json-error-analyzer'],
+    W051: ['/json-unescape', '/json-stringify'],
+    W060: ['/json-sort', '/json-diff'],
+  };
+
+  const [thirdHref, fourthHref] = pairByCode[code] ?? [
+    '/mastering-json-format',
+    '/json-error-analyzer',
+  ];
+
+  return [
+    {
+      href: '/',
+      title: 'JSON Validator',
+      description: `Pinpoint ${code} with exact line and column diagnostics in one pass.`,
+    },
+    {
+      href: '/json-repair',
+      title: 'JSON Repair Tool',
+      description:
+        'Automatically fix trailing commas, single quotes, unquoted keys, and truncated JSON.',
+    },
+    ERROR_CARD_DEFS[thirdHref],
+    ERROR_CARD_DEFS[fourthHref],
+  ];
+}
+
+const errorToolCards = getErrorToolCards(entry.code);
+
 const structuredData = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -194,54 +397,20 @@ const structuredData = {
 
         <h2>Tools to Diagnose &amp; Fix {entry.code}</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 not-prose my-4">
-          <a
-            href="/"
-            class="group p-3.5 rounded-lg border transition-colors hover:border-[var(--accent-blue)]"
-            style="background: var(--bg-secondary); border-color: var(--border-primary);"
-          >
-            <div class="text-sm font-semibold group-hover:text-[var(--accent-blue)]" style="color: var(--text-primary);">
-              JSON Validator &rarr;
-            </div>
-            <p class="text-xs mt-1" style="color: var(--text-muted);">
-              Pinpoint {entry.code} with exact line and column diagnostics in one pass.
-            </p>
-          </a>
-          <a
-            href="/json-repair"
-            class="group p-3.5 rounded-lg border transition-colors hover:border-[var(--accent-blue)]"
-            style="background: var(--bg-secondary); border-color: var(--border-primary);"
-          >
-            <div class="text-sm font-semibold group-hover:text-[var(--accent-blue)]" style="color: var(--text-primary);">
-              JSON Repair Tool &rarr;
-            </div>
-            <p class="text-xs mt-1" style="color: var(--text-muted);">
-              Automatically fix trailing commas, single quotes, unquoted keys, and truncated JSON.
-            </p>
-          </a>
-          <a
-            href="/json-error-analyzer"
-            class="group p-3.5 rounded-lg border transition-colors hover:border-[var(--accent-blue)]"
-            style="background: var(--bg-secondary); border-color: var(--border-primary);"
-          >
-            <div class="text-sm font-semibold group-hover:text-[var(--accent-blue)]" style="color: var(--text-primary);">
-              JSON Error Analyzer &rarr;
-            </div>
-            <p class="text-xs mt-1" style="color: var(--text-muted);">
-              Inspect parser stack traces with plain-English root-cause explanations.
-            </p>
-          </a>
-          <a
-            href="/json-parse-error"
-            class="group p-3.5 rounded-lg border transition-colors hover:border-[var(--accent-blue)]"
-            style="background: var(--bg-secondary); border-color: var(--border-primary);"
-          >
-            <div class="text-sm font-semibold group-hover:text-[var(--accent-blue)]" style="color: var(--text-primary);">
-              JSON Parse Error Guide &rarr;
-            </div>
-            <p class="text-xs mt-1" style="color: var(--text-muted);">
-              Complete troubleshooting checklist for JavaScript, Python, and API parse errors.
-            </p>
-          </a>
+          {errorToolCards.map((card) => (
+            <a
+              href={card.href}
+              class="group p-3.5 rounded-lg border transition-colors hover:border-[var(--accent-blue)]"
+              style="background: var(--bg-secondary); border-color: var(--border-primary);"
+            >
+              <div class="text-sm font-semibold group-hover:text-[var(--accent-blue)]" style="color: var(--text-primary);">
+                {card.title} &rarr;
+              </div>
+              <p class="text-xs mt-1" style="color: var(--text-muted);">
+                {card.description}
+              </p>
+            </a>
+          ))}
         </div>
 
         <hr />

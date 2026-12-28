@@ -27,7 +27,7 @@ Use the [JSON Validator](/) to check an example while learning the rules below.
 }
 ```
 
-This document’s top-level value is an object. It contains a number, string, boolean, array, nested object, and null.
+This document’s top-level value is an object. It contains a number, string, boolean, array, nested object, and null. You can explore nested structures interactively in an [online JSON viewer](/json-tree) or render uniform arrays of objects as rows with [JSON to Table](/json-to-table).
 
 ## The Six JSON Data Types
 
@@ -40,7 +40,7 @@ This document’s top-level value is an object. It contains a number, string, bo
 | Boolean | `true`, `false` | Boolean |
 | Null | `null` | Null, nil, None |
 
-JSON has no native date, binary, set, map, comment, or undefined type. Applications represent those concepts using agreed conventions.
+JSON has no native date, binary, set, map, comment, or undefined type. Applications represent those concepts using agreed conventions—for instance, encoding binary payloads with a [JSON Base64 encoder](/json-base64).
 
 ## JSON Object Syntax
 
@@ -147,7 +147,7 @@ Spaces, tabs, carriage returns, and line feeds can appear between JSON tokens. M
 }
 ```
 
-Use [JSON Formatter](/json-formatter) to add indentation and [JSON Minify](/json-minify) to remove unnecessary whitespace.
+Use [JSON Formatter](/json-formatter) to add indentation, [pretty print JSON](/json-pretty-print) for readable reviews, and [JSON Minify](/json-minify) to remove unnecessary whitespace.
 
 ## What JSON Does Not Allow
 
@@ -177,9 +177,10 @@ The producer and consumer must agree on whether a value is a date, local time, o
 
 ## JSON Files, APIs, and Streaming
 
-- `.json` files normally contain one complete JSON value.
-- HTTP APIs commonly use the `application/json` media type.
+- `.json` files normally contain one complete JSON value—see [how to open a JSON file](/how-to-open-json-file) for OS and editor options.
+- HTTP APIs commonly use the `application/json` media type (and legacy SOAP/feed integrations often bridge formats via [XML to JSON](/xml-to-json) and [JSON to XML](/json-to-xml)).
 - A sequence of independent records can use JSON Lines/NDJSON, where each line is a complete JSON value.
+- Databases such as PostgreSQL offer native binary JSON storage—compare the tradeoffs in our [PostgreSQL JSON vs JSONB guide](/json-vs-jsonb).
 - JSON text exchanged between independent systems should use UTF-8 for maximum interoperability.
 
 ## Common Syntax Errors
@@ -216,7 +217,7 @@ Valid syntax does not guarantee valid application data. JSON Schema can require 
 }
 ```
 
-See [JSON Schema Examples](/json-schema-examples) or validate a document with the [Schema Validator](/json-schema).
+See [JSON Schema Examples](/json-schema-examples), infer a starting contract with the [JSON Schema generator](/json-schema-generator), or validate a document with the [Schema Validator](/json-schema). Once your payload shape is finalized, generate typed models quickly for languages like [Rust](/json-to-rust), [PHP](/json-to-php), [C#](/json-to-csharp), or [Java](/json-to-java), or synthesize sample fixtures with the [JSON mock data generator](/json-mock-generator).
 
 ## Frequently Asked Questions
 
@@ -226,7 +227,7 @@ No. Modern JSON specifications allow any JSON value at the top level, including 
 
 ### Does property order matter?
 
-Applications should not assign meaning to object-property order. Array order is significant.
+Applications should not assign meaning to object-property order. Array order is significant. When you want deterministic diffs or alphabetical keys, use a [JSON key sorter](/json-sort).
 
 ### Is JSON the same as a JavaScript object?
 

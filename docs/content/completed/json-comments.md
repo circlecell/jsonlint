@@ -133,7 +133,7 @@ const value = JSON.parse(stripJsonComments(jsonc));
 console.log(value.port); // 3000
 ```
 
-The JSONLint [JSONC converter](/jsonc-to-json) provides the same kind of workflow in the browser without uploading a file.
+The JSONLint [JSONC converter](/jsonc-to-json) provides the same kind of workflow in the browser without uploading a file, after which you can [format JSON](/json-formatter) cleanly for review or commits.
 
 ## Which Option Should You Choose?
 

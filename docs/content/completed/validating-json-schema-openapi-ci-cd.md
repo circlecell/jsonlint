@@ -79,7 +79,7 @@ Because `::error file=...,line=...,col=...::` uses GitHub Actions workflow comma
 
 ## Layer 2: Validating Configs & Fixtures With AJV CLI
 
-Once files are syntactically valid, validate their structure against JSON Schema Draft 2020-12 using `ajv-cli` and `ajv-formats`. Keep your schemas versioned alongside your configs (for example, `schemas/feature-flags.schema.json` and `config/*.json`).
+Once files are syntactically valid, validate their structure against JSON Schema Draft 2020-12 using `ajv-cli` and `ajv-formats`. Keep your schemas versioned alongside your configs (for example, `schemas/feature-flags.schema.json` and `config/*.json`), and synthesize extra test fixtures with the [JSON mock data generator](/json-mock-generator).
 
 ```bash
 npm install --save-dev ajv-cli ajv-formats
@@ -118,7 +118,7 @@ git show origin/main:openapi/openapi.yaml > /tmp/openapi-base.yaml
 oasdiff breaking /tmp/openapi-base.yaml openapi/openapi.yaml --fail-on ERR
 ```
 
-During local design reviews—before you even open a PR—you can paste the old and new JSON Schema files side-by-side into [JSON Schema Diff](/json-schema-diff) to classify breaking vs. non-breaking changes visually.
+During local design reviews—before you even open a PR—you can paste the old and new JSON Schema files side-by-side into [JSON Schema Diff](/json-schema-diff) to classify breaking vs. non-breaking changes visually. To compare sample request or response payloads directly, use the [JSON diff tool](/json-diff).
 
 ### Catch TypeScript & Zod Drift Automatically
 

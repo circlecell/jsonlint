@@ -65,7 +65,7 @@ Line two"}]}
 {"messages":[{"role":"user","content":"Line one\nLine two"}]}
 ```
 
-Always serialize with `json.dumps()` or `JSON.stringify()`. For quick manual escaping, use [JSON Escape](/json-escape).
+Always serialize with `json.dumps()` or `JSON.stringify()`. For quick manual escaping, use [JSON Escape](/json-escape), or unwrap double-escaped prompt strings with the [JSON unescape tool](/json-unescape).
 
 ### 2. Trailing Commas or Array Brackets
 
@@ -181,7 +181,7 @@ export async function validateJsonl(filePath) {
 2. **Confirm UTF-8 without BOM** and Unix `\n` endings.
 3. **Verify unique `custom_id` values** and required keys (`messages`, `model`, `max_tokens`).
 4. **Spot-check token lengths** in [JSON Token Counter](/json-token-counter) to avoid truncation.
-5. **Submit a 5-line canary batch** before uploading 50,000 rows.
+5. **Submit a 5-line canary batch** before uploading 50,000 rows, and if your batch asks models for structured records, review how to [validate and repair LLM JSON with JSON Schema](/validate-and-repair-llm-json-with-schema) on the outputs.
 
 ## Frequently Asked Questions
 

@@ -186,7 +186,7 @@ JSON Merge Patch (RFC 7396) uses a partial document rather than an operation arr
 | Easy simple object update | More verbose | Usually simpler |
 | Standard media type | `application/json-patch+json` | `application/merge-patch+json` |
 
-Choose JSON Patch for precise, ordered changes and array edits. Choose Merge Patch for simple object updates when its `null` and array semantics fit the resource.
+Choose JSON Patch for precise, ordered changes and array edits. Choose Merge Patch for simple object updates when its `null` and array semantics fit the resource—you can test RFC 7396-style combining interactively in our [JSON merge tool](/json-merge).
 
 ## Security and validation
 

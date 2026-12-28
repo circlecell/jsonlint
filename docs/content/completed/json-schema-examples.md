@@ -262,9 +262,9 @@ If you already have a representative JSON document, use the [JSON Schema generat
 2. Add business constraints such as ranges and enums.
 3. Decide how unknown properties should be handled.
 4. Extract repeated structures into `$defs`.
-5. Test valid, invalid, missing, null, empty, and boundary cases.
+5. Test valid, invalid, missing, null, empty, and boundary cases—you can generate realistic sample payloads with our [JSON mock data generator](/json-mock-generator).
 
-Generated schemas infer from examples; they cannot know all intended rules or future variants.
+Generated schemas infer from examples; they cannot know all intended rules or future variants. Once your contract is finalized, generate typed models directly from sample payloads using [JSON to C#](/json-to-csharp), [JSON to Java](/json-to-java), [JSON to PHP](/json-to-php), or [JSON to Rust](/json-to-rust).
 
 ## Common JSON Schema mistakes
 

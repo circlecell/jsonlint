@@ -58,7 +58,7 @@ Or as JSON Lines:
 | Pretty-print records across lines | Yes | Usually no |
 | Recover after one bad record | Often difficult | Can isolate the bad line |
 
-Use a JSON array for a small document that should be parsed atomically. Use JSONL for logs, exports, machine-learning datasets, event streams, and large record collections.
+Use a JSON array for a small document that should be parsed atomically (you can also view uniform arrays as rows in [JSON to Table](/json-to-table)). Use JSONL for logs, exports, machine-learning datasets, event streams, and large record collections—and convert raw line-oriented text logs into structured records with our [plain text to JSON converter](/txt-to-json) when needed.
 
 ## Read JSONL in JavaScript
 

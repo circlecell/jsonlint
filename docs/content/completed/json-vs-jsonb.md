@@ -54,7 +54,7 @@ CREATE TABLE api_events (
 );
 ```
 
-Use `json` for a raw payload only when exact input preservation matters. Otherwise, one `jsonb` column is generally simpler.
+Use `json` for a raw payload only when exact input preservation matters. Otherwise, one `jsonb` column is generally simpler. When migrating sample payloads into relational schemas or exporting query results back out, [JSON to SQL](/json-to-sql) and [SQL to JSON](/sql-to-json) help bridge both formats quickly.
 
 ## Query JSONB data
 

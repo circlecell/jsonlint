@@ -160,7 +160,7 @@ For normal file reads, `json.load(file)` is more direct. See [Read and Write JSO
 2. Inspect the final 100 characters of a redacted copy.
 3. Confirm the request returned the expected status and content type.
 4. Reproduce the problem with the exact received text.
-5. Validate the document and inspect the first reported location.
+5. Validate the document, indent it with a [JSON formatter](/json-formatter), and inspect the first reported location.
 6. Compare the sender’s byte count with the receiver’s byte count.
 7. Check for concurrent or interrupted file writes.
 8. Retry or recover from the authoritative source instead of guessing missing values.

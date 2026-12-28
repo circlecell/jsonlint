@@ -115,7 +115,7 @@ Use a parser’s safe-loading mode for untrusted YAML. Some YAML libraries suppo
 - A long nested document can become punctuation-heavy.
 - Duplicate object names are not reliably interoperable.
 
-Validate JSON with [JSONLint](/), and convert commented JSONC before using a strict parser.
+Validate JSON with [JSONLint](/), convert commented JSONC before using a strict parser, and review [how to open a JSON file](/how-to-open-json-file) if you need OS-specific editors. When tracking config changes across environments, [compare JSON files](/json-diff) side by side to catch subtle drift.
 
 ## Is JSON a Subset of YAML?
 

@@ -98,7 +98,7 @@ Choose the encoding based on **data shape** and **direction** (input context vs.
 
 | Use Case | Recommended Format | Why |
 |---|---|---|
-| **RAG chunks, SQL result tables, analytics arrays** (prompt input) | **TOON** | Uniform rows amortize column names once; saves 32–60% vs. JSON |
+| **RAG chunks, SQL result tables, analytics arrays** (prompt input) | **TOON** | Uniform rows amortize column names once (convert rows via [SQL to JSON](/sql-to-json) first); saves 32–60% vs. JSON |
 | **Mixed API payload** (top-level metadata + uniform `items[]`) | **TOON** | Scalar headers + tabular array combine cleanly |
 | **Deeply nested ASTs, OpenAPI specs, heterogeneous trees** | **Minified JSON** | Non-uniform keys prevent tabular headers; compact JSON is smaller |
 | **LLM Structured Outputs / Tool Calling** (model output) | **Strict JSON + JSON Schema** | OpenAI, Claude, and Gemini enforce JSON grammar natively at decoding time |
@@ -148,7 +148,7 @@ Yes. Because TOON syntax is a clean hybrid of YAML keys and CSV tables, current 
 
 ### Why not just send raw CSV instead of TOON?
 
-Raw CSV works for a single flat table, but breaks down as soon as you include top-level metadata (`currency`, `generated_at`, `filters`), multiple named tables in one prompt, or nested sub-objects. TOON handles mixed objects and multiple named arrays in one unified, typed document.
+Raw CSV works for a single flat table (and you can convert spreadsheets quickly with [CSV to JSON](/csv-to-json) or [Excel to JSON](/excel-to-json)), but breaks down as soon as you include top-level metadata (`currency`, `generated_at`, `filters`), multiple named tables in one prompt, or nested sub-objects. TOON handles mixed objects and multiple named arrays in one unified, typed document.
 
 ## Related Tools and Guides
 

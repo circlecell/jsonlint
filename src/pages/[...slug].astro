@@ -168,51 +168,196 @@ const curlExample = isDatasetPage
   ? `curl -sSL "${rawJsonUrl}" | jq '.' | head -n 40`
   : '';
 
+interface DatasetToolLink {
+  title: string;
+  href: string;
+  nofollow: boolean;
+  description: string;
+}
+
+const DATASET_TOOL_DEFS: Record<string, Omit<DatasetToolLink, 'nofollow'>> = {
+  '/json-to-excel': {
+    title: 'Export to Excel (.xlsx)',
+    href: '/json-to-excel',
+    description:
+      'Download this dataset as a formatted Excel workbook for spreadsheet analysis, pivot tables, and sharing.',
+  },
+  '/json-to-csv': {
+    title: 'Convert to CSV',
+    href: '/json-to-csv',
+    description:
+      'Export structured records from this dataset into comma-separated values for Sheets, BI, or ETL pipelines.',
+  },
+  '/json-to-table': {
+    title: 'View as Table',
+    href: '/json-to-table',
+    description:
+      'Render records from this dataset as a sortable, filterable HTML table to scan fields and values quickly.',
+  },
+  '/json-to-sql': {
+    title: 'Convert to SQL',
+    href: '/json-to-sql',
+    description:
+      'Generate CREATE TABLE and INSERT statements from this dataset for PostgreSQL, MySQL, or SQLite.',
+  },
+  '/json-formatter': {
+    title: 'Format in JSON Formatter',
+    href: '/json-formatter',
+    description:
+      'Beautify, indent, and inspect this JSON dataset with syntax highlighting and instant error checking.',
+  },
+  '/json-tree': {
+    title: 'View in JSON Viewer',
+    href: '/json-tree',
+    description:
+      'Explore nested objects and arrays visually with collapsible branches and one-click JSONPath copying.',
+  },
+  '/json-to-csharp': {
+    title: 'Generate C# Classes',
+    href: '/json-to-csharp',
+    description:
+      'Turn this dataset structure into strongly typed C# POCOs and records for .NET apps and APIs.',
+  },
+  '/json-to-java': {
+    title: 'Generate Java Classes',
+    href: '/json-to-java',
+    description:
+      'Create typed Java POJOs or records from this dataset with Jackson and Lombok annotations.',
+  },
+  '/json-to-go': {
+    title: 'Generate Go Structs',
+    href: '/json-to-go',
+    description:
+      'Derive idiomatic Go structs with json tags directly from this dataset payload.',
+  },
+  '/json-to-python': {
+    title: 'Generate Python Models',
+    href: '/json-to-python',
+    description:
+      'Build Pydantic v2 models, dataclasses, or TypedDicts from this dataset for fast Python validation.',
+  },
+  '/json-to-typescript': {
+    title: 'Generate TypeScript Types',
+    href: '/json-to-typescript',
+    description:
+      'Derive strict TypeScript interfaces automatically from this dataset to type-check API mocks and UI code.',
+  },
+  '/json-to-zod': {
+    title: 'Generate Zod Schema',
+    href: '/json-to-zod',
+    description:
+      'Create type-safe Zod or Valibot runtime validators directly from this dataset JSON structure.',
+  },
+  '/json-schema-generator': {
+    title: 'Generate JSON Schema',
+    href: '/json-schema-generator',
+    description:
+      'Infer a reusable JSON Schema contract from this dataset for API documentation and CI validation.',
+  },
+  '/json-to-yaml': {
+    title: 'Convert to YAML',
+    href: '/json-to-yaml',
+    description:
+      'Transform this JSON configuration or reference data into clean, human-readable YAML 1.2.',
+  },
+  '/json-to-toml': {
+    title: 'Convert to TOML',
+    href: '/json-to-toml',
+    description:
+      'Export this dataset as clean TOML 1.0 configuration sections and key-value tables.',
+  },
+  '/json-minify': {
+    title: 'Minify JSON',
+    href: '/json-minify',
+    description:
+      'Strip whitespace to produce the smallest payload size for bundling or API transmission.',
+  },
+  '/json-sort': {
+    title: 'Sort JSON Keys',
+    href: '/json-sort',
+    description:
+      'Sort object keys alphabetically to make diffs, caching, and snapshots deterministic.',
+  },
+  '/jq-playground': {
+    title: 'Query with jq Playground',
+    href: '/jq-playground',
+    description:
+      'Filter, group, sort, and reshape records from this dataset interactively with jq expressions.',
+  },
+  '/json-size-analyzer': {
+    title: 'Analyze Payload Size',
+    href: '/json-size-analyzer',
+    description:
+      'Inspect raw, gzip, and Brotli byte weight plus per-key size breakdown across this dataset.',
+  },
+  '/json-diff': {
+    title: 'Compare with JSON Diff',
+    href: '/json-diff',
+    description:
+      'Diff this dataset side-by-side against modified snapshots to spot added, removed, or changed fields.',
+  },
+};
+
+function hashSlug(slug: string): number {
+  let sum = 0;
+  for (let i = 0; i < slug.length; i += 1) {
+    sum += slug.charCodeAt(i);
+  }
+  return sum;
+}
+
+function getDatasetToolLinks(slug: string, category?: string): DatasetToolLink[] {
+  const first: DatasetToolLink = {
+    title: 'Validate in JSONLint',
+    href: `/?url=/datasets/${slug}.json`,
+    nofollow: true,
+    description:
+      'Load this raw JSON file directly into the JSONLint validator to inspect syntax, line numbers, and formatting.',
+  };
+
+  const h = hashSlug(slug);
+  let hrefs: string[];
+
+  switch (category) {
+    case 'geographic':
+      hrefs = ['/json-to-excel', '/json-to-csv', '/json-to-table', '/json-to-sql', '/json-formatter'];
+      break;
+    case 'configuration':
+      hrefs = ['/json-to-yaml', '/json-formatter', '/json-schema-generator', '/json-minify', '/json-to-toml'];
+      break;
+    case 'api-mocks': {
+      const apiPairs = [
+        ['/json-to-zod', '/json-to-java'],
+        ['/json-to-go', '/json-to-python'],
+        ['/json-to-sql', '/json-tree'],
+      ];
+      hrefs = ['/json-to-csharp', '/json-schema-generator', '/json-to-typescript', ...apiPairs[h % apiPairs.length]];
+      break;
+    }
+    case 'testing':
+      hrefs = ['/json-formatter', '/json-size-analyzer', '/json-diff', '/json-minify', '/json-schema-generator'];
+      break;
+    case 'reference':
+    default: {
+      const refPairs = [
+        ['/json-to-sql', '/json-tree'],
+        ['/json-to-csharp', '/json-to-table'],
+        ['/json-to-java', '/jq-playground'],
+        ['/json-to-typescript', '/json-sort'],
+      ];
+      hrefs = ['/json-to-excel', '/json-to-csv', '/json-formatter', ...refPairs[h % refPairs.length]];
+      break;
+    }
+  }
+
+  return [
+    first,
+    ...hrefs.map((href) => ({ ...DATASET_TOOL_DEFS[href], nofollow: false })),
+  ];
+}
+
 const datasetToolLinks = isDatasetPage
-  ? [
-      {
-        title: 'Validate in JSONLint',
-        href: `/?url=/datasets/${datasetSlug}.json`,
-        nofollow: true,
-        description:
-          'Load this raw JSON file directly into the JSONLint validator to inspect syntax, line numbers, and formatting.',
-      },
-      {
-        title: 'Query with jq Playground',
-        href: '/jq-playground',
-        nofollow: false,
-        description:
-          'Filter, group, sort, and reshape records from this dataset interactively with jq expressions.',
-      },
-      {
-        title: 'Convert to CSV',
-        href: '/json-to-csv',
-        nofollow: false,
-        description:
-          'Export structured records from this dataset into comma-separated values for Excel, Google Sheets, or analytics tools.',
-      },
-      {
-        title: 'View in JSON Viewer',
-        href: '/json-tree',
-        nofollow: false,
-        description:
-          'Explore nested objects and arrays visually with collapsible branches and one-click JSONPath copying.',
-      },
-      {
-        title: 'Generate TypeScript Types',
-        href: '/json-to-typescript',
-        nofollow: false,
-        description:
-          'Derive strict TypeScript interfaces automatically from this dataset to type-check API mocks and front-end code.',
-      },
-      {
-        title: 'Generate Zod Schema',
-        href: '/json-to-zod',
-        nofollow: false,
-        description:
-          'Create type-safe Zod or Valibot runtime validators directly from this dataset JSON structure.',
-      },
-    ]
+  ? getDatasetToolLinks(datasetSlug, datasetMetadata?.category)
   : [];
 
 const breadcrumbs = isDatasetPage

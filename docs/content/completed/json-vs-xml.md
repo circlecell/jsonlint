@@ -92,7 +92,7 @@ JSON can model the same information, but the representation is application-speci
 - Using JSON Schema for application-level validation.
 - Working in an ecosystem where JSON is already the standard.
 
-Use the [JSON Validator](/) to check syntax and the [JSON Schema Validator](/json-schema) to enforce structure.
+Use the [JSON Validator](/) to check syntax, the [JSON Schema Validator](/json-schema) to enforce structure, or generate a starter schema automatically with [JSON Schema Generator](/json-schema-generator). If you are inspecting local `.json` files alongside XML tooling, see [how to open a JSON file](/how-to-open-json-file).
 
 ## When to Choose XML
 

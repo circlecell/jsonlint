@@ -100,7 +100,7 @@ A one-line file is still valid JSON, but it is difficult to inspect:
 {"users":[{"id":1,"name":"Ada"},{"id":2,"name":"Grace"}]}
 ```
 
-Use [JSON Formatter](/json-formatter), `jq`, or Python:
+Use [JSON Formatter](/json-formatter), a [pretty print JSON](/json-pretty-print) utility, `jq`, or Python:
 
 ```bash
 jq . data.json > formatted.json
@@ -138,7 +138,7 @@ If the file contains one JSON value per line, it may be JSON Lines or NDJSON rat
 - Use version control or a backup for configuration files.
 - Do not reorder keys if another system incorrectly depends on their textual order.
 
-Use [JSON Diff](/json-diff) to review changes between two versions.
+Use [JSON Diff](/json-diff) to review changes between two versions, or normalize property ordering first with a [JSON key sorter](/json-sort). If you are preparing a compact payload for transmission or storage, pair formatting with a [JSON minifier](/json-minify) when finished.
 
 ## Common Problems
 
@@ -156,7 +156,7 @@ Reopen it as UTF-8. A byte-order mark or a different source encoding can also ca
 
 ### The File Has No `.json` Extension
 
-An extension is a convention, not proof of content. Inspect the first characters and the content type. A valid JSON document can also be a string, number, boolean, or null—not only an object or array.
+An extension is a convention, not proof of content. Inspect the first characters and the content type. A valid JSON document can also be a string, number, boolean, or null—not only an object or array. When starting from raw unstructured text notes or exported `.txt` logs, convert them with a [plain text to JSON converter](/txt-to-json) before validating.
 
 ## Frequently Asked Questions
 
@@ -166,7 +166,7 @@ Any plain-text editor can open JSON. Visual Studio Code and similar code editors
 
 ### Can Excel open JSON?
 
-Modern Excel versions can import JSON through Power Query. For a quick conversion, use [JSON to Excel](/json-to-excel) or [JSON to CSV](/json-to-csv).
+Modern Excel versions can import JSON through Power Query. For a quick conversion, use [JSON to Excel](/json-to-excel) or [JSON to CSV](/json-to-csv), or go the opposite direction with [Excel to JSON](/excel-to-json) and [CSV to JSON](/csv-to-json). When you need to share a readable report with non-technical stakeholders, export the structured document with [JSON to PDF](/json-to-pdf).
 
 ### Can I open JSON on a phone?
 

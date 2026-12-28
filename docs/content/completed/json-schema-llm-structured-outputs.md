@@ -157,7 +157,7 @@ Constrained decoding only guarantees valid JSON when generation finishes normall
 1. **Output truncation (`finish_reason === "length"` / `stop_reason === "max_tokens"`):** Hitting the token limit cuts JSON mid-string and crashes `JSON.parse()`. Inspect the stop reason first and raise `max_tokens` or split large inputs.
 2. **Safety refusals:** Providers may populate a separate `refusal` field instead of structured JSON. Check refusals before parsing.
 
-For non-critical streaming previews or log recovery, [JSON Repair](/json-repair) can close truncated brackets and strings—but never use repaired partial output for billing, database mutations, or security checks.
+For non-critical streaming previews or log recovery, [JSON Repair](/json-repair) can close truncated brackets and strings—but never use repaired partial output for billing, database mutations, or security checks. When syntax-valid LLM outputs still violate your schema, follow our [validate and repair LLM JSON with JSON Schema guide](/validate-and-repair-llm-json-with-schema) for deterministic RFC 6902 patch recovery.
 
 ## Frequently Asked Questions
 

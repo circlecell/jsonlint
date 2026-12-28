@@ -75,7 +75,7 @@ const data = { active: true };
 JSON.parse(data); // data is already an object
 ```
 
-`JSON.parse()` accepts JSON text. If the value is already an object, use it directly. Use `JSON.stringify()` when converting an object *to* JSON text. For full `localStorage`, Axios, Express, and React fixes, see [Fix "[object Object]" Is Not Valid JSON](/object-object-not-valid-json).
+`JSON.parse()` accepts JSON text. If the value is already an object, use it directly. Use `JSON.stringify()` (or our [JSON stringify tool](/json-stringify)) when converting an object *to* JSON text. For full `localStorage`, Axios, Express, and React fixes, see [Fix "[object Object]" Is Not Valid JSON](/object-object-not-valid-json).
 
 ## Unexpected Token at Position 0
 
@@ -195,7 +195,7 @@ Do not silently return `{}` for every failure. That hides broken requests and ma
 2. Inspect its first 80 characters.
 3. Check HTTP status and content type.
 4. Confirm it is not empty or already parsed.
-5. Validate the exact text.
+5. Validate the exact text and clean up indentation in an [online JSON formatter](/json-formatter).
 6. Inspect the character before the reported position.
 7. Check for comments, trailing commas, smart quotes, and a BOM.
 8. Fix the producer when possible.

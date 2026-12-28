@@ -193,6 +193,59 @@ function extractMainHtml(strippedHtml) {
   return bodyMatch ? bodyMatch[1] : strippedHtml;
 }
 
+function stripNonEditorialFromMain(mainHtml) {
+  return mainHtml
+    .replace(/<nav\b[^>]*aria-label=["']Tools navigation["'][\s\S]*?<\/nav>/gi, '')
+    .replace(/<nav\b[^>]*aria-label=["']Breadcrumb["'][\s\S]*?<\/nav>/gi, '')
+    .replace(/<aside\b[\s\S]*?<\/aside>/gi, '');
+}
+
+function extractProseCustomHtml(mainNoNav) {
+  const blocks = [];
+  const startRe = /<div\b[^>]*class=["'][^"']*\bprose-custom\b[^"']*["'][^>]*>/gi;
+  let match;
+  while ((match = startRe.exec(mainNoNav)) !== null) {
+    let depth = 1;
+    const tagRe = /<\/?div\b[^>]*>/gi;
+    tagRe.lastIndex = match.index + match[0].length;
+    let tagMatch;
+    while ((tagMatch = tagRe.exec(mainNoNav)) !== null) {
+      depth += tagMatch[0].startsWith('</') ? -1 : 1;
+      if (depth === 0) {
+        let block = mainNoNav.slice(match.index + match[0].length, tagMatch.index);
+        block = block.replace(/<div\b[^>]*class=["'][^"']*\bnot-prose\b[^"']*["'][\s\S]*?<\/div>\s*<hr/gi, '<hr');
+        blocks.push(block);
+        break;
+      }
+    }
+  }
+  return blocks.join('\n');
+}
+
+function collectFollowableInternalTargets(htmlFragment, sourceRoute, pages) {
+  const targets = new Set();
+  const anchorRe = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
+  let aMatch;
+  while ((aMatch = anchorRe.exec(htmlFragment)) !== null) {
+    const attrs = parseAttributes(aMatch[1]);
+    if (attrs.href === undefined) continue;
+    const relTokens = new Set(
+      (attrs.rel ?? '')
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(Boolean)
+    );
+    if (relTokens.has('nofollow')) continue;
+    const resolved = resolveInternalLink(attrs.href, sourceRoute);
+    if (resolved.kind !== 'internal') continue;
+    const normalizedTarget = normalizePathname(resolved.rawPathname);
+    if (normalizedTarget !== sourceRoute && pages.has(normalizedTarget)) {
+      targets.add(normalizedTarget);
+    }
+  }
+  return targets;
+}
+
 function relHtmlToRoute(relPath) {
   const posix = relPath.replace(/\\/g, '/');
   if (posix === 'index.html') return '/';
@@ -407,6 +460,9 @@ function runAudit() {
       schemaTypes: new Set(),
       outboundFollowable: new Set(),
       inboundReferrers: new Set(),
+      inboundChromeReferrers: new Set(),
+      inboundMainContentReferrers: new Set(),
+      inboundProseReferrers: new Set(),
       depth: Infinity,
     });
   }
@@ -798,6 +854,22 @@ function runAudit() {
         }
       }
     }
+
+    // Editorial vs boilerplate link-graph layers (informational only)
+    const headerHtml = (stripped.match(/<header\b[\s\S]*?<\/header>/gi) ?? []).join('\n');
+    const footerHtml = (stripped.match(/<footer\b[\s\S]*?<\/footer>/gi) ?? []).join('\n');
+    const mainNoNav = stripNonEditorialFromMain(mainHtml);
+    const proseCustomHtml = extractProseCustomHtml(mainNoNav);
+
+    for (const targetRoute of collectFollowableInternalTargets(`${headerHtml}\n${footerHtml}`, route, pages)) {
+      pages.get(targetRoute).inboundChromeReferrers.add(route);
+    }
+    for (const targetRoute of collectFollowableInternalTargets(mainNoNav, route, pages)) {
+      pages.get(targetRoute).inboundMainContentReferrers.add(route);
+    }
+    for (const targetRoute of collectFollowableInternalTargets(proseCustomHtml, route, pages)) {
+      pages.get(targetRoute).inboundProseReferrers.add(route);
+    }
   }
 
   // Report duplicate titles, descriptions, H1s
@@ -926,6 +998,36 @@ function runAudit() {
     depth: Number.isFinite(p.depth) ? p.depth : null,
   }));
 
+  // Editorial vs boilerplate link-graph summary (informational only)
+  const chromeThreshold = Math.ceil(pages.size * 0.8);
+  const sitewideChromePagesCount = indexableList.filter(
+    (p) => p.inboundChromeReferrers.size >= chromeThreshold
+  ).length;
+  const zeroProsePagesCount = indexableList.filter(
+    (p) => p.inboundProseReferrers.size === 0
+  ).length;
+  const bottom15ByMainContent = [...indexableList]
+    .filter((p) => p.route !== '/' && p.route !== '/privacy')
+    .sort(
+      (a, b) =>
+        a.inboundMainContentReferrers.size - b.inboundMainContentReferrers.size ||
+        a.inboundProseReferrers.size - b.inboundProseReferrers.size ||
+        a.route.localeCompare(b.route)
+    )
+    .slice(0, 15)
+    .map((p) => ({
+      route: p.route,
+      mainRefs: p.inboundMainContentReferrers.size,
+      proseRefs: p.inboundProseReferrers.size,
+      totalRefs: p.inboundReferrers.size,
+      depth: Number.isFinite(p.depth) ? p.depth : null,
+    }));
+  const editorialLinkGraph = {
+    sitewideChromePagesCount,
+    zeroProsePagesCount,
+    bottom15ByMainContent,
+  };
+
   const wordCountsSorted = indexableList.map((p) => p.wordCount).sort((a, b) => a - b);
   const medianWords =
     wordCountsSorted.length > 0
@@ -964,6 +1066,7 @@ function runAudit() {
       },
       top15MostLinked,
       bottom15LeastLinked,
+      editorialLinkGraph,
       shortest10Pages,
       errors,
       warnings,
@@ -1018,6 +1121,17 @@ function runAudit() {
   for (const row of bottom15LeastLinked) {
     console.log(
       `     ${String(row.referrers).padStart(4)} refs | d=${row.depth ?? '∞'} | ${row.route}`
+    );
+  }
+
+  console.log(`\n   Editorial Link Graph (excl. Header/Footer/ToolNav/Aside):`);
+  console.log(
+    `     Sitewide chrome pages (>=80% via Header/Footer): ${sitewideChromePagesCount} | Zero inline-prose pages: ${zeroProsePagesCount}`
+  );
+  console.log(`     Bottom 15 by Non-Nav <main> Refs:`);
+  for (const row of bottom15ByMainContent) {
+    console.log(
+      `     main:${String(row.mainRefs).padStart(3)} | prose:${String(row.proseRefs).padStart(3)} | total:${String(row.totalRefs).padStart(3)} | d=${row.depth ?? '∞'} | ${row.route}`
     );
   }
 

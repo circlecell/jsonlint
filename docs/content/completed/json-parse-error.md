@@ -95,7 +95,7 @@ Double quotes, backslashes, and control characters inside strings must be escape
 }
 ```
 
-Use the [JSON Escape tool](/json-escape) when embedding text in a JSON string.
+Use the [JSON Escape tool](/json-escape) when embedding text in a JSON string, or reverse double-escaped strings with the [JSON unescape tool](/json-unescape).
 
 ### Invalid Numbers
 
@@ -163,13 +163,13 @@ except json.JSONDecodeError as error:
 
 ### Java
 
-Jackson and Gson typically include a path or location in their exceptions. Log the location and a small, redacted portion of the input—not an entire response that could contain credentials or personal data.
+Jackson and Gson typically include a path or location in their exceptions. Log the location and a small, redacted portion of the input—not an entire response that could contain credentials or personal data. When defining typed DTOs for Jackson or Gson from a sample payload, a [JSON to Java converter](/json-to-java) helps eliminate manual field typos.
 
 ## A Reliable Debugging Workflow
 
 1. Confirm the input is not empty.
 2. Confirm the response status and content type when JSON came from a network request.
-3. Validate the smallest reproducible document.
+3. Validate the smallest reproducible document and re-indent it with the [JSON formatter](/json-formatter) so mismatched braces stand out visually.
 4. Inspect the character before the reported location.
 5. Reduce nested objects or arrays until the error disappears.
 6. Add schema validation after syntax parsing when structure matters.
@@ -193,7 +193,7 @@ No. A parse error means the text is not valid JSON. A schema error means the JSO
 
 ### Why does valid-looking JSON still fail?
 
-Invisible byte-order marks, smart quotes, raw control characters, duplicated content, or an HTML response can be difficult to see in an editor. Validate the exact bytes received by the parser.
+Invisible byte-order marks, smart quotes, raw control characters, duplicated content, or an HTML response can be difficult to see in an editor. Validate the exact bytes received by the parser, and inspect local files carefully following our guide on [how to open a JSON file](/how-to-open-json-file).
 
 ### Can JSONLint fix invalid JSON automatically?
 

@@ -154,7 +154,7 @@ Use repair utilities for recovery and debugging—never as a silent substitute f
 
 ## When to Choose Strict JSON vs. JSONC vs. JSON5 vs. YAML
 
-- **API payloads, webhooks, databases, and JSONL logs:** Always emit **strict RFC 8259 JSON**. Every HTTP client, database (`jsonb`), and edge proxy expects it.
+- **API payloads, webhooks, databases, and JSONL logs:** Always emit **strict RFC 8259 JSON**. Every HTTP client, database (see our [JSON vs JSONB guide](/json-vs-jsonb) for PostgreSQL), and edge proxy expects it.
 - **Editor and compiler configs (`tsconfig.json`, `wrangler.jsonc`, `.vscode/*.json`):** Use **JSONC** when the consuming tool explicitly documents JSONC support, and prefer the `.jsonc` extension so linters know comments are intentional.
 - **Human-edited app configuration:** If you need comments, multiline text, and clean diffs without brittle custom parsers, compare [YAML vs JSON](/json-vs-yaml) or TOML ([JSON to TOML](/json-to-toml)) rather than forcing non-standard JSON5 across tools that do not support it.
 

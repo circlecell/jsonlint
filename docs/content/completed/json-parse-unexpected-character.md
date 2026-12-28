@@ -154,7 +154,7 @@ Inspect escaped payloads visually with [JSON Unescape](/json-unescape) and fix t
 
 ### 5. Reading `localStorage`, Cookies, or Query Strings Safely
 
-In frontend apps, `JSON.parse(localStorage.getItem('prefs'))` fails at line 1 column 1 whenever a bug stored the literal string `"undefined"`, an unquoted value like `dark`, or a corrupted partial write. Wrap storage reads in a narrow helper:
+In frontend apps, `JSON.parse(localStorage.getItem('prefs'))` fails at line 1 column 1 whenever a bug stored the literal string `"undefined"`, an unquoted value like `dark`, or a corrupted partial write. If you are inspecting URL parameters instead of raw JSON, parse them with our [query string to JSON converter](/query-string-to-json). Wrap storage reads in a narrow helper:
 
 ```javascript
 export function readStoredJson(key, fallback) {
@@ -191,7 +191,7 @@ If the hex dump starts with `ef bb bf`, a BOM is present. If it starts with `3c 
 2. **Log `raw.charCodeAt(0)` in hex** to catch invisible `U+FEFF` BOMs immediately.
 3. **Check the Network tab's Raw Response view** (not Preview) to verify whether a `302` redirect or SPA rewrite returned `index.html`.
 4. **Confirm `Accept: application/json` is sent** so web frameworks return JSON errors instead of HTML error pages.
-5. **Paste a redacted snippet into the [JSON Validator](/)** or [JSON Error Analyzer](/json-error-analyzer) to pinpoint syntax errors across every line in one pass.
+5. **Paste a redacted snippet into the [JSON Validator](/)**, [JSON Formatter](/json-formatter), or [JSON Error Analyzer](/json-error-analyzer) to pinpoint syntax errors across every line in one pass.
 
 ## Frequently Asked Questions
 

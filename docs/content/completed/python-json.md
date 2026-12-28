@@ -61,7 +61,7 @@ with open('config.json', 'r', encoding='utf-8') as file:
 print(config)
 ```
 
-Always specify `encoding='utf-8'` to handle special characters correctly.
+Always specify `encoding='utf-8'` to handle special characters correctly. For opening and inspecting `.json` files outside of Python, see [how to open a JSON file](/how-to-open-json-file) on Windows, macOS, and Linux.
 
 ### From an API Response
 
@@ -118,7 +118,7 @@ with open('output.json', 'w', encoding='utf-8') as file:
 
 ### Pretty Printing
 
-Use `indent` for readable output:
+Use `indent` for readable output—or paste compact strings into the [JSON formatter](/json-formatter) to [pretty print JSON](/json-pretty-print) directly in the browser:
 
 ```python
 import json
@@ -142,7 +142,7 @@ print(json.dumps(data, indent=2))
 
 ### Sorting Keys
 
-Use `sort_keys` for consistent output:
+Use `sort_keys` for consistent output, or reorder keys online with our [JSON key sorter](/json-sort) before comparing payloads:
 
 ```python
 data = {"zebra": 1, "apple": 2, "mango": 3}
@@ -157,7 +157,7 @@ print(json.dumps(data, sort_keys=True, indent=2))
 
 ### Compact Output
 
-Remove whitespace for smaller file sizes:
+Remove whitespace for smaller file sizes (you can also run a one-click [JSON minifier](/json-minify) in the browser):
 
 ```python
 # Remove spaces after separators
@@ -322,7 +322,7 @@ flat = flatten_json(nested)
 # {"user.name": "Alice", "user.address.city": "Boston"}
 ```
 
-Or use our [JSON Flatten tool](/json-flatten) for quick results.
+Or use our [JSON Flatten tool](/json-flatten) for quick results, inspect the hierarchy interactively in the [JSON tree viewer](/json-tree), or export tabular spreadsheets via [JSON to Excel](/json-to-excel).
 
 ## Working with JSON Lines (JSONL)
 
@@ -429,6 +429,8 @@ def load_config(config_path='config.json'):
 config = load_config()
 print(f"Server running on {config['host']}:{config['port']}")
 ```
+
+The `{**defaults, **user_config}` expression performs a shallow merge—for deeply nested configuration documents, combine and preview both files interactively in our [JSON merge tool](/json-merge).
 
 ### Consuming a REST API
 

@@ -82,7 +82,7 @@ async function fetchJson(url) {
 }
 ```
 
-An unexpected `<` normally means the server returned HTML, often an error or login page.
+An unexpected `<` normally means the server returned HTML, often an error or login page. When working with URL search parameters sent alongside `fetch()` requests, you can convert them into structured payloads with our [query string to JSON converter](/query-string-to-json).
 
 ## Transform Values with a Reviver
 
@@ -158,7 +158,7 @@ const text = JSON.stringify(
 );
 ```
 
-Use the [JSON Stringify tool](/json-stringify) for escaping and embedding JSON. Important limitations include:
+Use the [JSON Stringify tool](/json-stringify) for escaping and embedding JSON, or inspect and indent serialized payloads with an [online JSON formatter](/json-formatter). Important limitations include:
 
 - Object properties containing `undefined`, functions, or symbols are omitted.
 - Those values become `null` inside arrays.
